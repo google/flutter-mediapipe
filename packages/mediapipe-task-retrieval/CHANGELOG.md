@@ -1,3 +1,14 @@
+## 0.6.0
+
+- Upgrade every mediapipe package to 0.6.0 together, so this package now
+  requires `mediapipe_core` ^0.6.0, which pins Google's MediaPipe 1.3.0
+  libraries (Google's build #12 of December 2, 2026). MediaPipe moves from
+  1.2.3 to 1.3.0 on Android, iOS, macOS, Linux and Windows; browsers keep
+  Google's 1.2.3 web runtime, the newest on npm.
+- `UniversalEmbedderOptions` takes `cpuNumThreads`, MediaPipe 1.3.0's
+  `cpu_num_threads`. By default the count stays with Google's runtime, as
+  before.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

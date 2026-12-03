@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../third_party/mediapipe/vision_bindings.dart' as mp;
 import '../runner/native_interface.dart';
@@ -17,7 +18,13 @@ void fillHandLandmarkerOptions(
   mp.MpHandLandmarkerOptions native,
   HandLandmarkerOptions options,
 ) {
-  setVisionBaseOptions(arena, native.base_options, options, officialGpu: true);
+  setVisionBaseOptions(
+    arena,
+    native.base_options,
+    options,
+    officialGpu: true,
+    threads: CpuThreadProfile.large,
+  );
   native.running_mode = nativeRunningMode(options.runningMode);
   native
     ..num_hands = options.numHands

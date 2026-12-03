@@ -13,9 +13,9 @@ const _model = 'models/blaze_face_short_range.tflite';
 
 void main() {
   for (final delegate in Delegate.values) {
-    // Google's Linux library cannot run Face Detector's GPU, so its wheel
-    // writes no same-host GPU reference for a group to load there; the refusal
-    // test below covers the Linux GPU instead.
+    // Google's reference wheel does not run Face Detector on the Linux GPU,
+    // so it writes no same-host GPU reference for a group to load there;
+    // linux_c_api_gpu_test.dart compares the Linux GPU with Google's C API.
     if (delegate == Delegate.gpu && Platform.isLinux) continue;
     group(
       delegate.name,
@@ -28,38 +28,13 @@ void main() {
   test('CPU is the default delegate', () {
     expect(FaceDetectorOptions(modelPath: _model).delegate, Delegate.cpu);
   });
-  test("Linux refuses Face Detector's GPU with its reason", () async {
-    // Google's Linux library lacks the LiteRT GPU plugin that Face
-    // Detector's GPU inference needs, so the package withdraws the GPU and
-    // refuses it before Google's graph exists.
+  test('Linux offers the GPU', () async {
     final capabilities = await queryFaceDetectorCapabilities();
-    expect(capabilities.supportedDelegates, {Delegate.cpu});
-    expect(
-      capabilities.unavailableReasons[Delegate.gpu],
-      contains('LiteRT GPU plugin'),
-    );
-    await expectLater(
-      FaceDetector.create(
-        FaceDetectorOptions(delegate: Delegate.gpu, modelPath: _model),
-      ),
-      throwsA(isA<RuntimeUnavailableException>()),
-    );
+    expect(capabilities.supportedDelegates, {Delegate.cpu, Delegate.gpu});
   }, skip: Platform.isLinux ? false : 'Linux only');
-  test('macOS refuses the GPU with its reason', () async {
+  test('macOS offers Metal', () async {
     final capabilities = await queryFaceDetectorCapabilities();
-    expect(capabilities.supportedDelegates, {Delegate.cpu});
-    await expectLater(
-      FaceDetector.create(
-        FaceDetectorOptions(delegate: Delegate.gpu, modelPath: _model),
-      ),
-      throwsA(
-        isA<RuntimeUnavailableException>().having(
-          (error) => error.fix,
-          'fix',
-          contains('different results on Metal'),
-        ),
-      ),
-    );
+    expect(capabilities.supportedDelegates, {Delegate.cpu, Delegate.gpu});
   }, skip: Platform.isMacOS ? false : 'macOS only');
   tearDownAll(() => reportReferenceDeltas('face_detector'));
 }
@@ -413,7 +388,13 @@ void _compare(
       measured,
       official,
     );
-    expect(measured, closeTo(official, tolerance), reason: '$name.$at');
+    final bound = gpuTolerance(
+      'face_detector',
+      delegate.name,
+      group,
+      tolerance,
+    );
+    expect(measured, closeTo(official, bound), reason: '$name.$at');
   }
 
   expect(actual.imageWidth, expected['width']);

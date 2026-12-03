@@ -170,4 +170,28 @@ void main() {
       expect(options.output_pose_segmentation_masks, isTrue);
     });
   });
+
+  // The defaults Google's holistic_landmarker.h (MediaPipe 1.2.3) initializes
+  // its options with, which its Android, iOS, Web and Python guides list.
+  test("Holistic Landmarker's defaults are Google's", () {
+    using((arena) {
+      final native = arena<mp.MpHolisticLandmarkerOptions>();
+      fillHolisticLandmarkerOptions(
+        arena,
+        native.ref,
+        HolisticLandmarkerOptions(modelBytes: _model),
+      );
+      final options = native.ref;
+      expect(options.running_mode, mp.MpRunningMode.MP_RUNNING_MODE_IMAGE);
+      expect(options.min_face_detection_confidence, _float(.5));
+      expect(options.min_face_suppression_threshold, _float(.3));
+      expect(options.min_face_presence_confidence, _float(.5));
+      expect(options.min_hand_landmarks_confidence, _float(.5));
+      expect(options.min_pose_detection_confidence, _float(.5));
+      expect(options.min_pose_suppression_threshold, _float(.3));
+      expect(options.min_pose_presence_confidence, _float(.5));
+      expect(options.output_face_blendshapes, isFalse);
+      expect(options.output_pose_segmentation_masks, isFalse);
+    });
+  });
 }

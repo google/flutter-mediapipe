@@ -2,7 +2,12 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show fillBaseOptions, fillClassifierOptions, nativeString;
+    show
+        fillBaseOptions,
+        fillClassifierOptions,
+        nativeCpuNumThreads,
+        nativeString;
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../types/options.dart';
 import '../types/results.dart';
@@ -23,6 +28,7 @@ final class NativeLanguageDetector
         arena,
         modelPath: options.modelPath,
         modelBytes: options.modelBytes,
+        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
       );
       fillClassifierOptions(native.ref.classifierOptions, arena, options);
       final output = arena<Pointer<Void>>();

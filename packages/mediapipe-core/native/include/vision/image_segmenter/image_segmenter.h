@@ -17,8 +17,7 @@ limitations under the License.
 #define MEDIAPIPE_TASKS_C_VISION_IMAGE_SEGMENTER_IMAGE_SEGMENTER_H_
 
 #include <stdbool.h>
-
-#include <cstdint>
+#include <stdint.h>
 
 #include "core/base_options.h"
 #include "core/common.h"
@@ -41,44 +40,70 @@ extern "C" {
 
 typedef struct MpImageSegmenterInternal* MpImageSegmenterPtr;
 
+// The user-defined result callback for processing live stream data. The result
+// callback should only be specified when the running mode is set to
+// MP_RUNNING_MODE_LIVE_STREAM.
+//
+// Arguments of the callback function:
+//   - `user_data`: the `result_callback_user_data` of the options that the
+//     image segmenter was created with, passed through unchanged.
+//   - `status`: `kMpOk` if a result is available, or the error otherwise.
+//   - `error_msg`: the message of the error, or null if `status` is `kMpOk`.
+//   - `result`: the result, or null if `status` is not `kMpOk`.
+//   - `image`: the image that the result was obtained on. If `status` is not
+//     `kMpOk`, an empty image that must not be used.
+//   - `timestamp_ms`: the timestamp of that image. Unspecified if `status` is
+//     not `kMpOk`.
+//
+// `error_msg`, `result` and `image` are only valid for the lifetime of the
+// callback and must not be freed by the caller (do not pass `error_msg` to
+// `MpErrorFree()`). The callback is invoked on a thread of the image segmenter
+// and must not call `MpImageSegmenterClose()`.
+typedef void (*MpImageSegmenterResultCallback)(
+    void* user_data, MpStatus status, const char* error_msg,
+    const MpImageSegmenterResult* result, MpImagePtr image,
+    int64_t timestamp_ms);
+
 // The options for configuring a mediapipe image segmenter task.
+//
+// The struct has no default values, in C or in C++: a field that is never
+// written is indeterminate. Zero-initialize the struct (`= {0}` in C, `= {}`
+// in C++) and then set its fields; the suggested defaults are listed below.
+// Zero is not a valid `running_mode`, so that field must always be set.
 struct MpImageSegmenterOptions {
   // Base options for configuring MediaPipe Tasks, such as specifying the model
   // file with metadata, accelerator options, op resolver, etc.
   struct MpBaseOptions base_options;
 
-  // The running mode of the task. Default to the image mode.
+  // The running mode of the task. Suggested default: MP_RUNNING_MODE_IMAGE.
   // Image segmenter has three running modes:
   // 1) The image mode for segmenting image on single image inputs.
   // 2) The video mode for segmenting image on the decoded frames of a video.
   // 3) The live stream mode for segmenting image on the live stream of input
   // data, such as from camera. In this mode, the "result_callback" below must
   // be specified to receive the segmentation results asynchronously.
-  MpRunningMode running_mode;
+  enum MpRunningMode running_mode;
 
   // The locale to use for display names specified through the TFLite Model
   // Metadata, if any. Defaults to English.
   const char* display_names_locale;
 
   // Whether to output confidence masks.
-  bool output_confidence_masks = true;
+  // Suggested default: true.
+  bool output_confidence_masks;
 
   // Whether to output category mask.
-  bool output_category_mask = false;
+  // Suggested default: false.
+  bool output_category_mask;
 
-  // The user-defined result callback for processing live stream data.
-  // The result callback should only be specified when the running mode is set
-  // to MpRunningMode::MP_RUNNING_MODE_LIVE_STREAM. Arguments of the callback
-  // function include: the pointer to recognition result, the image that result
-  // was obtained on, the timestamp relevant to recognition results and pointer
-  // to error message in case of any failure. The validity of the passed
-  // arguments is true for the lifetime of the callback function.
-  //
-  // The passed arguments are only valid for the lifetime of the callback.
-  typedef void (*result_callback_fn)(MpStatus status,
-                                     const MpImageSegmenterResult* result,
-                                     MpImagePtr image, int64_t timestamp_ms);
-  result_callback_fn result_callback;
+  // The user-defined result callback for processing live stream data. See
+  // `MpImageSegmenterResultCallback` for details.
+  MpImageSegmenterResultCallback result_callback;
+
+  // The pointer that is passed as `user_data` to every invocation of
+  // `result_callback`. Can be null. The image segmenter neither dereferences
+  // nor frees it. It must remain valid until `MpImageSegmenterClose()` returns.
+  void* result_callback_user_data;
 };
 
 // Options for configuring runtime behavior of ImageSegmenter.
@@ -141,13 +166,8 @@ MP_EXPORT MpStatus MpImageSegmenterSegmentForVideo(
 // provide a timestamp (in milliseconds) to indicate when the input image is
 // sent to the image segmenter. The input timestamps must be monotonically
 // increasing.
-// The `result_callback` provides:
-//   - The recognition results as an MpImageSegmenterResult object.
-//   - The const reference to the corresponding input image that the image
-//     segmenter runs on. Note that the const reference to the image will no
-//     longer be valid when the callback returns. To access the image data
-//     outside of the callback, callers need to make a copy of the image.
-//   - The input timestamp in milliseconds.
+// See `MpImageSegmenterResultCallback` for the arguments that `result_callback`
+// receives.
 //
 // Returns 'kMpOk' on success. To obtain a detailed error, `error_msg` must be
 // non-null pointer to a `char*`, which will be populated with a newly-allocated
@@ -162,7 +182,10 @@ MpImageSegmenterSegmentAsync(MpImageSegmenterPtr segmenter, MpImagePtr image,
 // Does not free the result pointer itself.
 MP_EXPORT void MpImageSegmenterCloseResult(MpImageSegmenterResult* result);
 
-// Shuts down the ImageSegmenter when all the work is done. Frees all memory.
+// Shuts down and frees the image segmenter. In the live stream mode, waits for
+// the pending results. Once this function returns, `result_callback` is not
+// invoked anymore, and `segmenter` is freed and must not be used, even if an
+// error is returned.
 //
 // Returns 'kMpOk' on success. To obtain a detailed error, `error_msg` must be
 // non-null pointer to a `char*`, which will be populated with a newly-allocated

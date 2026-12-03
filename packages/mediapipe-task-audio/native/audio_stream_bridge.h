@@ -48,7 +48,10 @@ typedef struct {
 } MpFlutterAudioResultView;
 
 // Google's MpAudioClassifierOptions.result_callback.
-typedef void (*MpFlutterAudioCallback)(int status, const MpFlutterAudioResultView* result);
+// Since MediaPipe 1.3.0 it passes the options' result_callback_user_data and
+// an error message first.
+typedef void (*MpFlutterAudioCallback)(void* user_data, int status, const char* error_msg,
+                                       const MpFlutterAudioResultView* result);
 
 // A deep copy of one category, head or callback, owned by the Dart receiver and
 // freed with MpFlutterAudioEventFree.

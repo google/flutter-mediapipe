@@ -1,0 +1,20 @@
+{
+  "source": "Google's C API (tool/android_gpu_reference/android_gpu_reference.c), no package code",
+  "library_url": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/android_x86_64/libmediapipe_tasks_vision.so",
+  "library_sha256": "311d458224908fad2621548ecab7129d7adf407cfdb478fd1374eadb3f053e62",
+  "abi": "x86_64",
+  "device_fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "emulator": true,
+  "surfaceflinger_gles": "GLES: Google (Google Inc. (Google)), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)), OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+  "gpu_log": [
+    "Could not load libOpenCL-car.so from sphal namespace: dlopen failed: library \"libOpenCL-car.so\" not found.",
+    "Could not load libOpenCL-pixel.so from sphal namespace: dlopen failed: library \"libOpenCL-pixel.so\" not found.",
+    "Could not load libOpenCL.so from sphal namespace: dlopen failed: library \"libOpenCL.so\" not found.",
+    "[gpu_registry.cc:121] Statically linked GPU accelerator registered.",
+    "[ml_drift_cl_gl_accelerator.cc:119] OpenCL not supported on this platform. Using OpenGL instead."
+  ],
+  "files": {
+    "cpu.json": "103a9974172ccbc5dc53a69f2fdc0fd36233f3a2146f1177cbb78237a9327236",
+    "gpu.json": "97f62d3a5d5a345a4316b59c2e0096cbf731d569e094dbacec27e62dcfa55539"
+  }
+}

@@ -21,6 +21,20 @@ final class MpBooleanQuestion extends Struct {
   external double temperature;
   @Bool()
   external bool normalizePrior;
+
+  // Added in MediaPipe 1.3.0: examples for an embedding classifier, or a
+  // fitted head. Zero leaves the 1.2.3 behaviour.
+  external Pointer<Pointer<Char>> positiveExamples;
+  @Int32()
+  external int positiveExamplesCount;
+  external Pointer<Pointer<Char>> negativeExamples;
+  @Int32()
+  external int negativeExamplesCount;
+  @Int32()
+  external int inputPrompt;
+  external Pointer<Uint8> fittedHead;
+  @Int32()
+  external int fittedHeadLength;
 }
 
 final class MpChoiceQuestion extends Struct {
@@ -40,6 +54,18 @@ final class MpChoiceQuestion extends Struct {
   external Pointer<Int32> imageBytesLengths;
   external Pointer<Pointer<Float>> audioSamples;
   external Pointer<Int32> audioSamplesLengths;
+
+  // Added in MediaPipe 1.3.0: per-choice examples, or a fitted head. Zero
+  // leaves the 1.2.3 behaviour.
+  external Pointer<Pointer<Pointer<Char>>> examples;
+  external Pointer<Int32> exampleCounts;
+  @Int32()
+  external int inputPrompt;
+  @Bool()
+  external bool omitBalancedClassWeights;
+  external Pointer<Uint8> fittedHead;
+  @Int32()
+  external int fittedHeadLength;
 }
 
 final class MpScoreQuestion extends Struct {
@@ -50,6 +76,22 @@ final class MpScoreQuestion extends Struct {
   external double temperature;
   external Pointer<Char> instructions;
 }
+
+// One question of a schema; Google's engine reads only the payload that
+// questionType names.
+final class MpSchemaQuestion extends Struct {
+  external Pointer<Char> name;
+  @Int32()
+  external int questionType;
+  external MpBooleanQuestion booleanQuestion;
+  external MpChoiceQuestion choiceQuestion;
+  external MpScoreQuestion scoreQuestion;
+}
+
+// Google's MpQuestionType.
+const kMpQuestionTypeBoolean = 0;
+const kMpQuestionTypeChoice = 1;
+const kMpQuestionTypeScore = 2;
 
 final class MpBooleanResult extends Struct {
   @Bool()
@@ -85,6 +127,10 @@ final class MpDecisionMakerOptions extends Struct {
   external MpBaseOptions baseOptions;
   @Int32()
   external int maxNumTokens;
+
+  /// Skips the fitted head's canary check on load. Added in MediaPipe 1.3.0.
+  @Bool()
+  external bool skipHeadCompatibilityCheck;
 }
 
 /// Google's error string, which the caller frees with [errorFree].
@@ -243,6 +289,80 @@ external void closeScoreResult(Pointer<MpScoreResult> result);
   assetId: _asset,
 )
 external void closeScoreResultBatch(Pointer<MpScoreResult> results, int count);
+
+@Native<Int32 Function(Pointer<Void>, Pointer<MpChoiceQuestion>, MpErrorOut)>(
+  symbol: 'MpDecisionMakerPrewarmChoice',
+  assetId: _asset,
+)
+external int prewarmChoice(
+  Pointer<Void> task,
+  Pointer<MpChoiceQuestion> question,
+  MpErrorOut error,
+);
+
+@Native<
+  Int32 Function(Pointer<Void>, Pointer<MpSchemaQuestion>, Int32, MpErrorOut)
+>(symbol: 'MpDecisionMakerPrewarmSchema', assetId: _asset)
+external int prewarmSchema(
+  Pointer<Void> task,
+  Pointer<MpSchemaQuestion> questions,
+  int count,
+  MpErrorOut error,
+);
+
+// Added in MediaPipe 1.3.0: a boolean question's own prewarm, which also fits
+// its examples on an embedding model.
+@Native<Int32 Function(Pointer<Void>, Pointer<MpBooleanQuestion>, MpErrorOut)>(
+  symbol: 'MpDecisionMakerPrewarmBoolean',
+  assetId: _asset,
+)
+external int prewarmBoolean(
+  Pointer<Void> task,
+  Pointer<MpBooleanQuestion> question,
+  MpErrorOut error,
+);
+
+// Added in MediaPipe 1.3.0: fit a question's examples and export the
+// serialized FittedHead, freed with [freeFittedHead].
+@Native<
+  Int32 Function(
+    Pointer<Void>,
+    Pointer<MpBooleanQuestion>,
+    Pointer<Pointer<Uint8>>,
+    Pointer<Int32>,
+    MpErrorOut,
+  )
+>(symbol: 'MpDecisionMakerExportFittedHeadBoolean', assetId: _asset)
+external int exportFittedHeadBoolean(
+  Pointer<Void> task,
+  Pointer<MpBooleanQuestion> question,
+  Pointer<Pointer<Uint8>> fittedHead,
+  Pointer<Int32> fittedHeadLength,
+  MpErrorOut error,
+);
+
+@Native<
+  Int32 Function(
+    Pointer<Void>,
+    Pointer<MpChoiceQuestion>,
+    Pointer<Pointer<Uint8>>,
+    Pointer<Int32>,
+    MpErrorOut,
+  )
+>(symbol: 'MpDecisionMakerExportFittedHeadChoice', assetId: _asset)
+external int exportFittedHeadChoice(
+  Pointer<Void> task,
+  Pointer<MpChoiceQuestion> question,
+  Pointer<Pointer<Uint8>> fittedHead,
+  Pointer<Int32> fittedHeadLength,
+  MpErrorOut error,
+);
+
+@Native<Void Function(Pointer<Uint8>)>(
+  symbol: 'MpDecisionMakerFreeFittedHead',
+  assetId: _asset,
+)
+external void freeFittedHead(Pointer<Uint8> fittedHead);
 
 @Native<Int32 Function(Pointer<Void>, MpErrorOut)>(
   symbol: 'MpDecisionMakerClose',

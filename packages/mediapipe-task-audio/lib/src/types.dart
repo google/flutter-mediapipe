@@ -59,6 +59,7 @@ final class AudioClassifierOptions extends TaskOptions
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
     this.runningMode = AudioRunningMode.audioClips,
     this.displayNamesLocale,
     this.maxResults = -1,

@@ -6,7 +6,12 @@ arm64 on an Apple M4 Max. GitHub's hosted macOS runner has a different graphics
 environment. Comparing Google's wheel and the package on the same runner
 separates host differences from wrapper regressions.
 
-The model graphs remain unchanged. No tolerances are relaxed.
+The model graphs remain unchanged. On Metal the package's output moves from
+Google's by Metal's rounding, so each comparison group whose measured
+difference exceeds the suite's default tolerance has a bound in
+`test/fixtures/macos_metal/tolerances.json`: the largest difference measured
+on an M4 Max and on GitHub's macOS 15 runners, rounded up, with the runs it
+came from. No other tolerance is relaxed.
 The CPU suites always use their checked-in references. Local GPU tests also use
 the checked-in physical-Mac outputs unless an explicit reference directory is set.
 
@@ -46,8 +51,8 @@ counts, ordering, metadata and all existing numeric comparisons remain checked.
 ## CI coverage
 
 The `native-tasks` job in `.github/workflows/main.yaml` generates an
-independent reference on its own runner before running every package suite,
-the face suites included. `official-runtime-validation` does the same for every
+independent reference on its own runner for every vision task with a Metal
+path before running every package suite. `official-runtime-validation` does the same for every
 other served vision task, through `test_macos_references.py`. Both upload
 reference JSON, the receipt and logs even when comparison fails.
 
@@ -74,6 +79,24 @@ records the override as `renderer_override`. Each job then runs the face suite's
 refusal test without the rename, which must fail with `gpuUnavailable` and never
 fall back to CPU. A physical GPU needs no override; the script for that run,
 `test_linux_gpu.sh`, is in git history at `9383185`.
+
+With MediaPipe 1.3.0 the Linux library runs GPU inference on LiteRT's GPU
+accelerator, in half precision, where the reference wheel uses TensorFlow
+Lite's OpenGL ES delegate. Each comparison group whose measured difference
+exceeds the suite's default has a bound in
+`test/fixtures/linux_gl/tolerances.json`: the largest difference measured on
+GitHub's x64 and arm64 runners, rounded up, with the runs it came from. The
+file also names the two results that differed in which candidate came back
+(a classifier category and a detector box near a tie), which the suites accept
+by rule and report as `MEDIAPIPE_RANK_TIE` and `MEDIAPIPE_CANDIDATE_TIE`.
+
+The reference wheel does not run Hand Landmarker, Gesture Recognizer, Pose
+Landmarker or Face Detector on Linux's GPU. `--c-api-tasks` builds
+`tool/android_gpu_reference/android_gpu_reference.c` against the pinned Linux
+library and runs it on the CPU and the GPU of the same host, and
+`test/linux_c_api_gpu_test.dart` compares the package with that output: the
+same library through Google's C API, so they agree within 0.0001 and a pixel.
+This is the Android GPU check's method (`test/fixtures/android_gpu/`).
 
 This validates equivalence to the official task on the tested host. It is not a
 claim of bit-identical GPU output across hardware/drivers, universal model

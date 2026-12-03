@@ -6,9 +6,11 @@ library;
 abstract interface class DecisionBackend {
   /// Runs one [request] and returns Google's result as JSON values.
   ///
-  /// A request has a `method` (`boolean`, `choice`, `score`, or one of them
-  /// with `Batch`), the `text` or `texts`, the `question` named as in
+  /// A request has a `method` (`boolean`, `choice`, `score`, one of them
+  /// with `Batch`, or `prewarmBoolean`, `prewarmChoice` or `prewarmScore`),
+  /// the `text` or `texts` (none for a prewarm), the `question` named as in
   /// Google's JavaScript API and, for a batch, an optional `sharedPrefix`.
+  /// A prewarm returns null.
   Future<Object?> run(Map<String, Object?> request);
 
   /// Waits for queued requests, then closes Google's task.

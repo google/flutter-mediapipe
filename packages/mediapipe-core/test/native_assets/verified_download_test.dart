@@ -7,7 +7,8 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mediapipe_core/native_assets.dart';
-import 'package:mediapipe_core/src/verified_download.dart' show retryWait;
+import 'package:mediapipe_core/src/verified_download.dart'
+    show rateLimitPatience, retryWait;
 import 'package:test/test.dart';
 
 const _primary = 'https://primary.invalid/runtime.so';
@@ -274,6 +275,73 @@ void main() {
           failsWith([contains('SHA-256 mismatch')]),
         );
         expect(requests, 5);
+      });
+    });
+
+    group('a rate limit', () {
+      MockClient limitedFor(int answers, void Function() count) =>
+          MockClient.streaming((request, _) async {
+            count();
+            return --answers >= 0
+                ? http.StreamedResponse(
+                    const Stream.empty(),
+                    429,
+                    headers: {'retry-after': '60'},
+                  )
+                : _serve(request, bytes);
+          });
+      void patience(Duration? value) {
+        final before = rateLimitPatience;
+        rateLimitPatience = value;
+        addTearDown(() => rateLimitPatience = before);
+      }
+
+      test('keeps its three attempts by default', () async {
+        patience(null);
+        var requests = 0;
+        await expectLater(
+          download(limitedFor(100, () => requests++)),
+          failsWith([allOf(contains('HTTP 429'), contains('3 attempts'))]),
+        );
+        expect(requests, 3);
+      });
+
+      test('is waited out for MEDIAPIPE_RATE_LIMIT_PATIENCE', () async {
+        patience(const Duration(minutes: 10));
+        var requests = 0;
+        final client = limitedFor(12, () => requests++);
+        expect(await (await download(client)).readAsBytes(), bytes);
+        expect(requests, 13);
+        expect(waits, List.filled(12, const Duration(seconds: 30)));
+      });
+
+      test('fails once that long has passed', () async {
+        patience(const Duration(minutes: 10));
+        var requests = 0;
+        await expectLater(
+          download(limitedFor(1000, () => requests++)),
+          failsWith([contains('HTTP 429')]),
+        );
+        // Twenty waits of Retry-After's 30 s, less the moments the requests
+        // themselves took.
+        final waited = waits.fold(Duration.zero, (sum, wait) => sum + wait);
+        expect(waited, greaterThan(const Duration(minutes: 9, seconds: 59)));
+        expect(waited, lessThanOrEqualTo(const Duration(minutes: 10)));
+        expect(requests, 21);
+      });
+
+      test('is not another transient status, even then', () async {
+        patience(const Duration(minutes: 10));
+        var requests = 0;
+        final client = MockClient((_) async {
+          requests++;
+          return http.Response('', 503);
+        });
+        await expectLater(
+          download(client),
+          failsWith([contains('after 3 attempts')]),
+        );
+        expect(requests, 3);
       });
     });
 

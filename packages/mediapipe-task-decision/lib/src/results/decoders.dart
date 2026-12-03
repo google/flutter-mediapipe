@@ -17,7 +17,8 @@ BooleanResult decodeBooleanResult(Object? json) {
 
 /// A [ChoiceResult] from Google's `{selectedKey, probabilities,
 /// confidence}`, its probabilities in [question]'s order whatever order the
-/// runtime returned them in.
+/// runtime returned them in. A question that only loads a fitted head has
+/// no criteria, so its probabilities keep the head's own keys and order.
 ChoiceResult decodeChoiceResult(Object? json, ChoiceQuestion question) {
   final map = json! as Map;
   final probabilities = (map['probabilities']! as Map).map(
@@ -25,9 +26,12 @@ ChoiceResult decodeChoiceResult(Object? json, ChoiceQuestion question) {
   );
   return ChoiceResult(
     selectedKey: map['selectedKey']! as String,
-    probabilities: {
-      for (final key in question.criteria.keys) key: probabilities[key] ?? 0,
-    },
+    probabilities: question.criteria.isEmpty
+        ? probabilities
+        : {
+            for (final key in question.criteria.keys)
+              key: probabilities[key] ?? 0,
+          },
     confidence: _number(map['confidence']),
   );
 }

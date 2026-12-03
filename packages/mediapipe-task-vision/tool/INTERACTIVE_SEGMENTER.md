@@ -213,8 +213,11 @@ The saved macOS validation and CPU baseline, in git history at `3e217ac` under
 consumer report and editor screenshot.
 
 - `dart test test/interactive_segmenter_test.dart` compares every mask pixel in
-  20 cases with Google's Python API (the 1.2.3 wheel) at maximum absolute
-  error 1e-6: clicks, partial strokes, multiple selections, exclusion, lasso
+  20 cases with Google's 1.3.0 library's own masks for the host's CPU
+  (no 1.3.0 wheel exists; 1.2.3's came from its Python API) at a maximum
+  absolute error of 1e-6, or the larger per-case bound measured between
+  CPUs that `mediapipe-1.3.0/goldens.json` records (up to 2.3e-4 on Linux
+  x64, between AVX2 and AVX512 runners): clicks, partial strokes, multiple selections, exclusion, lasso
   as an outline, open, and as two corners, an unfinished Exclude, an Exclude
   drag finished and in progress, an unfinished lasso, a lasso with an
   Exclude drag, two lassos, Include, lasso and Exclude together, undo, image

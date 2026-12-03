@@ -5,10 +5,11 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show checkNativeStatus, nativeString, nativeStrings;
+    show checkNativeStatus, nativeCpuNumThreads, nativeString, nativeStrings;
 import 'package:mediapipe_core/platform_interface.dart'
     show
         ClassifierSettings,
+        CpuThreadProfile,
         mpAppId,
         mpAppVersion,
         mpHostVersion,
@@ -26,11 +27,14 @@ import 'native_vision_image.dart';
 ///
 /// [officialGpu] marks a task whose GPU path is validated on Google's official
 /// Linux, iOS and Android too; other tasks allow GPU on macOS only.
+/// [threads] is the task's measured CPU thread profile, which picks
+/// `cpu_num_threads` when the app leaves [TaskOptions.cpuNumThreads] null.
 void setVisionBaseOptions(
   Arena arena,
   mp.MpBaseOptions base,
   VisionTaskOptions options, {
   bool officialGpu = false,
+  required CpuThreadProfile threads,
 }) {
   if (options.delegate == Delegate.gpu &&
       !Platform.isMacOS &&
@@ -54,6 +58,7 @@ void setVisionBaseOptions(
   base.delegate = options.delegate == Delegate.gpu
       ? mp.MpDelegate.MP_DELEGATE_GPU
       : mp.MpDelegate.MP_DELEGATE_CPU;
+  base.cpu_num_threads = nativeCpuNumThreads(options, threads);
   base.host_environment = mp.MpHostEnvironment.MP_HOST_ENVIRONMENT_FLUTTER;
   base.host_system = Platform.isLinux
       ? mp.MpHostSystem.MP_HOST_SYSTEM_LINUX

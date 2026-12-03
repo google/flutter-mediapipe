@@ -5,10 +5,12 @@
 /// records the wheel's and its C library's digests, which the tests check
 /// against these pins. It is Google's `mediapipe-nightly` 1.1.0 release
 /// candidate, a release older than the family libraries
-/// (`familyRuntimeVersion`, Google's 1.2.3 release of November 11). Google
+/// (`familyRuntimeVersion`, Google's 1.3.0 release of December 2). Google
 /// published 1.1.0 itself on October 6, 2026 and a 1.1.1 nightly on
-/// October 13; the pins move with the next regeneration of every fixture,
-/// once Google says whether the Metal output since 1.1.1 is intended.
+/// October 13; the pins move with the next regeneration of every fixture.
+/// The family libraries' CPU output matches this wheel exactly on macOS, and
+/// since 1.3.0 their Metal output is within measured bounds of its Metal
+/// output (`mediapipe_vision`'s `test/fixtures/macos_metal`).
 typedef ReferenceWheel = ({
   String version,
   String url,

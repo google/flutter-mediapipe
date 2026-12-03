@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../third_party/mediapipe/vision_bindings.dart' as mp;
 import '../runner/native_interface.dart';
@@ -23,7 +24,13 @@ void fillFaceDetectorOptions(
   mp.MpFaceDetectorOptions native,
   FaceDetectorOptions options,
 ) {
-  setVisionBaseOptions(arena, native.base_options, options, officialGpu: true);
+  setVisionBaseOptions(
+    arena,
+    native.base_options,
+    options,
+    officialGpu: true,
+    threads: CpuThreadProfile.small,
+  );
   native
     ..running_mode = nativeRunningMode(options.runningMode)
     ..min_detection_confidence = options.minDetectionConfidence

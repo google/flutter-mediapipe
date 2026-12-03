@@ -14,7 +14,7 @@ generating text. Every call runs Google's official MediaPipe pipeline.
 | Decision Maker | `DecisionMaker` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 The runtimes are Google's MediaPipe 1.2.3: its per-family decision C
-library (its release build of November 11, 2026), which this package's build
+library (its release build of December 2, 2026), which this package's build
 hook downloads and checks against its SHA-256 on Android 9+, iOS 15+, macOS
 14+, Linux and Windows, on the CPU; and `@mediapipe/tasks-decision`
 1.2.3 in browsers, on the GPU delegate. Google's
@@ -42,7 +42,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_decision
 ```
 
-This adds `mediapipe_decision: ^0.5.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_decision: ^0.6.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_decision.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -113,7 +113,8 @@ Google's runtime then fetches itself.
 
 `threshold` is the probability at which a boolean answer becomes true.
 `instructions` gives the model a task prompt for a choice or a score, and
-`temperature` replaces the model's calibrated softmax temperature.
+`temperature` replaces the model's calibrated softmax temperature when it
+is above 0; null, or 0 as in Google's guide, keeps the calibrated one.
 `scoringMode` picks how the engine scores a choice's options: `auto` (the
 engine's choice), `singleToken` (each option by its first token) or
 `fullOption` (by all of its tokens). `normalizePrior` subtracts the model's
@@ -124,6 +125,70 @@ order.
 reads. The default, 0, keeps the model's own budget (512 for EmbeddingGemma
 2). The engine reserves memory for the whole budget when the task is
 created, and cuts a longer input off without an error.
+
+## Examples and fitted heads
+
+On an embedding model such as EmbeddingGemma 2, a question can be answered
+from examples instead of a description, as Google's Python and Web APIs
+allow: `BooleanQuestion('', positiveExamples: [...], negativeExamples:
+[...])`, or a `ChoiceQuestion` with `examples` for every key. The first
+evaluation fits a small classifier on the examples' embeddings.
+`exportFittedHeadBoolean` and `exportFittedHeadChoice` return that
+classifier as bytes; pass them back as `fittedHead` (with an empty
+condition, or no choices) to skip fitting next time. A head only fits the
+model it came from unless `skipHeadCompatibilityCheck` is set. Google's
+export is not byte for byte repeatable, but heads from the same examples
+give the same answers. These need MediaPipe 1.3.0.
+
+## Prewarming
+
+`prewarmBoolean`, `prewarmChoice` and `prewarmScore` prepare Google's engine
+for a question before it is first asked, as Google's `prewarm` does on
+Android, iOS and Python and its `prewarmBoolean`, `prewarmChoice` and
+`prewarmScore` do on the web. An embedding model such as EmbeddingGemma 2
+embeds the question's options then, which otherwise happens on the first
+evaluation; a logit model such as Laya pre-fills its prompt's KV cache.
+Answers are the same either way. Call it once at startup for a question
+asked again and again.
+
+<!-- sample: samples/decision/decision_maker/prewarm.dart -->
+```dart
+import 'package:mediapipe_decision/mediapipe_decision.dart';
+
+/// Opens Decision Maker and prewarms the question every message is asked,
+/// so the first message is answered as fast as the rest.
+Future<DecisionMaker> openRouter(ChoiceQuestion topics) async {
+  final capabilities = await queryDecisionMakerCapabilities(
+    DecisionModels.embeddingGemma2Text,
+  );
+  final task = await DecisionMaker.create(
+    DecisionMakerOptions(
+      model: DecisionModels.embeddingGemma2Text,
+      // The CPU natively, the GPU in browsers.
+      delegate: capabilities.supportedDelegates.first,
+    ),
+  );
+  await task.prewarmChoice(topics);
+  return task;
+}
+
+Future<void> route(List<String> messages) async {
+  final topics = ChoiceQuestion({
+    'shipping': 'A problem with delivery or a damaged package',
+    'billing': 'A question about a charge or a refund',
+    'other': 'Anything else',
+  });
+  final task = await openRouter(topics);
+  try {
+    for (final message in messages) {
+      final topic = await task.evaluateChoice(message, topics);
+      print('"$message" topic: ${topic.selectedKey}');
+    }
+  } finally {
+    await task.dispose();
+  }
+}
+```
 
 ## Batches
 

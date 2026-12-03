@@ -3,7 +3,8 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show fillBaseOptions, nativeString;
+    show fillBaseOptions, nativeCpuNumThreads, nativeString;
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../runner/text_task_runner.dart';
 import '../types/format_context.dart';
@@ -26,6 +27,7 @@ final class NativeTextEmbedder
         arena,
         modelPath: options.modelPath,
         modelBytes: options.modelBytes,
+        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.large),
       );
       native.ref.embedderOptions
         ..l2Normalize = options.l2Normalize

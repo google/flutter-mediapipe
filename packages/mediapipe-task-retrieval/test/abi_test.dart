@@ -23,12 +23,13 @@ final _sizes =
         as Map<String, Object?>;
 
 /// The structs Google changed after that wheel: their sizes in Google's
-/// 1.2.3 headers, as its `mediapipe` 1.2.3 ctypes declare them (clang
-/// agrees). 1.2.3 added the base options' NPU dispatch folder.
+/// 1.3.0 headers (clang: no 1.3.0 wheel is on PyPI yet). 1.2.3 added the
+/// base options' NPU dispatch folder and 1.3.0 its CPU, GPU and LiteRT
+/// fields, 64 bytes more.
 const _since123 = {
-  'MpUniversalEmbedderOptions': 120,
-  'MpBaseOptions': 80,
-  'MpSemanticRetrieverOptions': 136,
+  'MpUniversalEmbedderOptions': 184,
+  'MpBaseOptions': 144,
+  'MpSemanticRetrieverOptions': 200,
   'MpUniversalEmbedderPart': 24,
 };
 
@@ -82,9 +83,9 @@ void main() {
       },
     );
   });
-  test('the base options lead the retriever options, as in 1.2.3', () {
+  test('the base options lead the retriever options, as in 1.3.0', () {
     // Google's header: base_options first, then the database path.
-    expect(sizeOf<mp.MpBaseOptions>(), 80);
+    expect(sizeOf<mp.MpBaseOptions>(), 144);
     expect(
       sizeOf<mp.MpSemanticRetrieverOptions>() - sizeOf<mp.MpBaseOptions>(),
       56,

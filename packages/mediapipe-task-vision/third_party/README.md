@@ -1,8 +1,8 @@
 # Native provenance
 
 The vision tasks run on Google's MediaPipe vision library, one of the C
-libraries Google builds per task family, here from MediaPipe 1.2.3, the
-release build of November 11, 2026. This package's build hook bundles it as
+libraries Google builds per task family, here from MediaPipe 1.3.0, the
+release build of December 2, 2026. This package's build hook bundles it as
 `package:mediapipe_vision/mediapipe.dylib` through `mediapipe_core`, which pins
 every platform's file by SHA-256 and size
 (`mediapipe_core/lib/src/native_assets/family_runtimes.dart`). No MediaPipe
@@ -38,5 +38,6 @@ The tests compare the bundled library with Google's own Python API from its
 1.1.0 release candidate: the `mediapipe-nightly` 1.1.0rc20260925 wheel for
 macOS arm64, which `mediapipe_core`'s `referenceWheels` pins together with
 its C library. Google's first 1.1.1 wheel (1.1.1rc20261013, October 13) is
-not pinned until Google says whether 1.1.1's Metal output is intended.
+not pinned. Google's 1.3.0 library matches the pinned wheel exactly on the CPU,
+and on Metal within the measured bounds in `test/fixtures/macos_metal`.
 The wheel is an independent oracle, not the application runtime.

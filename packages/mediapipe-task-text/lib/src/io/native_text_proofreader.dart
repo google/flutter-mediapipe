@@ -4,7 +4,8 @@ import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/task_worker.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show checkNativeStatus, fillBaseOptions, nativeString;
+    show checkNativeStatus, fillBaseOptions, nativeCpuNumThreads, nativeString;
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 
 import '../types/options.dart';
 import '../types/results.dart';
@@ -26,6 +27,7 @@ final class NativeTextProofreader
         native.ref.base_options,
         arena,
         modelPath: options.modelPath,
+        cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
       );
       native.ref
         ..max_num_tokens = options.maxNumTokens ?? 0

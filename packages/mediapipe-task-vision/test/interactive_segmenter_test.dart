@@ -73,13 +73,53 @@ VisionImage input(String kind, {int padding = 0, bool bgra = false}) {
   );
 }
 
+/// Google's 1.3.0 masks for this host, from its C library (no 1.3.0 wheel
+/// exists): see fixtures/interactive_segmentation/README.md.
+const goldens = '$fixtures/mediapipe-1.3.0';
+late Map<String, dynamic> golden;
+
+/// The golden set and tolerances for this host's CPU, by `Abi.current()`.
+Map<String, dynamic> hostGoldens() {
+  final host = '${Abi.current()}';
+  final hosts = golden['hosts'] as Map<String, dynamic>;
+  final entry = hosts[host] as Map<String, dynamic>?;
+  if (entry == null) {
+    fail(
+      'No Interactive Segmenter 1.3.0 goldens for $host; '
+      'see tool/pack_interactive_segmenter_goldens.py.',
+    );
+  }
+  return entry;
+}
+
 void compare(ConfidenceMask mask, Map<String, dynamic> entry) {
   expect(mask.width, entry['width']);
   expect(mask.height, entry['height']);
+  final name = entry['name'] as String;
+  // Writes this host's masks for tool/pack_interactive_segmenter_goldens.py.
+  final dump = Platform.environment['MEDIAPIPE_IS_GOLDEN_DUMP'];
+  if (dump != null) {
+    final out = File('$dump/$name.f32');
+    if (!out.existsSync()) {
+      final data = ByteData(mask.confidence.length * 4);
+      for (var i = 0; i < mask.confidence.length; i++) {
+        data.setFloat32(i * 4, mask.confidence[i], Endian.little);
+      }
+      out.writeAsBytesSync(data.buffer.asUint8List());
+    }
+    return;
+  }
+  final host = hostGoldens();
+  final expectedCase =
+      (golden['sets'][host['set']] as Map<String, dynamic>)[name]
+          as Map<String, dynamic>;
+  final tolerances = host['tolerance'] as Map<String, dynamic>;
+  final tolerance = ((tolerances[name] ?? tolerances['default']) as num)
+      .toDouble();
   final bytes = Uint8List.fromList(
-    gzip.decode(File('$fixtures/${entry['mask']}').readAsBytesSync()),
+    gzip.decode(File('$goldens/${expectedCase['mask']}').readAsBytesSync()),
   );
-  expect(sha256.convert(bytes).toString(), entry['sha256']);
+  expect(sha256.convert(bytes).toString(), expectedCase['sha256']);
   final expected = ByteData.sublistView(bytes);
   expect(mask.confidence.length * 4, bytes.length);
   var maximum = 0.0;
@@ -93,8 +133,8 @@ void compare(ConfidenceMask mask, Map<String, dynamic> entry) {
   }
   expect(
     maximum,
-    lessThanOrEqualTo(1e-6),
-    reason: '${entry['name']} maximum pixel error',
+    lessThanOrEqualTo(tolerance),
+    reason: '$name maximum pixel error on ${Abi.current()}',
   );
 }
 
@@ -102,6 +142,9 @@ void main() {
   setUpAll(() {
     reference =
         jsonDecode(File('$fixtures/official_reference.json').readAsStringSync())
+            as Map<String, dynamic>;
+    golden =
+        jsonDecode(File('$goldens/goldens.json').readAsStringSync())
             as Map<String, dynamic>;
     expect(
       sha256.convert(File(model).readAsBytesSync()).toString(),
@@ -338,8 +381,18 @@ void main() {
         'MpStrokeC': sizeOf<mp.MpStroke>(),
         'MpStrokesC': sizeOf<mp.MpStrokes>(),
       };
+      // The 1.2.3 wheel's sizes, except where Google's 1.3.0 headers grew
+      // the base options by 64 bytes (clang: no 1.3.0 wheel is on PyPI yet).
+      // The 1.2.3 fields keep their offsets.
+      const since130 = {
+        'MpBaseOptionsC': 144,
+        'InteractiveSegmenterOptionsC': 144,
+      };
       for (final entry in sizes.entries) {
-        expect(entry.value, reference['abi'][entry.key]['size']);
+        expect(
+          entry.value,
+          since130[entry.key] ?? reference['abi'][entry.key]['size'],
+        );
       }
       using((arena) {
         final base = arena<mp.MpBaseOptions>();

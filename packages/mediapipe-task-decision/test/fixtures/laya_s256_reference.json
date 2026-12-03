@@ -1,8 +1,8 @@
 {
- "mediapipe": "1.1.0",
+ "mediapipe": "1.2.3",
  "platform": "darwin/arm64",
  "library": "libmediapipe.dylib",
- "librarySha256": "8445f23f797b1103527b24d4ec71e898c49a792f3d5f936c3ba06c5dba252002",
+ "librarySha256": "8c72a14446d905d5e3f68f38e9046e2c49964e8fad791f775d6ecf6738a5feaa",
  "model": "laya_s256.task",
  "modelSha256": "8cb730b89ef99cb5c98cdbc7936de79deab77623ce25dc0031eec9e25c64c24e",
  "cases": [

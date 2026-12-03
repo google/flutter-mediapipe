@@ -11,6 +11,30 @@ tests. Reference masks are little-endian float32, losslessly gzip-compressed.
 The report records uncompressed hashes, dimensions, exact complete stroke
 histories and native/API/model provenance. The models are never modified.
 
+## MediaPipe 1.3.0 goldens
+
+The package loads Google's 1.3.0 C library, and the suite compares its masks
+with `mediapipe-1.3.0/`, not with the 1.2.3 masks below: 1.3.0 runs the
+model's hybrid int8 convolutions on XNNPACK instead of TensorFlow Lite's
+builtin kernels, so every desktop mask changed (blank most of all). No 1.3.0
+Python wheel exists, so these come from the C library itself, through the
+package, with no change to the model or the inputs: run the stateful CPU test
+with `MEDIAPIPE_IS_GOLDEN_DUMP` set to an empty folder on the host the set is
+for, then `tool/pack_interactive_segmenter_goldens.py --set <name> <folder>`.
+
+XNNPACK's results depend on the CPU, so `goldens.json` picks a set and a
+tolerance for each host by `Abi.current()`, and records where each set was
+dumped and why each tolerance is what it is. Each value is the largest
+difference measured between CPUs, rounded up, and never below the 1e-6 the
+1.2.3 masks were held to. The macOS set comes from GitHub's M1 runners;
+an Apple M4 Max differs from it by up to 0.26, so the suite fails on M4-class
+Macs until a set for them is added. Windows x64 has no set: the package withdraws the
+task there. The 1.2.3 masks below stay for the gallery's phone references
+(`gallery/tool/generate_sdk_references.py`); Android's 1.3.0 output matches
+Android's 1.2.3 output.
+
+## MediaPipe 1.2.3 references
+
 Regenerate with `tool/generate_interactive_segmenter_reference.py` using a
 Python environment containing Google's `mediapipe` 1.2.3 wheel for macOS arm64
 (core's `releaseReferenceWheels`). The generator refuses a different native

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/platform_interface.dart';
 
@@ -58,6 +61,9 @@ final class DecisionMaker {
           'maxNumTokens': options.maxNumTokens == 0
               ? null
               : options.maxNumTokens,
+          'skipHeadCompatibilityCheck': options.skipHeadCompatibilityCheck
+              ? true
+              : null,
         });
       } catch (error) {
         throw taskException(error);
@@ -143,6 +149,48 @@ final class DecisionMaker {
           decodeScoreResult,
         );
 
+  /// Prepares Google's engine for [question] ahead of its first evaluation,
+  /// as Google's `prewarmBoolean` (Web, Python) and `prewarm` (Android, iOS)
+  /// do: a logit model such as Laya pre-fills its prompt's KV cache, and an
+  /// embedding model such as EmbeddingGemma embeds the question's options,
+  /// or fits its examples.
+  /// Call it once at startup for a question evaluated repeatedly; results are
+  /// the same with or without it, only the first evaluation is faster.
+  Future<void> prewarmBoolean(BooleanQuestion question) =>
+      _run({'method': 'prewarmBoolean', 'question': question.toJson()});
+
+  /// [prewarmBoolean] for a choice question, as Google's `prewarmChoice`
+  /// (Web) and `prewarm` (Android, iOS, Python) do.
+  Future<void> prewarmChoice(ChoiceQuestion question) =>
+      _run({'method': 'prewarmChoice', 'question': question.toJson()});
+
+  /// [prewarmBoolean] for a score question, as Google's `prewarmScore` (Web)
+  /// and `prewarm` (Android, iOS, Python) do.
+  Future<void> prewarmScore(ScoreQuestion question) =>
+      _run({'method': 'prewarmScore', 'question': question.toJson()});
+
+  /// Fits [question]'s examples on an embedding model and returns the
+  /// serialized `FittedHead`, which a later [BooleanQuestion.fittedHead]
+  /// loads without fitting again, as Google's `exportFittedHeadBoolean`
+  /// (Web) and `export_fitted_head` (Python). Needs MediaPipe 1.3.0.
+  Future<Uint8List> exportFittedHeadBoolean(BooleanQuestion question) async =>
+      _bytes(
+        await _run({
+          'method': 'exportFittedHeadBoolean',
+          'question': question.toJson(),
+        }),
+      );
+
+  /// [exportFittedHeadBoolean] for a choice question with examples, as
+  /// Google's `exportFittedHeadChoice` (Web).
+  Future<Uint8List> exportFittedHeadChoice(ChoiceQuestion question) async =>
+      _bytes(
+        await _run({
+          'method': 'exportFittedHeadChoice',
+          'question': question.toJson(),
+        }),
+      );
+
   /// Finishes accepted work and releases Google's task. Repeated calls return
   /// the same completion; any other call afterwards throws [StateError].
   Future<void> dispose() => _queue.close(_backend.dispose);
@@ -162,6 +210,14 @@ final class DecisionMaker {
       _ => throw ArgumentError.value(question, 'question'),
     },
     'sharedPrefix': sharedPrefix == null ? null : _checked(sharedPrefix),
+  };
+
+  /// A fitted head as the native backend (bytes) or the browser one (base64)
+  /// returns it.
+  static Uint8List _bytes(Object? head) => switch (head) {
+    final Uint8List bytes => bytes,
+    final String encoded => base64Decode(encoded),
+    _ => throw StateError('MediaPipe returned no fitted head.'),
   };
 
   /// Runs [request] after every request accepted before it.

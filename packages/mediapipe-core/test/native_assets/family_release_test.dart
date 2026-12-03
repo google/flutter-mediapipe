@@ -28,14 +28,21 @@ void main() {
   Uri hosted(String version) =>
       package('Pub/Cache/hosted/pub.dev/mediapipe_vision-$version', version);
 
-  test('a pub.dev release before 0.3.0 stops the build, naming both '
+  test('a pub.dev release before 0.6.0 stops the build, naming both '
       'packages, the versions found and the fix', () {
-    for (final old in ['0.2.1', '0.2.0', '0.1.4', '0.2.1+1', '0.2.1-dev.3']) {
+    for (final old in [
+      '0.5.0',
+      '0.4.1',
+      '0.3.0',
+      '0.2.1',
+      '0.5.0+1',
+      '0.5.1-dev.3',
+    ]) {
       expect(
         () => checkFamilyRelease(
           'mediapipe_vision',
           hosted(old),
-          coreRoot: core('0.3.0'),
+          coreRoot: core('0.6.0'),
         ),
         throwsA(
           isA<UnsupportedError>().having(
@@ -44,10 +51,10 @@ void main() {
             allOf(
               startsWith(
                 'mediapipe_vision $old does not work with mediapipe_core '
-                '0.3.0, ',
+                '0.6.0, ',
               ),
               contains("Google's MediaPipe $familyRuntimeVersion"),
-              contains('Upgrade mediapipe_vision to 0.3.0 or later'),
+              contains('Upgrade mediapipe_vision to 0.6.0 or later'),
               contains('flutter pub upgrade mediapipe_vision'),
             ),
           ),
@@ -62,7 +69,7 @@ void main() {
     expect(
       () => checkFamilyRelease(
         'mediapipe_vision',
-        hosted('0.2.1'),
+        hosted('0.5.0'),
         coreRoot: root.uri.resolve('no-core/'),
       ),
       throwsA(
@@ -71,17 +78,17 @@ void main() {
           'message',
           allOf(
             startsWith(
-              'mediapipe_vision 0.2.1 does not work with this mediapipe_core, ',
+              'mediapipe_vision 0.5.0 does not work with this mediapipe_core, ',
             ),
-            contains('Upgrade mediapipe_vision to 0.3.0 or later'),
+            contains('Upgrade mediapipe_vision to 0.6.0 or later'),
           ),
         ),
       ),
     );
   });
 
-  test('a pub.dev release from 0.3.0 builds', () {
-    for (final version in ['0.3.0', '0.3.1', '0.4.0', '1.0.0', '0.3.0-dev.1']) {
+  test('a pub.dev release from 0.6.0 builds', () {
+    for (final version in ['0.6.0', '0.6.1', '0.7.0', '1.0.0', '0.6.0-dev.1']) {
       expect(
         () => checkFamilyRelease('mediapipe_vision', hosted(version)),
         returnsNormally,

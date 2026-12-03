@@ -11,7 +11,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart'
-    show checkNativeStatus, fillBaseOptions, nativeString;
+    show checkNativeStatus, fillBaseOptions, nativeCpuNumThreads, nativeString;
 import 'package:mediapipe_core/platform_interface.dart';
 import 'package:mediapipe_core/task_worker.dart';
 
@@ -149,6 +149,7 @@ String _modelFile(TaskOptions options) =>
 typedef _TranscriberSettings = ({
   String modelPath,
   Delegate delegate,
+  int cpuNumThreads,
   int sampleRateHz,
   bool enableInterimResults,
   int modelArchitecture,
@@ -159,6 +160,8 @@ typedef _TranscriberSettings = ({
 _TranscriberSettings _transcriberSettings(AudioTranscriberOptions options) => (
   modelPath: _modelFile(options),
   delegate: options.delegate,
+  // Not measured yet: Google's own choice unless the app sets a count.
+  cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
   sampleRateHz: options.sampleRateHz,
   enableInterimResults: options.enableInterimResults,
   modelArchitecture: options.modelArchitecture.index,
@@ -169,6 +172,7 @@ _TranscriberSettings _transcriberSettings(AudioTranscriberOptions options) => (
 typedef _TextToSpeechSettings = ({
   String modelPath,
   Delegate delegate,
+  int cpuNumThreads,
   String? defaultVoiceId,
   String? defaultLocale,
   double speakingRate,
@@ -183,6 +187,8 @@ _TextToSpeechSettings _textToSpeechSettings(
 ) => (
   modelPath: _modelFile(options),
   delegate: options.delegate,
+  // Not measured yet: Google's own choice unless the app sets a count.
+  cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.runtime),
   defaultVoiceId: options.defaultVoiceId,
   defaultLocale: options.defaultLocale,
   speakingRate: options.speakingRate,
@@ -248,6 +254,7 @@ final class _NativeTranscriber
         arena,
         modelPath: settings.modelPath,
         delegate: settings.delegate,
+        cpuNumThreads: settings.cpuNumThreads,
       );
       native.ref
         ..sampleRateHz = settings.sampleRateHz
@@ -483,6 +490,7 @@ final class _NativeTextToSpeech
         arena,
         modelPath: settings.modelPath,
         delegate: settings.delegate,
+        cpuNumThreads: settings.cpuNumThreads,
       );
       native.ref
         ..defaultVoiceId = _optional(settings.defaultVoiceId, arena)

@@ -1,0 +1,128 @@
+{
+  "runtime": "Google's MediaPipe Tasks C library 1.3.0 (core's family_runtimes.dart pin) on Metal",
+  "compared_with": "Google's reference wheel on Metal (core's reference_wheels.dart pin): the checked-in physical-Mac references (test/fixtures/*/official_gpu_*.json, made on an M4 Max) or same-host ones (MEDIAPIPE_GPU_REFERENCE_DIR, as CI makes them)",
+  "why": "Metal computes in half precision, so the package's library and Google's wheel round differently: the outputs are as far from each other as the wheel's Metal output is from its CPU output, and the CPU outputs match exactly. A group listed here exceeded the suite's default GPU tolerance; its bound is the largest difference measured on the hosts below, rounded up to two significant digits. 'task/group@input' bounds one input alone. Groups not listed keep the suite's default.",
+  "measured_on": {
+    "m4_max": "Apple M4 Max, local, Dec 1 2026: the checked-in references and same-host references (tool/test_macos_references.py) give the same differences",
+    "ci_macos_15": "GitHub macos-15 (Apple M1 Virtual, paravirtual Metal), runs 46700807547 (two jobs, identical) and 46706749920: same-host references"
+  },
+  "bounds": {
+    "face_landmarker/face_blendshapes": {
+      "tolerance": 0.049,
+      "suite_default": 0.04,
+      "measured": {
+        "m4_max": 0.0481278,
+        "ci_macos_15": 0.0108394
+      },
+      "largest": "landmark-ex1.jpg faces[0][38].score on the M4"
+    },
+    "face_landmarker/face_landmarks": {
+      "tolerance": 0.0035,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.00346243,
+        "ci_macos_15": 0.00091337
+      },
+      "largest": "landmark-ex1.jpg faces[0][32].y on the M4"
+    },
+    "gesture/landmarks": {
+      "tolerance": 0.0025,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.00244046,
+        "ci_macos_15": 0.000757366
+      },
+      "largest": "the same hand landmarks, inside Gesture Recognizer"
+    },
+    "hand/landmarks": {
+      "tolerance": 0.0025,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.00244046,
+        "ci_macos_15": 0.000757366
+      },
+      "largest": "hand_landmarks[0][4].z on the M4"
+    },
+    "image_classifier/categories": {
+      "tolerance": 0.0015,
+      "suite_default": 0.001,
+      "measured": {
+        "m4_max": 0.00146484,
+        "ci_macos_15": 0.000488281
+      },
+      "largest": "categories[1].score on the M4"
+    },
+    "image_embedder/embedding": {
+      "tolerance": 0.13,
+      "suite_default": 0.001,
+      "measured": {
+        "m4_max": 0.12915,
+        "ci_macos_15": 0.0332031
+      },
+      "largest": "embeddings[0][2] on the M4; cosine similarity to Google's Metal embedding stays at 0.996 or more, and the package's Metal embedding is as far from the CPU one as Google's own"
+    },
+    "image_embedder/quantized": {
+      "tolerance": 2,
+      "suite_default": 1,
+      "measured": {
+        "m4_max": 2,
+        "ci_macos_15": 1
+      },
+      "largest": "embeddings[0][138] on the M4: a float that rounds differently moves its signed byte by up to two steps"
+    },
+    "object_detector/bounding_box": {
+      "tolerance": 10,
+      "suite_default": 1,
+      "measured": {
+        "m4_max": 10,
+        "ci_macos_15": 3
+      },
+      "largest": "face-landmarks-ex1.jpeg[0].width on the M4, in pixels, on a box hundreds of pixels wide"
+    },
+    "object_detector/categories": {
+      "tolerance": 0.0027,
+      "suite_default": 1e-05,
+      "measured": {
+        "m4_max": 0.00268555,
+        "ci_macos_15": 0.000976562
+      },
+      "largest": "landmark-ex1.jpg[1][0].score on the M4"
+    },
+    "pose/landmarks": {
+      "tolerance": 0.016,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.0152083,
+        "ci_macos_15": 0.0139311
+      },
+      "largest": "pose.jpg pose_landmarks[0][17].z, on the upright inputs (file, rgb, rgba, video)"
+    },
+    "pose/landmarks@rotated": {
+      "tolerance": 0.41,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.285458,
+        "ci_macos_15": 0.403556
+      },
+      "largest": "pose_landmarks[0][5].z on the GitHub runner: Google's Pose GPU turns rotated input differently from its CPU (0.16 apart in Google's own macOS wheel), and the pose model is unstable on that input, so the two Metal runs land up to 0.40 apart there while the upright inputs stay within 0.016"
+    },
+    "pose/world_landmarks": {
+      "tolerance": 0.051,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.0501818,
+        "ci_macos_15": 0.0225727
+      },
+      "largest": "pose.jpg pose_world_landmarks[0][25].x on the M4, upright inputs"
+    },
+    "pose/world_landmarks@rotated": {
+      "tolerance": 0.28,
+      "suite_default": 0.002,
+      "measured": {
+        "m4_max": 0.189392,
+        "ci_macos_15": 0.272813
+      },
+      "largest": "pose_world_landmarks[0][26].visibility on the GitHub runner, the same rotated input"
+    }
+  }
+}

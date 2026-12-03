@@ -846,19 +846,45 @@ external void MpImageEmbedderCloseResult(ffi.Pointer<MpEmbeddingResult> result);
 
 @ffi.Native<
   ffi.UnsignedInt Function(
-    ffi.Pointer<ImageEmbedderOptions>,
+    ffi.Pointer<MpEmbedding>,
+    ffi.Pointer<MpEmbedding>,
+    ffi.Pointer<ffi.Double>,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpImageEmbedderCosineSimilarity')
+external int _MpImageEmbedderCosineSimilarity(
+  ffi.Pointer<MpEmbedding> u,
+  ffi.Pointer<MpEmbedding> v,
+  ffi.Pointer<ffi.Double> similarity,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpImageEmbedderCosineSimilarity(
+  ffi.Pointer<MpEmbedding> u,
+  ffi.Pointer<MpEmbedding> v,
+  ffi.Pointer<ffi.Double> similarity,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(
+    _MpImageEmbedderCosineSimilarity(u, v, similarity, error_msg),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<MpImageEmbedderOptions>,
     ffi.Pointer<MpImageEmbedderPtr>,
     ffi.Pointer<ffi.Pointer<ffi.Char>>,
   )
 >(symbol: 'MpImageEmbedderCreate')
 external int _MpImageEmbedderCreate(
-  ffi.Pointer<ImageEmbedderOptions> options,
+  ffi.Pointer<MpImageEmbedderOptions> options,
   ffi.Pointer<MpImageEmbedderPtr> embedder,
   ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
 );
 
 MpStatus MpImageEmbedderCreate(
-  ffi.Pointer<ImageEmbedderOptions> options,
+  ffi.Pointer<MpImageEmbedderOptions> options,
   ffi.Pointer<MpImageEmbedderPtr> embedder,
   ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
 ) {
@@ -1417,30 +1443,6 @@ MpStatus MpPoseLandmarkerDetectImage(
 @ffi.Native<ffi.Void Function(ffi.Pointer<MpStringList>)>()
 external void MpStringListFree(ffi.Pointer<MpStringList> string_list);
 
-final class ImageEmbedderOptions extends ffi.Struct {
-  external MpBaseOptions base_options;
-
-  @ffi.UnsignedInt()
-  external int running_modeAsInt;
-
-  MpRunningMode get running_mode => MpRunningMode.fromValue(running_modeAsInt);
-  set running_mode(MpRunningMode value) => running_modeAsInt = value.value;
-
-  external MpEmbedderOptions embedder_options;
-
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpEmbeddingResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
-}
-
 final class MpBaseOptions extends ffi.Struct {
   external ffi.Pointer<ffi.Char> model_asset_buffer;
 
@@ -1482,6 +1484,32 @@ final class MpBaseOptions extends ffi.Struct {
 
   external ffi.Pointer<ffi.Char> npu_dispatch_library_dir;
 
+  @ffi.Int()
+  external int cpu_num_threads;
+
+  @ffi.Bool()
+  external bool cpu_use_xnnpack;
+
+  external ffi.Pointer<ffi.Char> gpu_cached_kernel_path;
+
+  external ffi.Pointer<ffi.Char> gpu_serialized_model_dir;
+
+  external ffi.Pointer<ffi.Char> gpu_model_token;
+
+  @ffi.UnsignedInt()
+  external int gpu_backendAsInt;
+
+  MpGpuBackend get gpu_backend => MpGpuBackend.fromValue(gpu_backendAsInt);
+  set gpu_backend(MpGpuBackend value) => gpu_backendAsInt = value.value;
+
+  @ffi.UintPtr()
+  external int litert_runtime_handle;
+
+  @ffi.UintPtr()
+  external int litert_gpu_accelerator_handle;
+
+  external ffi.Pointer<ffi.Void> litert_runtime_context;
+
   static ffi.Pointer<MpBaseOptions> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.Char> model_asset_buffer,
@@ -1496,6 +1524,15 @@ final class MpBaseOptions extends ffi.Struct {
     required ffi.Pointer<ffi.Char> app_id,
     required ffi.Pointer<ffi.Char> app_version,
     required ffi.Pointer<ffi.Char> npu_dispatch_library_dir,
+    required int cpu_num_threads,
+    required bool cpu_use_xnnpack,
+    required ffi.Pointer<ffi.Char> gpu_cached_kernel_path,
+    required ffi.Pointer<ffi.Char> gpu_serialized_model_dir,
+    required ffi.Pointer<ffi.Char> gpu_model_token,
+    required MpGpuBackend gpu_backend,
+    required int litert_runtime_handle,
+    required int litert_gpu_accelerator_handle,
+    required ffi.Pointer<ffi.Void> litert_runtime_context,
   }) => $allocator<MpBaseOptions>()
     ..ref.model_asset_buffer = model_asset_buffer
     ..ref.model_asset_buffer_count = model_asset_buffer_count
@@ -1508,7 +1545,16 @@ final class MpBaseOptions extends ffi.Struct {
     ..ref.ca_bundle_path = ca_bundle_path
     ..ref.app_id = app_id
     ..ref.app_version = app_version
-    ..ref.npu_dispatch_library_dir = npu_dispatch_library_dir;
+    ..ref.npu_dispatch_library_dir = npu_dispatch_library_dir
+    ..ref.cpu_num_threads = cpu_num_threads
+    ..ref.cpu_use_xnnpack = cpu_use_xnnpack
+    ..ref.gpu_cached_kernel_path = gpu_cached_kernel_path
+    ..ref.gpu_serialized_model_dir = gpu_serialized_model_dir
+    ..ref.gpu_model_token = gpu_model_token
+    ..ref.gpu_backend = gpu_backend
+    ..ref.litert_runtime_handle = litert_runtime_handle
+    ..ref.litert_gpu_accelerator_handle = litert_gpu_accelerator_handle
+    ..ref.litert_runtime_context = litert_runtime_context;
 }
 
 enum MpBrushMode {
@@ -1790,21 +1836,33 @@ final class MpFaceDetectorOptions extends ffi.Struct {
   @ffi.Float()
   external double min_suppression_threshold;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpFaceDetectorResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpFaceDetectorResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpFaceDetectorPtr = ffi.Pointer<MpFaceDetectorInternal>;
 typedef MpFaceDetectorResult = MpDetectionResult;
+typedef MpFaceDetectorResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpFaceDetectorResultCallbackFunction>>;
+typedef MpFaceDetectorResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpFaceDetectorResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpFaceDetectorResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpFaceDetectorResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpFaceLandmarkerInternal extends ffi.Opaque {}
 
@@ -1835,17 +1893,9 @@ final class MpFaceLandmarkerOptions extends ffi.Struct {
   @ffi.Bool()
   external bool output_facial_transformation_matrixes;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpFaceLandmarkerResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpFaceLandmarkerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpFaceLandmarkerPtr = ffi.Pointer<MpFaceLandmarkerInternal>;
@@ -1884,6 +1934,27 @@ final class MpFaceLandmarkerResult extends ffi.Struct {
         facial_transformation_matrixes_count;
 }
 
+typedef MpFaceLandmarkerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpFaceLandmarkerResultCallbackFunction>>;
+typedef MpFaceLandmarkerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpFaceLandmarkerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpFaceLandmarkerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpFaceLandmarkerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
+
 final class MpGestureRecognizerInternal extends ffi.Opaque {}
 
 final class MpGestureRecognizerOptions extends ffi.Struct {
@@ -1911,17 +1982,9 @@ final class MpGestureRecognizerOptions extends ffi.Struct {
 
   external MpClassifierOptions custom_gestures_classifier_options;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpGestureRecognizerResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpGestureRecognizerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpGestureRecognizerPtr = ffi.Pointer<MpGestureRecognizerInternal>;
@@ -1968,6 +2031,45 @@ final class MpGestureRecognizerResult extends ffi.Struct {
     ..ref.hand_world_landmarks_count = hand_world_landmarks_count;
 }
 
+typedef MpGestureRecognizerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpGestureRecognizerResultCallbackFunction>>;
+typedef MpGestureRecognizerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpGestureRecognizerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpGestureRecognizerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpGestureRecognizerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
+
+enum MpGpuBackend {
+  MP_GPU_BACKEND_DEFAULT(0),
+  MP_GPU_BACKEND_OPENGL(1),
+  MP_GPU_BACKEND_OPENCL(2),
+  MP_GPU_BACKEND_WEBGPU(3);
+
+  final int value;
+  const MpGpuBackend(this.value);
+
+  static MpGpuBackend fromValue(int value) => switch (value) {
+    0 => MP_GPU_BACKEND_DEFAULT,
+    1 => MP_GPU_BACKEND_OPENGL,
+    2 => MP_GPU_BACKEND_OPENCL,
+    3 => MP_GPU_BACKEND_WEBGPU,
+    _ => throw ArgumentError('Unknown value for MpGpuBackend: $value'),
+  };
+}
+
 final class MpHandLandmarkerInternal extends ffi.Opaque {}
 
 final class MpHandLandmarkerOptions extends ffi.Struct {
@@ -1991,17 +2093,9 @@ final class MpHandLandmarkerOptions extends ffi.Struct {
   @ffi.Float()
   external double min_tracking_confidence;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpHandLandmarkerResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpHandLandmarkerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpHandLandmarkerPtr = ffi.Pointer<MpHandLandmarkerInternal>;
@@ -2038,6 +2132,27 @@ final class MpHandLandmarkerResult extends ffi.Struct {
     ..ref.hand_world_landmarks = hand_world_landmarks
     ..ref.hand_world_landmarks_count = hand_world_landmarks_count;
 }
+
+typedef MpHandLandmarkerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpHandLandmarkerResultCallbackFunction>>;
+typedef MpHandLandmarkerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpHandLandmarkerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpHandLandmarkerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpHandLandmarkerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpHolisticLandmarkerInternal extends ffi.Opaque {}
 
@@ -2077,17 +2192,9 @@ final class MpHolisticLandmarkerOptions extends ffi.Struct {
   @ffi.Bool()
   external bool output_pose_segmentation_masks;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpHolisticLandmarkerResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpHolisticLandmarkerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpHolisticLandmarkerPtr = ffi.Pointer<MpHolisticLandmarkerInternal>;
@@ -2111,6 +2218,27 @@ final class MpHolisticLandmarkerResult extends ffi.Struct {
 
   external MpImagePtr pose_segmentation_mask;
 }
+
+typedef MpHolisticLandmarkerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpHolisticLandmarkerResultCallbackFunction>>;
+typedef MpHolisticLandmarkerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpHolisticLandmarkerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpHolisticLandmarkerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpHolisticLandmarkerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 enum MpHostEnvironment {
   MP_HOST_ENVIRONMENT_UNKNOWN(0),
@@ -2171,25 +2299,74 @@ final class MpImageClassifierOptions extends ffi.Struct {
 
   external MpClassifierOptions classifier_options;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpImageClassifierResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpImageClassifierResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpImageClassifierPtr = ffi.Pointer<MpImageClassifierInternal>;
 typedef MpImageClassifierResult = MpClassificationResult;
+typedef MpImageClassifierResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpImageClassifierResultCallbackFunction>>;
+typedef MpImageClassifierResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpImageClassifierResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpImageClassifierResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpImageClassifierResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpImageEmbedderInternal extends ffi.Opaque {}
 
+final class MpImageEmbedderOptions extends ffi.Struct {
+  external MpBaseOptions base_options;
+
+  @ffi.UnsignedInt()
+  external int running_modeAsInt;
+
+  MpRunningMode get running_mode => MpRunningMode.fromValue(running_modeAsInt);
+  set running_mode(MpRunningMode value) => running_modeAsInt = value.value;
+
+  external MpEmbedderOptions embedder_options;
+
+  external MpImageEmbedderResultCallbackFn result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
+}
+
 typedef MpImageEmbedderPtr = ffi.Pointer<MpImageEmbedderInternal>;
+typedef MpImageEmbedderResult = MpEmbeddingResult;
+typedef MpImageEmbedderResultCallbackFn =
+    ffi.Pointer<ffi.NativeFunction<MpImageEmbedderResultCallbackFnFunction>>;
+typedef MpImageEmbedderResultCallbackFnFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpEmbeddingResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpImageEmbedderResultCallbackFnFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpEmbeddingResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 enum MpImageFormat {
   kMpImageFormatUnknown(0),
@@ -2254,17 +2431,9 @@ final class MpImageSegmenterOptions extends ffi.Struct {
   @ffi.Bool()
   external bool output_category_mask;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpImageSegmenterResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpImageSegmenterResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpImageSegmenterPtr = ffi.Pointer<MpImageSegmenterInternal>;
@@ -2301,6 +2470,27 @@ final class MpImageSegmenterResult extends ffi.Struct {
     ..ref.quality_scores = quality_scores
     ..ref.quality_scores_count = quality_scores_count;
 }
+
+typedef MpImageSegmenterResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpImageSegmenterResultCallbackFunction>>;
+typedef MpImageSegmenterResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpImageSegmenterResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpImageSegmenterResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpImageSegmenterResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpInteractiveSegmenterInternal extends ffi.Opaque {}
 
@@ -2509,21 +2699,33 @@ final class MpObjectDetectorOptions extends ffi.Struct {
   @ffi.Uint32()
   external int category_denylist_count;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpObjectDetectorResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpObjectDetectorResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpObjectDetectorPtr = ffi.Pointer<MpObjectDetectorInternal>;
 typedef MpObjectDetectorResult = MpDetectionResult;
+typedef MpObjectDetectorResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpObjectDetectorResultCallbackFunction>>;
+typedef MpObjectDetectorResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpObjectDetectorResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpObjectDetectorResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpObjectDetectorResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpPoseLandmarkerInternal extends ffi.Opaque {}
 
@@ -2551,17 +2753,9 @@ final class MpPoseLandmarkerOptions extends ffi.Struct {
   @ffi.Bool()
   external bool output_segmentation_masks;
 
-  external ffi.Pointer<
-    ffi.NativeFunction<
-      ffi.Void Function(
-        ffi.UnsignedInt status,
-        ffi.Pointer<MpPoseLandmarkerResult> result,
-        MpImagePtr image,
-        ffi.Int64 timestamp_ms,
-      )
-    >
-  >
-  result_callback;
+  external MpPoseLandmarkerResultCallback result_callback;
+
+  external ffi.Pointer<ffi.Void> result_callback_user_data;
 }
 
 typedef MpPoseLandmarkerPtr = ffi.Pointer<MpPoseLandmarkerInternal>;
@@ -2598,6 +2792,27 @@ final class MpPoseLandmarkerResult extends ffi.Struct {
     ..ref.pose_world_landmarks = pose_world_landmarks
     ..ref.pose_world_landmarks_count = pose_world_landmarks_count;
 }
+
+typedef MpPoseLandmarkerResultCallback =
+    ffi.Pointer<ffi.NativeFunction<MpPoseLandmarkerResultCallbackFunction>>;
+typedef MpPoseLandmarkerResultCallbackFunction =
+    ffi.Void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      ffi.UnsignedInt status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpPoseLandmarkerResult> result,
+      MpImagePtr image,
+      ffi.Int64 timestamp_ms,
+    );
+typedef DartMpPoseLandmarkerResultCallbackFunction =
+    void Function(
+      ffi.Pointer<ffi.Void> user_data,
+      MpStatus status,
+      ffi.Pointer<ffi.Char> error_msg,
+      ffi.Pointer<MpPoseLandmarkerResult> result,
+      MpImagePtr image,
+      int timestamp_ms,
+    );
 
 final class MpRect extends ffi.Struct {
   @ffi.Int()

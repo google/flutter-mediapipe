@@ -16,6 +16,7 @@ final class FaceDetectorOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.minDetectionConfidence = 0.5,
     this.minSuppressionThreshold = 0.3,
   }) {
@@ -39,6 +40,7 @@ final class FaceLandmarkerOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.numFaces = 1,
     this.minFaceDetectionConfidence = 0.5,
     this.minFacePresenceConfidence = 0.5,
@@ -80,6 +82,7 @@ abstract base class HandTrackingOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.numHands = 1,
     this.minHandDetectionConfidence = 0.5,
     this.minHandPresenceConfidence = 0.5,
@@ -113,6 +116,7 @@ final class HandLandmarkerOptions extends HandTrackingOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     super.numHands,
     super.minHandDetectionConfidence,
     super.minHandPresenceConfidence,
@@ -165,6 +169,7 @@ final class GestureRecognizerOptions extends HandTrackingOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     super.numHands,
     super.minHandDetectionConfidence,
     super.minHandPresenceConfidence,
@@ -192,6 +197,7 @@ final class PoseLandmarkerOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.numPoses = 1,
     this.minPoseDetectionConfidence = 0.5,
     this.minPosePresenceConfidence = 0.5,
@@ -229,12 +235,13 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.minFaceDetectionConfidence = 0.5,
-    this.minFaceSuppressionThreshold = 0.5,
+    this.minFaceSuppressionThreshold = 0.3,
     this.minFacePresenceConfidence = 0.5,
     this.minHandLandmarksConfidence = 0.5,
     this.minPoseDetectionConfidence = 0.5,
-    this.minPoseSuppressionThreshold = 0.5,
+    this.minPoseSuppressionThreshold = 0.3,
     this.minPosePresenceConfidence = 0.5,
     this.outputFaceBlendshapes = false,
     this.outputPoseSegmentationMask = false,
@@ -255,7 +262,8 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
   /// Minimum face detection confidence.
   final double minFaceDetectionConfidence;
 
-  /// Face non-maximum suppression threshold.
+  /// Face non-maximum suppression threshold; 0.3 by default, as in Google's
+  /// header and its other platforms.
   final double minFaceSuppressionThreshold;
 
   /// Minimum face landmark presence confidence.
@@ -267,7 +275,8 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions {
   /// Minimum pose detection confidence.
   final double minPoseDetectionConfidence;
 
-  /// Pose non-maximum suppression threshold.
+  /// Pose non-maximum suppression threshold; 0.3 by default, as in Google's
+  /// header and its other platforms.
   final double minPoseSuppressionThreshold;
 
   /// Minimum pose landmark presence confidence.
@@ -290,6 +299,7 @@ final class ObjectDetectorOptions extends VisionTaskOptions
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.displayNamesLocale,
     this.maxResults = -1,
     this.scoreThreshold = 0,
@@ -331,6 +341,7 @@ final class ImageClassifierOptions extends VisionTaskOptions
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.displayNamesLocale,
     this.maxResults = -1,
     this.scoreThreshold = 0,
@@ -371,6 +382,7 @@ final class ImageEmbedderOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.l2Normalize = false,
     this.quantize = false,
   });
@@ -391,6 +403,7 @@ final class ImageSegmenterOptions extends VisionTaskOptions {
     super.modelBytes,
     super.runningMode,
     super.delegate,
+    super.cpuNumThreads,
     this.outputConfidenceMasks = true,
     this.outputCategoryMask = false,
     this.displayNamesLocale,
@@ -425,5 +438,6 @@ final class InteractiveSegmenterOptions extends VisionTaskOptions {
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
   });
 }

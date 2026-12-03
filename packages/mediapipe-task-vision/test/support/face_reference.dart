@@ -18,13 +18,6 @@ String? get _hostLibrary => referenceWheel(
   Abi.current().toString().replaceFirst('_', '/'),
 )?.librarySha256;
 
-/// Why no GPU suite runs on macOS: the package withdraws Metal while Google's
-/// library since 1.1.1 gives different results there from its 1.1.0 wheel. The
-/// checked-in physical-Mac GPU references stay for when it returns.
-const macosGpuWithdrawn =
-    "macOS withdraws the GPU while Google's Metal output since 1.1.1 differs "
-    'from its 1.1.0 wheel.';
-
 /// Why the CPU comparisons with Google's checked-in outputs are skipped on
 /// this host, or null when they run: Google's CPU output drifts between Apple
 /// CPUs, so macOS compares with same-host outputs instead, which
@@ -36,17 +29,19 @@ final String? cpuReferenceSkipReason =
     ? 'macOS compares with same-host official outputs'
     : null;
 
-/// Linux has no checked-in GPU references, so it runs the GPU suites only
-/// against same-host official outputs; macOS runs none ([macosGpuWithdrawn]).
+/// macOS compares GPU output with its checked-in physical-Mac references, or
+/// with same-host ones (MEDIAPIPE_GPU_REFERENCE_DIR, as CI does). Linux has no
+/// checked-in GPU references, so it runs the GPU suites only against same-host
+/// official outputs.
 bool get gpuFaceTestsEnabled =>
-    Platform.isLinux &&
-    Platform.environment['MEDIAPIPE_GPU_REFERENCE_DIR'] != null;
+    Platform.isMacOS ||
+    (Platform.isLinux &&
+        Platform.environment['MEDIAPIPE_GPU_REFERENCE_DIR'] != null);
 
 /// Why the GPU face suites are skipped on this host.
-String get gpuFaceTestsSkipReason => Platform.isMacOS
-    ? macosGpuWithdrawn
-    : 'GPU face inference is validated on Linux against same-host references '
-          '(MEDIAPIPE_GPU_REFERENCE_DIR).';
+const gpuFaceTestsSkipReason =
+    'GPU face inference is validated on macOS, and on Linux against same-host '
+    'references (MEDIAPIPE_GPU_REFERENCE_DIR).';
 
 /// CPU goldens stay fixed. CI may use GPU outputs from the pinned official wheel
 /// on that same host; missing, modified or differently pinned outputs fail.
@@ -139,6 +134,42 @@ void _verifyReceipt(
       'Invalid same-host official $delegate reference: $relative',
     );
   }
+}
+
+Map<String, dynamic>? _gpuBounds;
+
+/// The tolerance for one GPU comparison on this host. The package's GPU
+/// output differs from Google's reference wheel's by measured, noise-sized
+/// amounts where the two compute differently: on macOS (Metal's rounding,
+/// fixtures/macos_metal/tolerances.json) and on Linux (the 1.3.0 library runs
+/// on LiteRT's GPU accelerator in half precision, the reference wheel on
+/// TensorFlow Lite's OpenGL ES delegate; fixtures/linux_gl/tolerances.json).
+/// A group listed in the host's file uses its recorded bound, never less than
+/// [tolerance], and a `task/group@input` entry bounds that input alone.
+/// Elsewhere, and for the CPU, [tolerance] stands.
+num gpuTolerance(
+  String task,
+  String delegate,
+  String group,
+  num tolerance, {
+  String? input,
+}) {
+  if (delegate != 'gpu' || !(Platform.isMacOS || Platform.isLinux)) {
+    return tolerance;
+  }
+  _gpuBounds ??=
+      jsonDecode(
+            File(
+              Platform.isMacOS
+                  ? 'test/fixtures/macos_metal/tolerances.json'
+                  : 'test/fixtures/linux_gl/tolerances.json',
+            ).readAsStringSync(),
+          )['bounds']
+          as Map<String, dynamic>;
+  final entry =
+      _gpuBounds!['$task/$group@$input'] ?? _gpuBounds!['$task/$group'];
+  final bound = (entry as Map?)?['tolerance'] as num?;
+  return bound == null || bound < tolerance ? tolerance : bound;
 }
 
 class _ReferenceDelta {

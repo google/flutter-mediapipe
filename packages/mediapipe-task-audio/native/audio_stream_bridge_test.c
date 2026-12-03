@@ -54,7 +54,7 @@ static void* deliver(void* argument) {
   MpFlutterClassificationResultView* result = calloc(1, sizeof(*result));
   *result = (MpFlutterClassificationResultView){heads, 1, 9223372036854775LL, true};
   const MpFlutterAudioResultView view = {result, 1};
-  delivery->callback(0, &view);
+  delivery->callback(NULL, 0, NULL, &view);
   memset(speech, 'x', strlen(speech));
   memset(music, 'x', strlen(music));
   memset(categories, 0xff, 2 * sizeof(*categories));
@@ -125,33 +125,33 @@ int main(void) {
   release();
 
   // A failure carries Google's status and no result.
-  callback(3, NULL);
+  callback(NULL, 3, NULL, NULL);
   assert(received && received->status == 3 && received->copy_error == 0 && !received->heads);
   release();
   // A success without exactly one result is an invalid payload.
-  callback(0, NULL);
+  callback(NULL, 0, NULL, NULL);
   assert(received && received->copy_error == 2);
   release();
   MpFlutterClassificationResultView empty = {NULL, 0, 975, true};
   const MpFlutterAudioResultView two = {&empty, 2};
-  callback(0, &two);
+  callback(NULL, 0, NULL, &two);
   assert(received && received->copy_error == 2);
   release();
   // A result without heads is valid; heads or categories counted but absent
   // are not.
   const MpFlutterAudioResultView one = {&empty, 1};
-  callback(0, &one);
+  callback(NULL, 0, NULL, &one);
   assert(received && received->copy_error == 0 && received->heads_count == 0);
   assert(received->timestamp_ms == 975);
   release();
   empty.classifications_count = 1;
-  callback(0, &one);
+  callback(NULL, 0, NULL, &one);
   assert(received && received->copy_error == 2);
   release();
   const MpFlutterClassificationsView missing = {NULL, 3, 0, NULL};
   const MpFlutterClassificationResultView counted = {&missing, 1, 0, true};
   const MpFlutterAudioResultView invalid = {&counted, 1};
-  callback(0, &invalid);
+  callback(NULL, 0, NULL, &invalid);
   assert(received && received->copy_error == 2);
   release();
 

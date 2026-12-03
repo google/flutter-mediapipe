@@ -14,7 +14,9 @@ final class DecisionMakerOptions extends TaskOptions {
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
     this.maxNumTokens = 0,
+    this.skipHeadCompatibilityCheck = false,
   }) : super(family: 'mediapipe_decision', registry: DecisionModels.byName) {
     if (maxNumTokens < 0) {
       throw ArgumentError.value(maxNumTokens, 'maxNumTokens', 'Must be >= 0.');
@@ -32,4 +34,9 @@ final class DecisionMakerOptions extends TaskOptions {
   /// iPhone 15 Pro app at about 3.4 GB. Raise it only for longer inputs, on a
   /// device with the memory for them.
   final int maxNumTokens;
+
+  /// Loads a question's `fittedHead` even when it was exported from a
+  /// different embedding model, as Google's `skipHeadCompatibilityCheck`.
+  /// Needs MediaPipe 1.3.0.
+  final bool skipHeadCompatibilityCheck;
 }

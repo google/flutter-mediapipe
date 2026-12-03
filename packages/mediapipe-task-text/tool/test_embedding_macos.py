@@ -77,8 +77,10 @@ hooks:
     classic_reference = reference_file()
     shutil.copyfile(classic_reference, assets / 'classic_text_reference.json')
     vision = REPO / 'packages/mediapipe-task-vision'
-    for name in ('animals-299x150.rgb', 'raw-dog.f32.gz'):
-        shutil.copyfile(vision / 'test/fixtures/interactive_segmentation' / name, assets / name)
+    segmentation = vision / 'test/fixtures/interactive_segmentation'
+    shutil.copyfile(segmentation / 'animals-299x150.rgb', assets / 'animals-299x150.rgb')
+    # Google's 1.3.0 mask on an M1-class Mac, as GitHub's macOS runners are.
+    shutil.copyfile(segmentation / 'mediapipe-1.3.0/macos_arm64/raw-dog.f32.gz', assets / 'raw-dog.f32.gz')
     shutil.copyfile(vision / 'test/fixtures/face_detection/landmark-ex1.jpg', assets / 'landmark-ex1.jpg')
     shutil.copyfile(PACKAGE / 'tool/flutter_embedding_validation.dart.template', app / 'lib/validation.dart')
     shutil.copyfile(PACKAGE / 'tool/flutter_summarizer_validation.dart.template', app / 'lib/summarizer_validation.dart')

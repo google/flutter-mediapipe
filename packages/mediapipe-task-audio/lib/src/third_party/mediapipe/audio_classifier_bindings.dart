@@ -23,6 +23,10 @@ final class MpAudioClassifierOptions extends Struct {
 
   /// Only used in stream mode.
   external Pointer<Void> resultCallback;
+
+  /// Passed to [resultCallback] as its first argument. Added in MediaPipe
+  /// 1.3.0, whose callback also takes the user data and an error message.
+  external Pointer<Void> resultCallbackUserData;
 }
 
 final class MpAudioData extends Struct {

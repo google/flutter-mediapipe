@@ -35,7 +35,7 @@ Map<String, dynamic> referenceAbi(Map<String, dynamic> reference) => {
 
 const _since123 = <String, Map<String, Object>>{
   'MpBaseOptionsC': {
-    'size': 80,
+    'size': 144,
     'alignment': 8,
     'offsets': {
       'model_asset_buffer': 0,
@@ -50,32 +50,42 @@ const _since123 = <String, Map<String, Object>>{
       'app_id': 56,
       'app_version': 64,
       'npu_dispatch_library_dir': 72,
+      // Added in 1.3.0 (clang: no 1.3.0 wheel is on PyPI yet).
+      'cpu_num_threads': 80,
+      'cpu_use_xnnpack': 84,
+      'gpu_cached_kernel_path': 88,
+      'gpu_serialized_model_dir': 96,
+      'gpu_model_token': 104,
+      'gpu_backend': 112,
+      'litert_runtime_handle': 120,
+      'litert_gpu_accelerator_handle': 128,
+      'litert_runtime_context': 136,
     },
   },
   '_MpTextEmbedderOptionsC': {
-    'size': 88,
+    'size': 152,
     'alignment': 8,
-    'offsets': {'base_options': 0, 'embedder_options': 80},
+    'offsets': {'base_options': 0, 'embedder_options': 144},
   },
   '_MpTextProofreaderOptionsC': {
-    'size': 104,
+    'size': 168,
     'alignment': 8,
     'offsets': {
       'base_options': 0,
-      'max_num_tokens': 80,
-      'cache_dir': 88,
-      'min_log_severity': 96,
+      'max_num_tokens': 144,
+      'cache_dir': 152,
+      'min_log_severity': 160,
     },
   },
   '_MpTextSummarizerOptionsC': {
-    'size': 104,
+    'size': 168,
     'alignment': 8,
     'offsets': {
       'base_options': 0,
-      'mode': 80,
-      'max_num_tokens': 84,
-      'cache_dir': 88,
-      'min_log_severity': 96,
+      'mode': 144,
+      'max_num_tokens': 148,
+      'cache_dir': 152,
+      'min_log_severity': 160,
     },
   },
 };

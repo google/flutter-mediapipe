@@ -442,7 +442,13 @@ void _compare(
       measured,
       official,
     );
-    expect(measured, closeTo(official, tolerance), reason: '$name.$at');
+    final bound = gpuTolerance(
+      'face_landmarker',
+      delegate.name,
+      group,
+      tolerance,
+    );
+    expect(measured, closeTo(official, bound), reason: '$name.$at');
   }
 
   expect(actual.imageWidth, expected['width']);

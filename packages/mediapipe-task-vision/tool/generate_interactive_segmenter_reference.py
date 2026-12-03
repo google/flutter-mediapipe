@@ -4,9 +4,10 @@ It runs Google's 1.2 release wheel pinned for this host (core's
 `releaseReferenceWheels`, through tool/official_wheels.py): Google's 1.2.3
 masks differ from those of the 1.1.0 wheel the other vision references come
 from, most of all for lassos and the blank image.
-The checked-in fixtures come from the macOS arm64 wheel. The Linux x64 desktop
-job regenerates them in place with the pinned Linux wheel, because CPU results
-drift between hosts. --python-package-root may point at an extracted,
+The checked-in 1.2.3 fixtures come from the macOS arm64 wheel. The package
+now loads Google's 1.3.0 library, for which no wheel exists: its suite
+compares with the 1.3.0 goldens that tool/pack_interactive_segmenter_goldens.py
+packs from the library's own masks. --python-package-root may point at an extracted,
 checksum-verified copy of that wheel.
 Ordinary Dart tests need neither Python nor network access for their fixtures.
 """

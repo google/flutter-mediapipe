@@ -361,7 +361,13 @@ void _compare(
       actual,
       expected,
     );
-    expect(actual, closeTo(expected, _gpuTolerances[group]!), reason: path);
+    final bound = gpuTolerance(
+      'image_segmenter',
+      'gpu',
+      group,
+      _gpuTolerances[group]!,
+    );
+    expect(actual, closeTo(expected, bound), reason: path);
   } else if (expected is double) {
     expect(actual, closeTo(expected, 0.00001), reason: path);
   } else {
@@ -376,7 +382,7 @@ const _gpuTolerances = {'confidence_masks': 0.01, 'category_mask': 0.05};
 
 /// Why the GPU comparisons cannot run on this host, or null when they can.
 final _gpuSkip = Platform.isMacOS
-    ? macosGpuWithdrawn
+    ? null
     : Platform.environment['MEDIAPIPE_GPU_REFERENCE_DIR'] == null
     ? 'GPU Image Segmenter compares with same-host official GPU outputs '
           '(MEDIAPIPE_GPU_REFERENCE_DIR).'

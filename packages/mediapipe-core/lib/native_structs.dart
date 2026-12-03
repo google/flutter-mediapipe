@@ -12,14 +12,17 @@
 library;
 
 import 'dart:ffi';
+import 'dart:io' show Platform;
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
 import 'src/classifier_settings.dart';
+import 'src/cpu_threads.dart';
 import 'src/delegate.dart';
 import 'src/exceptions.dart';
 import 'src/host_io.dart';
+import 'src/task_options.dart';
 import 'src/value_types.dart';
 
 /// `MpBaseOptions`: the model, delegate and host every task's options embed.
@@ -68,6 +71,41 @@ final class MpBaseOptions extends Struct {
   /// The folder holding the NPU dispatch library, or null for none.
   /// Added in MediaPipe 1.2.3.
   external Pointer<Char> npuDispatchLibraryDir;
+
+  /// The CPU threads for `MP_DELEGATE_CPU`, or 0 or less for the runtime
+  /// default. Added in MediaPipe 1.3.0, as are the fields after it, which
+  /// grew the struct from 80 to 144 bytes.
+  @Int()
+  external int cpuNumThreads;
+
+  /// Whether `MP_DELEGATE_CPU` uses XNNPACK.
+  @Bool()
+  external bool cpuUseXnnpack;
+
+  /// A precompiled GPU kernel cache for `MP_DELEGATE_GPU`, or null.
+  external Pointer<Char> gpuCachedKernelPath;
+
+  /// The folder a serialized GPU model is loaded from and saved to, or null.
+  external Pointer<Char> gpuSerializedModelDir;
+
+  /// The token naming the model for GPU serialization, or null.
+  external Pointer<Char> gpuModelToken;
+
+  /// The `MpGpuBackend` for `MP_DELEGATE_GPU`: 0 is the default, 1 OpenGL,
+  /// 2 OpenCL, 3 WebGPU.
+  @Int32()
+  external int gpuBackend;
+
+  /// Google Play services' LiteRT runtime, or 0 for the bundled one.
+  @UintPtr()
+  external int litertRuntimeHandle;
+
+  /// The system LiteRT runtime's GPU accelerator, or 0.
+  @UintPtr()
+  external int litertGpuAcceleratorHandle;
+
+  /// The system LiteRT runtime's logging and telemetry context, or null.
+  external Pointer<Void> litertRuntimeContext;
 }
 
 /// `MpClassifierOptions`: the classifiers' result filtering.
@@ -201,18 +239,23 @@ final class MpEmbeddingResult extends Struct {
 /// records (it records neither while the environment is unknown), and the app
 /// as [mpAppId] and [mpAppVersion], where there are any. Bytes and strings are
 /// copied into [arena], which may free them once the task exists:
-/// Google copies them when it creates the task.
+/// Google copies them when it creates the task. [cpuNumThreads] is the
+/// `cpu_num_threads` the CPU runs the model on (see [nativeCpuNumThreads]);
+/// 0 leaves it to Google, and the GPU always sends 0.
 void fillBaseOptions(
   MpBaseOptions target,
   Arena arena, {
   String? modelPath,
   Uint8List? modelBytes,
   Delegate delegate = Delegate.cpu,
+  int cpuNumThreads = 0,
 }) {
+  checkCpuNumThreads(cpuNumThreads);
   target
     ..fileDescriptor = -1
     // MP_DELEGATE_GPU or MP_DELEGATE_CPU.
     ..delegate = delegate == Delegate.gpu ? 2 : 1
+    ..cpuNumThreads = delegate == Delegate.gpu ? 0 : cpuNumThreads
     // MP_HOST_ENVIRONMENT_FLUTTER.
     ..hostEnvironment = 5
     ..hostSystem = mpHostSystem
@@ -237,6 +280,19 @@ void fillBaseOptions(
     ).toNativeUtf8(allocator: arena).cast();
   }
 }
+
+/// The `cpu_num_threads` a task built from [options] sends Google:
+/// [TaskOptions.cpuNumThreads] when the app set it, otherwise the task's
+/// [profile] default for this machine's processors; 0 on the GPU, which
+/// ignores it.
+int nativeCpuNumThreads(TaskOptions options, CpuThreadProfile profile) =>
+    options.delegate == Delegate.gpu
+    ? 0
+    : defaultCpuNumThreads(
+        profile,
+        processors: Platform.numberOfProcessors,
+        requested: options.cpuNumThreads,
+      );
 
 /// Fills Google's classifier options from [settings], every string in
 /// [arena].

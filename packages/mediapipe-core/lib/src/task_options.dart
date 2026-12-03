@@ -3,6 +3,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'cpu_threads.dart';
 import 'delegate.dart';
 import 'download_asset.dart';
 import 'model_source.dart';
@@ -24,6 +25,7 @@ abstract base class TaskOptions {
     String? modelPath,
     Uint8List? modelBytes,
     this.delegate = Delegate.cpu,
+    this.cpuNumThreads,
     required this._family,
     required this._registry,
   }) : _modelPath = modelPath,
@@ -52,6 +54,7 @@ abstract base class TaskOptions {
         'Invalid model buffer size',
       );
     }
+    checkCpuNumThreads(cpuNumThreads);
   }
 
   /// Pinned official model: the app's bundled copy, or a download when
@@ -60,6 +63,14 @@ abstract base class TaskOptions {
 
   /// The processor the task runs on, fixed until it is disposed.
   final Delegate delegate;
+
+  /// The CPU threads Google's runtime runs the model on when [delegate] is
+  /// [Delegate.cpu]: MediaPipe 1.3.0's `cpu_num_threads`. Null picks the
+  /// task's measured default (see `defaultCpuNumThreads`); 0 leaves the
+  /// choice to Google's runtime, which runs most tasks on one thread; a
+  /// positive count is passed as it is. Ignored for [Delegate.gpu] and in
+  /// browsers, whose runtime has no such option.
+  final int? cpuNumThreads;
 
   final String _family;
   final Map<String, DownloadAsset> _registry;

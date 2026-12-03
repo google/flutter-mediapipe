@@ -149,6 +149,44 @@ void main() {
     });
   });
 
+  test('fillBaseOptions sends the CPU thread count, and 0 on the GPU', () {
+    using((arena) {
+      final unset = arena<MpBaseOptions>().ref;
+      fillBaseOptions(unset, arena, modelPath: 'models/x.task');
+      expect(unset.cpuNumThreads, 0);
+      expect(unset.cpuUseXnnpack, isFalse);
+
+      final four = arena<MpBaseOptions>().ref;
+      fillBaseOptions(
+        four,
+        arena,
+        modelPath: 'models/x.task',
+        cpuNumThreads: 4,
+      );
+      expect(four.cpuNumThreads, 4);
+
+      final onGpu = arena<MpBaseOptions>().ref;
+      fillBaseOptions(
+        onGpu,
+        arena,
+        modelPath: 'models/x.task',
+        delegate: Delegate.gpu,
+        cpuNumThreads: 4,
+      );
+      expect(onGpu.cpuNumThreads, 0);
+
+      expect(
+        () => fillBaseOptions(
+          arena<MpBaseOptions>().ref,
+          arena,
+          modelPath: 'models/x.task',
+          cpuNumThreads: -1,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   test('mpHostVersion names the OS, Dart and Flutter like a user agent', () {
     expect(
       mpHostVersion,

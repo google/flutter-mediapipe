@@ -46,6 +46,7 @@ final class UniversalEmbedderOptions extends TaskOptions {
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
     this.l2Normalize = true,
     this.maxInputLength = 0,
     this.visionTokensPerImage = 0,

@@ -159,7 +159,7 @@ RuntimeUnavailableException pluginNotRegistered(String package) =>
     );
 
 /// The official MediaPipe release behind the tasks on [platform]: Google's
-/// 1.2.3 per-family libraries (its release build of November 11, 2026) on
+/// 1.3.0 per-family libraries (its release build of December 2, 2026) on
 /// Android, iOS, macOS, Linux and Windows, and in browsers the npm runtime
 /// each family's `assets/runtime.json` pins.
 String tasksRuntimeVersionOn(TaskPlatform platform) =>

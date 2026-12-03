@@ -15,7 +15,8 @@ import 'package:mediapipe_core/native_structs.dart'
         checkNativeStatus,
         copyClassifications,
         fillBaseOptions,
-        fillClassifierOptions;
+        fillClassifierOptions,
+        nativeCpuNumThreads;
 import 'package:mediapipe_core/platform_interface.dart';
 
 import '../runner.dart';
@@ -40,6 +41,7 @@ Pointer<Void> openNativeTask(
     arena,
     modelPath: options.modelPath,
     modelBytes: options.modelBytes,
+    cpuNumThreads: nativeCpuNumThreads(options, CpuThreadProfile.small),
   );
   fillClassifierOptions(native.ref.classifierOptions, arena, options);
   native.ref

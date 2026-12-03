@@ -1,9 +1,9 @@
 # Per-family runtimes
 
 Status on 2026-10-19: every family, on Android, iOS, macOS, Linux and
-Windows, pins Google's MediaPipe 1.2.3 release build of November 11, 2026
+Windows, pins Google's MediaPipe 1.3.0 release build of December 2, 2026
 (see [Google's builds](#googles-builds)), which Google publishes at
-`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.2.3/mediapipe_tasks_c_1.2.3.zip`.
+`https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/mediapipe_tasks_c_1.3.0.zip`.
 The hooks read each pinned file from that archive with HTTP range requests,
 its only source, and CI and Firebase Test Lab run them (see
 [Validated](#validated) and [Before the release](#before-the-release)). Paths
@@ -40,20 +40,25 @@ app ships only the families it depends on, with no setting:
   text and audio tasks on the CPU, and the large models stay on 64-bit), and
   every task calls the C API through FFI, as on iOS and the desktop. The Java
   plugins, core's `TaskHost` library, Google's AARs and their Gradle setup are
-  gone, with the `official_android_sdk` setting; the vision plugin only names
-  the GPU. The libraries need Android 9: a `minSdk` below 28 fails the build
+  gone, with the `official_android_sdk` setting. Vision's Java plugin, which
+  only named the GPU, went in 0.6.0: the name is read through FFI too. The
+  libraries need Android 9: a `minSdk` below 28 fails the build
   with the fix. Model paths reach the C API absolute (`nativeModelPath`),
   since Google's Android resolver reads a relative path as an APK asset.
 - **Emulator GPU.** An Android emulator renders OpenGL ES in software
-  (SwiftShader), where Google's GPU inference fails, so the vision
-  capabilities offer it the CPU only; phones keep the GPU.
+  (SwiftShader), where Google's GPU inference fails (`swiftshader_indirect`,
+  OpenGL ES 3.0) or, with `-gpu guest` (OpenGL ES 3.1), runs 3 to 50 times
+  slower than the CPU, so the vision capabilities offer it the CPU only;
+  phones keep the GPU. The gallery's `sdk_android_gpu_test.dart` runs
+  Google's GPU path on a `guest` emulator directly.
 - **References.** Every checked-in reference comes from Google's 1.1.0
   release candidate wheel (`mediapipe-nightly` 1.1.0rc20260925), pinned in
   `packages/mediapipe-core/lib/src/native_assets/reference_wheels.dart`,
   which the Dart tests and `tool/official_wheels.py` share. Google has since
   published the final 1.1.0 wheel (October 6) and a 1.1.1 nightly (October
-  13); the pin moves, and every fixture is regenerated, once Google says
-  whether 1.1.1's Metal output is intended.
+  13); the pin moves with the next regeneration of every fixture. Since
+  1.3.0 the libraries' Metal output is within measured bounds of the wheel's
+  (see [Validated](#validated)).
 - **Text ABI.** The Proofreader and Summarizer options gained a trailing
   `int min_log_severity` in 1.1.0; the Dart structs have it, set to Google's
   default of 4.
@@ -95,16 +100,24 @@ candidate wheel), downloading the libraries from the release:
   every vision task on the CPU pass, as do the text tasks beside the face
   tasks in a debug and a release app. Every CPU output matches the wheel
   exactly, in the package suites and in `tool/test_macos_references.py`.
-- **Metal, withdrawn.** Google's 1.1.1 Metal output differs from the
-  wheel's for every vision task, on the M4 Max (67 checks of
-  `tool/test_macos_references.py`) and on GitHub's runners (68), where the
-  October 5 build matched it exactly; the release candidate and the final
-  1.1.0 wheel give identical GPU output. Google's first 1.1.1 wheel
-  (`mediapipe-nightly` 1.1.1rc20261013, October 13) gives the October 9
-  build's output exactly in the 36 Image Classifier and Image Embedder cases
-  compared, on Metal and on the CPU, so the change is in 1.1.1 itself. The
-  vision package offers the CPU only on macOS until Google says whether the
-  new output is intended.
+- **Metal, offered again on 1.3.0.** Google's 1.1.1 to 1.2.3 libraries gave
+  Metal output different from the wheel's for every vision task, by up to no
+  hands and a different top class, so the vision package offered the CPU only
+  on macOS for those. Google's 1.3.0 library converts the image to RGBA before
+  the GPU upload, and its Metal output is within Metal rounding of the 1.1.0
+  wheel's on the M4 Max and on GitHub's macOS 15 runners: as far from the CPU
+  as the wheel's own Metal output is. Nine vision tasks offer Metal again
+  (not Holistic or Interactive Segmenter); the bounds, each the measured
+  maximum rounded up, are in `mediapipe_vision`'s
+  `test/fixtures/macos_metal/tolerances.json`.
+- **Linux's GPU on 1.3.0.** Google's 1.3.0 Linux library (its build of
+  December 2, 2026) runs eight vision tasks on OpenGL ES through LiteRT's
+  GPU accelerator, on x64 and arm64: the four that ran there on 1.2.3, and
+  Hand, Gesture, Pose and Face Detector again. On GitHub's runners (Mesa's
+  software renderer, renamed) the first four are within measured bounds of
+  the wheel's GPU output (`test/fixtures/linux_gl/tolerances.json`) and the
+  second four match Google's C API on the same runner. No physical Linux GPU
+  was tested.
 - **Android arm64 emulator** (API 31, CPU): the gallery's `sdk_all_test`
   (32 checks) and its still image test pass. Its logcat still shows the
   usage-logging client's `Failed to get JNIEnv` error.
@@ -207,7 +220,7 @@ the history (`git show 4b4ab7a:debloat-plan.md`). Still open:
   requires them by those names. The Android 9 job can join it once it has
   passed on `main`.
 - **Publish.** 0.1.0 of the six packages, as `CONTRIBUTING.md` ("Versions
-  and the first release") describes. The pubspecs are publishable as checked
+  and releases") describes. The pubspecs are publishable as checked
   in (no `publish_to: none`, families on `mediapipe_core: ^0.1.0` with a
   checked-in `pubspec_overrides.yaml` for the checkout); `publish_check.py`
   and `test_bundled_models.py` run first, then `mediapipe_core` publishes and
@@ -310,9 +323,9 @@ The October 9 build (its `BUILD_INFO` is in `packages/mediapipe-core/native`):
 - **Headers and notices.** Each family ships its C headers, now vendored in
   `packages/mediapipe-core/native/include`, with Google's LICENSE, NOTICE
   and BUILD_INFO.
-- **GPU output.** On macOS, Metal output differs from the 1.1.0 wheel's for
-  every vision task, so the vision package withdraws the macOS GPU: see
-  [Validated](#validated).
+- **GPU output.** On macOS, Metal output from 1.1.1 to 1.2.3 differed from
+  the 1.1.0 wheel's for every vision task; 1.3.0 is within Metal rounding of
+  it again: see [Validated](#validated).
 - Still no Windows decision library. Linux arm64, Windows arm64 and Android
   x86 libraries come too; no task claims them, so the release does not post
   them.
@@ -498,7 +511,6 @@ part of official releases.
 - A privacy manifest for each iOS library, or the reasons for the
   required-reason APIs they call (`stat`, `fstat`, `NSUserDefaults`, and
   `statfs` in retrieval), for apps to declare.
-- Whether 1.1.1's Metal output is intended.
 - The Android uploader needs a JVM again from the nightly of October 21 on, so
   an app that loads the library through FFI uploads nothing unless it runs the
   library's `JNI_OnLoad`, which core now does. Is that intended, and would

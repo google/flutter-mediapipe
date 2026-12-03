@@ -127,7 +127,10 @@ static void Deliver(int slot, int status, const MpFlutterAudioResultView* result
 // One callback per slot, since Google's callback has no user data to tell
 // the streams apart.
 #define MP_FLUTTER_SLOT(n)                                                        \
-  static void Callback##n(int status, const MpFlutterAudioResultView* result) { \
+  static void Callback##n(void* user_data, int status, const char* error_msg,     \
+                          const MpFlutterAudioResultView* result) {             \
+    (void)user_data;                                                              \
+    (void)error_msg;                                                              \
     Deliver(n, status, result);                                                   \
   }
 MP_FLUTTER_SLOT(0) MP_FLUTTER_SLOT(1) MP_FLUTTER_SLOT(2) MP_FLUTTER_SLOT(3)

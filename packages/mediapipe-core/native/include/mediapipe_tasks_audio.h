@@ -15,7 +15,7 @@
 // MediaPipe Tasks C API: audio domain.
 //
 // Generated file. DO NOT EDIT.
-// Source revision: 1019408370
+// Source revision: 1034830637
 //
 
 #ifndef MEDIAPIPE_TASKS_C_AUDIO_H_

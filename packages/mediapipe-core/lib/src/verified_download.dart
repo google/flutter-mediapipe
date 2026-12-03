@@ -16,6 +16,18 @@ import 'download_asset.dart';
 @visibleForTesting
 Future<void> Function(Duration delay) retryWait = Future<void>.delayed;
 
+/// How long the last URL keeps being retried while its host answers HTTP
+/// 429, when the `MEDIAPIPE_RATE_LIMIT_PATIENCE` environment variable gives a
+/// number of seconds. Null, without the variable, keeps a rate limit's three
+/// attempts. Tests replace it.
+@visibleForTesting
+Duration? rateLimitPatience = switch (int.tryParse(
+  Platform.environment['MEDIAPIPE_RATE_LIMIT_PATIENCE'] ?? '',
+)) {
+  final seconds? when seconds > 0 => Duration(seconds: seconds),
+  _ => null,
+};
+
 /// Downloads [asset] atomically, reusing an existing file only if its hash matches.
 /// A failed download never replaces an existing destination.
 ///
@@ -27,7 +39,10 @@ Future<void> Function(Duration delay) retryWait = Future<void>.delayed;
 /// dropped download resumes where it stopped. At the last URL, a failed lookup
 /// or a lost connection keeps being retried for 75 seconds from the first
 /// failure, so a short network outage passes and having no network at all
-/// fails only after that long.
+/// fails only after that long. The `MEDIAPIPE_RATE_LIMIT_PATIENCE`
+/// environment variable, in seconds, keeps retrying the last URL for that
+/// long while its host answers HTTP 429: a CI run's shared address can stay
+/// rate limited for minutes.
 Future<File> downloadVerified(
   DownloadAsset asset,
   File destination, {
@@ -106,12 +121,16 @@ const _transientStatus = {408, 429, 500, 502, 503, 504};
 
 /// A failure the same request may repeat.
 final class _Retry implements Exception {
-  _Retry(this.error, [this.after]);
+  _Retry(this.error, [this.after, this.rateLimited = false]);
 
   final Object error;
 
   /// The host's `Retry-After`, when it gave one.
   final Duration? after;
+
+  /// Whether the host answered HTTP 429, which passes once its limit's
+  /// window does. It is waited out only when [rateLimitPatience] is set.
+  final bool rateLimited;
 
   /// Whether the network itself failed, which can pass: a failed lookup or a
   /// lost connection, not a host's answer or certificate, and not a timeout,
@@ -181,7 +200,8 @@ final class _Connection {
   Duration patience = Duration.zero;
 
   /// Runs [attempt] until it succeeds, repeating what it marks [_Retry]: up
-  /// to [_attempts] times, and for as long as [patience] lasts in an outage.
+  /// to [_attempts] times, and for as long as [patience] lasts in an outage
+  /// (or [rateLimitPatience], where [patience] is not zero, in a rate limit).
   Future<T> _retrying<T>(Future<T> Function() attempt) async {
     // The first attempt does not count, since a download can run for minutes
     // before it drops. A slow failure, such as a lookup that hangs, does.
@@ -193,9 +213,14 @@ final class _Connection {
         return await attempt();
       } on _Retry catch (retry) {
         retrying.stop();
-        final left = patience - retrying.elapsed - waited;
+        final limit = retry.outage
+            ? patience
+            : retry.rateLimited && patience > Duration.zero
+            ? rateLimitPatience ?? Duration.zero
+            : Duration.zero;
+        final left = limit - retrying.elapsed - waited;
         final attemptsLeft = number < _attempts;
-        if (!attemptsLeft && !(retry.outage && left > Duration.zero)) {
+        if (!attemptsLeft && left <= Duration.zero) {
           throw _Exhausted(retry.error, number);
         }
         var wait = retry.after ?? _backoff(number);
@@ -224,7 +249,11 @@ final class _Connection {
     await _discard(response);
     final error = HttpException('HTTP $status', uri: uri);
     if (_transientStatus.contains(status)) {
-      throw _Retry(error, _retryAfter(response.headers['retry-after']));
+      throw _Retry(
+        error,
+        _retryAfter(response.headers['retry-after']),
+        status == 429,
+      );
     }
     throw error;
   }

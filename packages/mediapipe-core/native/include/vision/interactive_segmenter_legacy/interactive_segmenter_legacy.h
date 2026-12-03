@@ -19,8 +19,6 @@ limitations under the License.
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <cstdint>
-
 #include "components/containers/keypoint.h"
 #include "core/base_options.h"
 #include "core/common.h"
@@ -44,20 +42,27 @@ typedef struct MpInteractiveSegmenterLegacyInternal*
     MpInteractiveSegmenterLegacyPtr;
 
 // The options for configuring a mediapipe interactive segmenter task.
+//
+// The struct has no default values, in C or in C++: a field that is never
+// written is indeterminate. Zero-initialize the struct (`= {0}` in C, `= {}`
+// in C++) and then set its fields; the suggested defaults are listed below.
 struct MpInteractiveSegmenterLegacyOptions {
   // Base options for configuring MediaPipe Tasks, such as specifying the model
   // file with metadata, accelerator options, op resolver, etc.
   struct MpBaseOptions base_options;
 
   // The locale to use for display names specified through the TFLite Model
-  // Metadata, if any. Defaults to English.
-  const char* display_names_locale = nullptr;
+  // Metadata, if any. Defaults to English when NULL.
+  // Suggested default: NULL.
+  const char* display_names_locale;
 
   // Whether to output confidence masks.
-  bool output_confidence_masks = true;
+  // Suggested default: true.
+  bool output_confidence_masks;
 
   // Whether to output category mask.
-  bool output_category_mask = false;
+  // Suggested default: false.
+  bool output_category_mask;
 };
 
 // The format used to specify the region-of-interest.
@@ -110,7 +115,7 @@ MP_EXPORT MpStatus MpInteractiveSegmenterLegacyCreate(
 // `MpErrorFree()`.
 MP_EXPORT MpStatus MpInteractiveSegmenterLegacySegmentImage(
     MpInteractiveSegmenterLegacyPtr segmenter, MpImagePtr image,
-    const MpRegionOfInterest* roi,
+    const struct MpRegionOfInterest* roi,
     const MpImageProcessingOptions* image_processing_options,
     MpImageSegmenterResult* result, char** error_msg);
 
@@ -120,6 +125,8 @@ MP_EXPORT void MpInteractiveSegmenterLegacyCloseResult(
     MpImageSegmenterResult* result);
 
 // Frees interactive segmenter.
+// `segmenter` is freed and must not be used anymore, even if an error is
+// returned.
 // Returns kMpOk on success.
 //
 // To obtain a detailed error, `error_msg` must be non-null pointer to a

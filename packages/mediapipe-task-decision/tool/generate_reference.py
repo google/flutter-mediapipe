@@ -1,7 +1,9 @@
 """Records Google's own answers for the Decision Maker test cases.
 
-Runs Google's Python Decision Maker from the official mediapipe 1.1.0 wheel
-over the cases below and writes them with the wheel's and model's digests:
+Runs Google's Python Decision Maker from the official mediapipe 1.2.3 wheel
+(core's `releaseReferenceWheels`, the release the family libraries come
+from) over the cases below and writes them with the wheel's and model's
+digests:
 
     python -I tool/generate_reference.py <laya_s256.task> <output.json>
 
@@ -18,7 +20,12 @@ from mediapipe.tasks.python.core import base_options as base_options_module
 from mediapipe.tasks.python.decision import decision_maker as dm
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'mediapipe-core/tool'))
+from official_wheels import host_runtime  # noqa: E402
 from tool_helpers import compact_json, digest  # noqa: E402
+
+# Core's table of Google's 1.2 release wheels: the 1.1.0 wheel's EmbeddingGemma
+# 2 answers to boolean questions are not the 1.2.3 library's.
+WHEELS = 'releaseReferenceWheels'
 
 TEXTS = [
     'My order arrived broken and I want my money back.',
@@ -82,6 +89,9 @@ def main():
           model_asset_path=str(model))))
   library = pathlib.Path(dm.__file__).parents[2] / 'c'
   library = next(library.glob('libmediapipe.*'))
+  runtime = host_runtime(WHEELS)
+  assert importlib.metadata.version('mediapipe') == runtime['version']
+  assert digest(library) == runtime['library_sha256']
   cases = []
   for kind, name, question in CASES:
     single = getattr(task, f'evaluate_{kind}')

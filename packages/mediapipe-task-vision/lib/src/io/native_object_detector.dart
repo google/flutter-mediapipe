@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
+import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
 import 'package:mediapipe_core/native_structs.dart' show nativeStrings;
 
 import '../third_party/mediapipe/vision_bindings.dart' as mp;
@@ -23,6 +24,7 @@ final class NativeObjectDetector
         native.ref.base_options,
         options,
         officialGpu: true,
+        threads: CpuThreadProfile.large,
       );
       native.ref
         ..running_mode = nativeRunningMode(options.runningMode)

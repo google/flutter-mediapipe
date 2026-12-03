@@ -57,15 +57,12 @@ flutter:
     shutil.copyfile(PACKAGE / "test/fixtures/face_detection/portrait-301x209.rgb",
                     app / "assets/portrait.rgb")
     (app / "integration_test").mkdir(exist_ok=True)
-    # The CPU only, as on Linux and Windows: macOS withdraws the GPU while
-    # Google's library since 1.1.1 gives different Metal results from its wheel.
     for source, destination in [
             ("flutter_smoke_test.dart.template",
              "integration_test/face_detector_test.dart"),
             ("flutter_release_smoke.dart.template", "lib/main.dart")]:
         (app / destination).write_text(
-            (PACKAGE / "tool" / source).read_text().replace(
-                "Delegate.values", "const [Delegate.cpu]"))
+            (PACKAGE / "tool" / source).read_text())
     configure_macos(app)
     run(["flutter", "pub", "get"])
     run(["flutter", "test", "-d", "macos",

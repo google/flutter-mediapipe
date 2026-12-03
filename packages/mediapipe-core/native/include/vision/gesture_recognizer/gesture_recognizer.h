@@ -16,7 +16,7 @@ limitations under the License.
 #ifndef MEDIAPIPE_TASKS_C_VISION_GESTURE_RECOGNIZER_GESTURE_RECOGNIZER_H_
 #define MEDIAPIPE_TASKS_C_VISION_GESTURE_RECOGNIZER_GESTURE_RECOGNIZER_H_
 
-#include <cstdint>
+#include <stdint.h>
 
 #include "components/processors/classifier_options.h"
 #include "core/base_options.h"
@@ -39,13 +39,42 @@ extern "C" {
 
 typedef struct MpGestureRecognizerInternal* MpGestureRecognizerPtr;
 
+// The user-defined result callback for processing live stream data. The result
+// callback should only be specified when the running mode is set to
+// MP_RUNNING_MODE_LIVE_STREAM.
+//
+// Arguments of the callback function:
+//   - `user_data`: the `result_callback_user_data` of the options that the
+//     gesture recognizer was created with, passed through unchanged.
+//   - `status`: `kMpOk` if a result is available, or the error otherwise.
+//   - `error_msg`: the message of the error, or null if `status` is `kMpOk`.
+//   - `result`: the result, or null if `status` is not `kMpOk`.
+//   - `image`: the image that the result was obtained on. If `status` is not
+//     `kMpOk`, an empty image that must not be used.
+//   - `timestamp_ms`: the timestamp of that image. Unspecified if `status` is
+//     not `kMpOk`.
+//
+// `error_msg`, `result` and `image` are only valid for the lifetime of the
+// callback and must not be freed by the caller (do not pass `error_msg` to
+// `MpErrorFree()`). The callback is invoked on a thread of the gesture
+// recognizer and must not call `MpGestureRecognizerClose()`.
+typedef void (*MpGestureRecognizerResultCallback)(
+    void* user_data, MpStatus status, const char* error_msg,
+    const MpGestureRecognizerResult* result, const MpImagePtr image,
+    int64_t timestamp_ms);
+
 // The options for configuring a MediaPipe gesture recognizer task.
+//
+// The struct has no default values, in C or in C++: a field that is never
+// written is indeterminate. Zero-initialize the struct (`= {0}` in C, `= {}`
+// in C++) and then set its fields; the suggested defaults are listed below.
+// Zero is not a valid `running_mode`, so that field must always be set.
 struct MpGestureRecognizerOptions {
   // Base options for configuring MediaPipe Tasks, such as specifying the model
   // file with metadata, accelerator options, op resolver, etc.
   struct MpBaseOptions base_options;
 
-  // The running mode of the task. Default to the image mode.
+  // The running mode of the task. Suggested default: MP_RUNNING_MODE_IMAGE.
   // GestureRecognizer has three running modes:
   // 1) The image mode for recognizing hand gestures on single image inputs.
   // 2) The video mode for recognizing hand gestures on the decoded frames of a
@@ -53,22 +82,26 @@ struct MpGestureRecognizerOptions {
   // 3) The live stream mode for recognizing hand gestures on the live stream of
   //    input data, such as from camera. In this mode, the "result_callback"
   //    below must be specified to receive the detection results asynchronously.
-  MpRunningMode running_mode;
+  enum MpRunningMode running_mode;
 
   // The maximum number of hands can be detected by the GestureRecognizer.
-  int num_hands = 1;
+  // Suggested default: 1.
+  int num_hands;
 
   // The minimum confidence score for the hand detection to be considered
   // successful.
-  float min_hand_detection_confidence = 0.5;
+  // Suggested default: 0.5.
+  float min_hand_detection_confidence;
 
   // The minimum confidence score of hand presence score in the hand landmark
   // detection.
-  float min_hand_presence_confidence = 0.5;
+  // Suggested default: 0.5.
+  float min_hand_presence_confidence;
 
   // The minimum confidence score for the hand tracking to be considered
   // successful.
-  float min_tracking_confidence = 0.5;
+  // Suggested default: 0.5.
+  float min_tracking_confidence;
 
   // Options for configuring the canned gestures classifier, such as score
   // threshold, allow list and deny list of gestures. The categories for canned
@@ -80,20 +113,17 @@ struct MpGestureRecognizerOptions {
   // threshold, allow list and deny list of gestures.
   struct MpClassifierOptions custom_gestures_classifier_options;
 
-  // The user-defined result callback for processing live stream data.
-  // The result callback should only be specified when the running mode is set
-  // to MpRunningMode::MP_RUNNING_MODE_LIVE_STREAM. Arguments of the callback
-  // function include: the pointer to recognition result, the image that result
-  // was obtained on, the timestamp relevant to recognition results and pointer
-  // to error message in case of any failure. The validity of the passed
-  // arguments is true for the lifetime of the callback function.
-  //
-  // The passed arguments are only valid for the lifetime of the callback.
-  typedef void (*result_callback_fn)(MpStatus status,
-                                     const MpGestureRecognizerResult* result,
-                                     const MpImagePtr image,
-                                     int64_t timestamp_ms);
-  result_callback_fn result_callback;
+  // The user-defined result callback for processing live stream data. The
+  // result callback should only be specified when the running mode is set to
+  // MP_RUNNING_MODE_LIVE_STREAM. See
+  // `MpGestureRecognizerResultCallback` for details.
+  MpGestureRecognizerResultCallback result_callback;
+
+  // The pointer that is passed as `user_data` to every invocation of
+  // `result_callback`. Can be null. The gesture recognizer neither dereferences
+  // nor frees it. It must remain valid until `MpGestureRecognizerClose()`
+  // returns.
+  void* result_callback_user_data;
 };
 
 // Creates an GestureRecognizer from the provided `options`.
@@ -143,14 +173,9 @@ MP_EXPORT MpStatus MpGestureRecognizerRecognizeForVideo(
 // is created with the live stream running mode. The image can be of any size
 // with format RGB or RGBA. It's required to provide a timestamp (in
 // milliseconds) to indicate when the input image is sent to the gesture
-// recognizer. The input timestamps must be monotonically increasing. The
-// `result_callback` provides:
-//   - The recognition results as an MpGestureRecognizerResult object.
-//   - The const reference to the corresponding input image that the gesture
-//     recognizer runs on. Note that the const reference to the image will no
-//     longer be valid when the callback returns. To access the image data
-//     outside of the callback, callers need to make a copy of the image.
-//   - The input timestamp in milliseconds.
+// recognizer. The input timestamps must be monotonically increasing.
+// See `MpGestureRecognizerResultCallback` for the arguments that
+// `result_callback` receives.
 //
 // To obtain a detailed error, `error_msg` must be non-null pointer to a
 // `char*`, which will be populated with a newly-allocated error message upon
@@ -166,7 +191,10 @@ MP_EXPORT MpStatus MpGestureRecognizerRecognizeAsync(
 MP_EXPORT void MpGestureRecognizerCloseResult(
     MpGestureRecognizerResult* result);
 
-// Frees gesture recognizer.
+// Shuts down and frees the gesture recognizer. In the live stream mode, waits
+// for the pending results. Once this function returns, `result_callback` is not
+// invoked anymore, and `recognizer` is freed and must not be used, even if an
+// error is returned.
 //
 // To obtain a detailed error, `error_msg` must be non-null pointer to a
 // `char*`, which will be populated with a newly-allocated error message upon

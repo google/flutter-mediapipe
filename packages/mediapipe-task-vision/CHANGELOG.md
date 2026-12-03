@@ -1,3 +1,82 @@
+## 0.6.0
+
+- Upgrade every mediapipe package to 0.6.0 together, so this package now
+  requires `mediapipe_core` ^0.6.0, which pins Google's MediaPipe 1.3.0
+  libraries (Google's build #12 of December 2, 2026). MediaPipe moves from
+  1.2.3 to 1.3.0 on Android, iOS, macOS, Linux and Windows; browsers keep
+  Google's 1.2.3 web runtime, the newest on npm.
+- On Android the GPU's name is now read through FFI, from EGL and OpenGL
+  ES, instead of through a Java plugin. The name still decides which tasks
+  offer the GPU on a device, and it keeps the form `renderer (vendor)`.
+- The package no longer contains Java or Gradle code. Tasks ran through
+  FFI already, and apps need no change.
+- Holistic Landmarker's `minFaceSuppressionThreshold` and
+  `minPoseSuppressionThreshold` now default to 0.3, the default in Google's
+  C header and on its Android, iOS, Web and Python APIs. They defaulted to
+  0.5, which suppressed fewer overlapping detections. Pass 0.5 to keep the
+  old behavior.
+- On Android phones (arm64), Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker and Face Detector run on the GPU again. Google's 1.3.0 Android
+  library links LiteRT's GPU accelerator in, which their GPU graphs need and
+  which 1.2.3 looked for as a plugin it did not ship. Android emulators keep
+  the CPU for every task: their OpenGL ES is SwiftShader, where Google's GPU
+  inference fails (`-gpu swiftshader_indirect`) or runs 3 to 50 times
+  slower than the CPU (`-gpu guest`). 32-bit Android stays on the CPU.
+- `gallery/tool/test_android_gpu.sh` checks the four tasks on an API 35
+  emulator's GPU (`-gpu guest`) and CPU against Google's own C API output on
+  the same emulator, and that output against the checked-in references in
+  `test/fixtures/android_gpu/` (`tool/android_gpu_reference/`).
+- On Linux x64 and arm64, eight vision tasks offer the OpenGL ES GPU: Face
+  Landmarker, Object Detector, Image Classifier and Image Segmenter as
+  before, and Hand Landmarker, Gesture Recognizer, Pose Landmarker and Face
+  Detector again. Google's 1.3.0 Linux library (its build of December 2,
+  2026) links LiteRT's GPU accelerator in and gives it the OpenGL buffers
+  these tasks' GPU inference needs; its earlier 1.3.0 builds failed there
+  with UNIMPLEMENTED, and 1.2.3 had no accelerator for the second four.
+  Image Embedder, Holistic Landmarker and Interactive Segmenter keep the
+  CPU on Linux.
+- How Linux's GPU is checked, on GitHub's x64 and arm64 runners, where
+  Mesa's software renderer stands in for a GPU under another name (no
+  physical Linux GPU was tested):
+  - Hand, Gesture, Pose and Face Detector are compared with Google's own C
+    API on the same runner (`tool/prepare_gpu_reference.py --c-api-tasks`,
+    `test/linux_c_api_gpu_test.dart`), since Google's reference wheel does
+    not run them on Linux's GPU. They agree within 0.0001.
+  - Face Landmarker, Object Detector, Image Classifier and Image Segmenter
+    are compared with Google's reference wheel on the same runner, as
+    before. The 1.3.0 library computes them on LiteRT's accelerator in half
+    precision and the wheel on TensorFlow Lite's delegate, so six groups of
+    values differ by more than the suites' defaults; each has a bound
+    measured on both runners, rounded up, in
+    `test/fixtures/linux_gl/tolerances.json` (0.0027 on a classifier score,
+    0.0052 on a detector score, 7 pixels on a box 4143 wide, 0.0041 on a
+    face landmark). Two results near a tie are accepted by rule: another
+    category at a rank whose score agrees within the bound, and another
+    candidate box for the same object. CPU results match exactly.
+- On Apple Silicon Macs, nine vision tasks offer the Metal GPU again: Face
+  Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose
+  Landmarker, Image Classifier, Image Embedder, Object Detector and Image
+  Segmenter. Google's library from 1.1.1 to 1.2.3 gave wrong Metal results
+  (Hand Landmarker found no hands, Image Classifier the wrong class); 1.3.0
+  converts its input to RGBA before the GPU upload and matches Google's own
+  Metal output within Metal's rounding. The tests compare with Google's wheel
+  on the same Mac, or with the checked-in M4 Metal references, within bounds
+  measured on an M4 Max and on GitHub's macOS 15 runners
+  (`test/fixtures/macos_metal/tolerances.json`). Holistic Landmarker and
+  Interactive Segmenter keep the CPU.
+- Interactive Segmenter's tests compare with Google's 1.3.0 masks, dumped
+  from its C library on each host CPU (macOS arm64, Linux x64, Linux arm64)
+  with per-host tolerances measured on GitHub's runners, since 1.3.0's
+  XNNPACK kernels differ between AVX2 and AVX512 CPUs
+  (`test/fixtures/interactive_segmentation/mediapipe-1.3.0/goldens.json`).
+- Every task's options take `cpuNumThreads`. By default Face Landmarker,
+  Gesture Recognizer, Hand, Pose and Holistic Landmarker, Object Detector
+  and Image Classifier run on half the processors, at most 4 threads, and
+  Face Detector and Image Embedder on at most 2. On GitHub's 4-core
+  runners most tasks run 20 to 46% faster than on one thread, with outputs
+  identical to one thread's. Image Segmenter and Interactive Segmenter leave the count to
+  Google's runtime. Pass `cpuNumThreads: 0` to keep one thread.
+
 ## 0.5.0
 
 - Upgrade every mediapipe package to 0.5.0 together, so this package now

@@ -19,21 +19,56 @@ void main() {
   });
 
   group('questions are checked the same way everywhere', () {
-    test(
-      'a boolean needs a threshold in [0, 1] and a positive temperature',
-      () {
-        expect(() => BooleanQuestion('x', threshold: 1.5), throwsArgumentError);
-        expect(() => BooleanQuestion('x', temperature: 0), throwsArgumentError);
-        expect(() => BooleanQuestion(''), throwsArgumentError);
-        expect(() => BooleanQuestion('a\u0000b'), throwsArgumentError);
-        expect(BooleanQuestion('x').toJson(), {
-          'condition': 'x',
-          'threshold': 0.5,
-          'temperature': null,
-          'normalizePrior': false,
-        });
-      },
-    );
+    test('a boolean needs a threshold in [0, 1] and a finite temperature', () {
+      expect(() => BooleanQuestion('x', threshold: 1.5), throwsArgumentError);
+      expect(
+        () => BooleanQuestion('x', temperature: double.nan),
+        throwsArgumentError,
+      );
+      expect(
+        () => BooleanQuestion('x', temperature: double.infinity),
+        throwsArgumentError,
+      );
+      expect(() => BooleanQuestion(''), throwsArgumentError);
+      expect(() => BooleanQuestion('a\u0000b'), throwsArgumentError);
+      expect(BooleanQuestion('x').toJson(), {
+        'condition': 'x',
+        'threshold': 0.5,
+        'temperature': null,
+        'normalizePrior': false,
+      });
+    });
+
+    // Google's guide defaults temperature to 0.0, and its C header ("0 uses
+    // the default temperature"), Python and Web APIs (`temperature <= 0`)
+    // read 0 and below as the calibrated temperature, like null here.
+    test('temperature 0 or below is accepted as the calibrated one', () {
+      for (final temperature in [0.0, -1.0]) {
+        expect(
+          BooleanQuestion('x', temperature: temperature).toJson(),
+          containsPair('temperature', temperature),
+        );
+        expect(
+          ChoiceQuestion({
+            'a': 'A',
+            'b': 'B',
+          }, temperature: temperature).temperature,
+          temperature,
+        );
+        expect(
+          ScoreQuestion(['low', 'high'], temperature: temperature).temperature,
+          temperature,
+        );
+      }
+      expect(
+        () => ChoiceQuestion({'a': 'A', 'b': 'B'}, temperature: double.nan),
+        throwsArgumentError,
+      );
+      expect(
+        () => ScoreQuestion(['low', 'high'], temperature: double.infinity),
+        throwsArgumentError,
+      );
+    });
 
     test('a choice needs two options and a rubric two levels', () {
       expect(() => ChoiceQuestion({'only': 'one'}), throwsArgumentError);
@@ -80,6 +115,33 @@ void main() {
       }
       expect(sent, [null, 1024]);
     });
+  });
+
+  // Both runtimes receive the same request: worker.js maps each method to
+  // Google's prewarmBoolean, prewarmChoice and prewarmScore, and the native
+  // worker to MpDecisionMakerPrewarmChoice and MpDecisionMakerPrewarmSchema.
+  test('a prewarm sends its question, in call order, and returns', () async {
+    final backend = _RecordingBackend();
+    decisionBackendFactory = (options) async => backend;
+    addTearDown(() => decisionBackendFactory = null);
+    final task = await DecisionMaker.create(
+      DecisionMakerOptions(modelPath: 'm.task'),
+    );
+    final boolean = BooleanQuestion('x', temperature: 0);
+    final choice = ChoiceQuestion({'a': 'A', 'b': 'B'});
+    final score = ScoreQuestion(['low', 'high']);
+    await Future.wait([
+      task.prewarmBoolean(boolean),
+      task.prewarmChoice(choice),
+      task.prewarmScore(score),
+    ]);
+    await task.dispose();
+    expect(backend.requests, [
+      {'method': 'prewarmBoolean', 'question': boolean.toJson()},
+      {'method': 'prewarmChoice', 'question': choice.toJson()},
+      {'method': 'prewarmScore', 'question': score.toJson()},
+    ]);
+    expect(() => task.prewarmChoice(choice), throwsStateError);
   });
 
   // The native and browser runtimes both receive toJson's scoringMode, which
@@ -349,6 +411,21 @@ final class _IdleBackend implements DecisionBackend {
   @override
   Future<Object?> run(Map<String, Object?> request) =>
       throw UnimplementedError();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// A browser backend that records each request and answers null, as a
+/// prewarm does.
+final class _RecordingBackend implements DecisionBackend {
+  final requests = <Map<String, Object?>>[];
+
+  @override
+  Future<Object?> run(Map<String, Object?> request) async {
+    requests.add(request);
+    return null;
+  }
 
   @override
   Future<void> dispose() async {}

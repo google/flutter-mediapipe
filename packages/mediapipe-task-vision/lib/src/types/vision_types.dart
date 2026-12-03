@@ -252,6 +252,7 @@ abstract base class VisionTaskOptions extends TaskOptions {
     super.modelPath,
     super.modelBytes,
     super.delegate,
+    super.cpuNumThreads,
     this.runningMode = RunningMode.image,
   }) : super(family: 'mediapipe_vision', registry: VisionModels.byName);
 

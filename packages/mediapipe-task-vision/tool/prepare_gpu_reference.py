@@ -9,6 +9,7 @@ library, runtime version, model digests and input fixture bytes.
 """
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 
 PACKAGE = Path(__file__).resolve().parents[1]
 REPO = PACKAGE.parents[1]
@@ -114,7 +116,8 @@ def test_root(destination, groups):
     if destination.exists():
         shutil.rmtree(destination)
     (destination / "test").mkdir(parents=True)
-    folders = ["support", "fixtures/face_detection", "fixtures/face_landmarker"]
+    folders = ["support", "fixtures/face_detection", "fixtures/face_landmarker",
+               "fixtures/linux_gl"]
     tests = ["face_detector_test.dart", "face_landmarker_test.dart"]
     models = ["blaze_face_short_range.tflite", "face_landmarker.task"]
     tasks = ["face_detector", "face_landmarker"]
@@ -142,6 +145,17 @@ def test_root(destination, groups):
         tests.append("segmenter_tasks_test.dart")
         models += ["deeplab_v3.tflite"]
         tasks += ["image_segmenter"]
+    if "c_api" in groups:
+        if "fixtures/landmark_tasks" not in folders:
+            folders.append("fixtures/landmark_tasks")
+        tests.append("linux_c_api_gpu_test.dart")
+        for model, task in (("hand_landmarker.task", "hand_landmarker"),
+                            ("gesture_recognizer.task", "gesture_recognizer"),
+                            ("pose_landmarker_lite.task", "pose_landmarker")):
+            if model not in models:
+                models.append(model)
+            if task not in tasks:
+                tasks.append(task)
     for folder in folders:
         shutil.copytree(PACKAGE / "test" / folder, destination / "test" / folder)
     for name in tests:
@@ -170,6 +184,85 @@ hooks:
     return destination, ["test/" + name for name in tests]
 
 
+def c_api_references(output, target, env):
+    """Writes Google's own CPU and GPU outputs for Hand Landmarker, Gesture
+    Recognizer, Pose Landmarker and Face Detector on this Linux host to
+    [output]/c_api, through Google's C API alone: the program is
+    tool/android_gpu_reference/android_gpu_reference.c, with no Dart and no
+    package code, linked against the library the package pins.
+
+    Google's reference wheel does not run these four on the Linux GPU ("Some
+    ops are not accelerated"), so test/linux_c_api_gpu_test.dart compares the
+    package with these, as sdk_android_gpu_test.dart does on Android.
+    """
+    arch = {"linux/x64": "linux_x86_64", "linux/arm64": "linux_arm64"}[target]
+    core = REPO / "packages/mediapipe-core"
+    pins = (core / "lib/src/native_assets/family_runtimes.dart").read_text()
+    path = f"vision/{arch}/libmediapipe_tasks_vision.so"
+    pinned = re.search(re.escape(f"'{path}',") + r"\s*'([0-9a-f]{64})'", pins)
+    version = re.search(r"const familyRuntimeVersion = '([^']+)';", pins)
+    if not pinned or not version:
+        raise SystemExit(f"No pin for {path} in family_runtimes.dart")
+    url = ("https://storage.googleapis.com/mediapipe-assets/prebuilts/"
+           f"mediapipe_tasks_c/{version.group(1)}/{path}")
+    destination = output / "c_api"
+    work = destination / "work"
+    if destination.exists():
+        shutil.rmtree(destination)
+    (work / "samples").mkdir(parents=True)
+    library = work / "libmediapipe_tasks_vision.so"
+    urllib.request.urlretrieve(url, library)
+    sha256 = hashlib.sha256(library.read_bytes()).hexdigest()
+    if sha256 != pinned.group(1):
+        raise SystemExit(f"{path} is {sha256}, pinned {pinned.group(1)}")
+    program = work / "c_api_reference"
+    subprocess.run([
+        "cc", "-O1", "-Wall", "-Werror", f"-I{core / 'native/include'}",
+        str(PACKAGE / "tool/android_gpu_reference/android_gpu_reference.c"),
+        f"-L{work}", "-lmediapipe_tasks_vision", "-o", str(program),
+    ], check=True)
+    for name, source in (("thumb_up.jpg", "landmark_tasks/thumb_up.jpg"),
+                         ("pose.jpg", "landmark_tasks/pose.jpg"),
+                         ("portrait.jpg", "face_detection/landmark-ex1.jpg")):
+        shutil.copyfile(PACKAGE / "test/fixtures" / source, work / "samples" / name)
+    run_env = {**env, "LD_LIBRARY_PATH":
+               f"{work}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")}
+    logs = {}
+    for delegate in ("cpu", "gpu"):
+        result = subprocess.run(
+            [str(program), delegate, str(PACKAGE / "models"), str(work / "samples")],
+            env=run_env, capture_output=True, text=True, errors="replace")
+        # The JSON is the program's last write; anything the library printed
+        # to stdout before it is log.
+        start = result.stdout.rfind('{"delegate"')
+        logs[delegate] = result.stderr + (result.stdout[:start] if start > 0 else "")
+        (output / f"c_api_{delegate}.log").write_text(logs[delegate])
+        if result.returncode != 0 or start < 0:
+            print(logs[delegate][-3000:], flush=True)
+            raise SystemExit(f"Google's C API failed on the {delegate.upper()} "
+                             f"(exit {result.returncode})")
+        reference = json.loads(result.stdout[start:])
+        (destination / f"{delegate}.json").write_text(json.dumps(reference) + "\n")
+    # A GPU run that never reached LiteRT's GPU accelerator is no GPU
+    # reference.
+    if "GPU accelerator registered" not in logs["gpu"]:
+        raise SystemExit("The GPU run did not register LiteRT's GPU accelerator")
+    (destination / "provenance.json").write_text(json.dumps({
+        "source": "Google's C API (tool/android_gpu_reference/"
+                  "android_gpu_reference.c), no package code",
+        "library_url": url, "library_sha256": sha256,
+        "os": platform.platform(), "machine": platform.machine(),
+        "renderer_override": os.environ.get("force_gl_renderer"),
+        "gpu_log": sorted({line.strip() for line in logs["gpu"].splitlines()
+                           if any(key in line for key in
+                                  ("GPU accelerator", "OpenGL", "OpenCL"))}),
+        "files": {name: digest(destination / name)
+                  for name in ("cpu.json", "gpu.json")},
+    }, indent=2) + "\n")
+    shutil.rmtree(work)
+    print(f"Google's C API references: {destination}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", type=Path,
@@ -186,8 +279,12 @@ def main():
                              "checkout whose hand model is present")
     parser.add_argument("--landmark-tasks", action="store_true",
                         help="Also generate Hand, Gesture and Pose Landmarker "
-                             "references (Holistic has no GPU path; Linux offers "
-                             "none of them since 1.2.3)")
+                             "references (Holistic has no GPU path)")
+    parser.add_argument("--c-api-tasks", action="store_true",
+                        help="On Linux, also compare Hand, Gesture, Pose and "
+                             "Face Detector with Google's C API on this host, "
+                             "CPU and GPU (the wheel does not run them on the "
+                             "Linux GPU)")
     parser.add_argument("--image-tasks", action="store_true",
                         help="Also generate Image Classifier and Embedder references")
     parser.add_argument("--segmenter-tasks", action="store_true",
@@ -195,7 +292,8 @@ def main():
     args = parser.parse_args()
     groups = {name for name, selected in [
         ("object", args.object_detector), ("hand", args.hand),
-        ("landmark", args.landmark_tasks), ("image", args.image_tasks),
+        ("landmark", args.landmark_tasks), ("c_api", args.c_api_tasks),
+        ("image", args.image_tasks),
         ("segmenter", args.segmenter_tasks)] if selected}
     landmarks = bool(groups & {"hand", "landmark"})
     tasks = (FACE_TASKS + (OBJECT_TASKS if "object" in groups else ())
@@ -207,10 +305,9 @@ def main():
              + (IMAGE_FILES if "image" in groups else ())
              + (SEGMENTER_FILES if "segmenter" in groups else ()))
     # The tasks the package offers on this GPU: no Holistic on either (its
-    # blendshapes model does not open on GPU), no embedder or Face Detector on
-    # Linux (aborts; no LiteRT GPU plugin), nor Hand, Gesture or Pose there
-    # since 1.2.3 (their detectors need the same plugin), and Pose without
-    # masks (Metal fails; OpenGL ES returns 8-bit RGBA masks).
+    # blendshapes model does not open on GPU), no embedder on Linux (aborts),
+    # and Pose without masks (Metal fails; OpenGL ES returns 8-bit RGBA
+    # masks).
     from cpu_reference import host_target as _host
     on_metal = _host() == "macos/arm64"
     generator_arguments = {
@@ -229,9 +326,13 @@ def main():
                          "tool/test_macos_references.py.")
     wheel_url, wheel_sha256, library_sha256, version = wheel_pin(target)
     metal = target == "macos/arm64"
-    # Face Detector's GPU runs on LiteRT since 1.1.0, and Google's Linux
-    # library lacks LiteRT's GPU plugin: the package withdraws that GPU there,
-    # and the Face Detector suite checks the refusal instead.
+    if "c_api" in groups and metal:
+        raise SystemExit("--c-api-tasks is for Linux.")
+    # Face Detector's GPU runs on LiteRT, which Google's reference wheel does
+    # not run on the Linux GPU ("Some ops are not accelerated"), so the wheel
+    # writes no GPU reference for it there; --c-api-tasks compares it with
+    # Google's C API instead. Android's GPU references come from
+    # tool/android_gpu_reference/.
     if not metal:
         tasks = tuple(task for task in tasks if task[0] != "face_detector")
         files = tuple(name for name in files
@@ -295,6 +396,9 @@ def main():
     provenance.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(summaries, indent=2), flush=True)
     print(f"Verified official GPU references: {output}", flush=True)
+    if "c_api" in groups:
+        c_api_references(output, target, env)
+        env["MEDIAPIPE_C_API_REFERENCE_DIR"] = str(output / "c_api")
     if args.test:
         env["MEDIAPIPE_GPU_REFERENCE_DIR"] = str(output)
         root, suites = test_root(REPO / "build/gpu-face-tests", groups)

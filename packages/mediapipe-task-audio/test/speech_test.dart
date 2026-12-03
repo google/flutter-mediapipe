@@ -1411,10 +1411,10 @@ void main() {
   });
 
   test('struct layouts match the 1.2.3 C headers', () {
-    expect(sizeOf<asr.MpAudioTranscriberOptions>(), 112);
+    expect(sizeOf<asr.MpAudioTranscriberOptions>(), 176);
     expect(sizeOf<asr.MpTranscriptionSegment>(), 32);
     expect(sizeOf<asr.MpAudioTranscriberResult>(), 16);
-    expect(sizeOf<tts.MpTextToSpeechOptions>(), 112);
+    expect(sizeOf<tts.MpTextToSpeechOptions>(), 176);
     expect(sizeOf<tts.MpTextToSpeechSynthesisOptions>(), 16);
     expect(sizeOf<tts.MpTextToSpeechVoiceInfo>(), 32);
     expect(sizeOf<tts.MpTextToSpeechVoiceList>(), 16);

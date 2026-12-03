@@ -1,0 +1,70 @@
+{
+  "runtime": "Google's MediaPipe Tasks C library 1.3.0 (core's family_runtimes.dart pin) on OpenGL ES, through LiteRT's GPU accelerator",
+  "compared_with": "Google's reference wheel on OpenGL ES on the same host (core's reference_wheels.dart pin; MEDIAPIPE_GPU_REFERENCE_DIR, as CI makes them)",
+  "why": "The 1.3.0 Linux library runs these tasks' GPU inference on LiteRT's GPU accelerator, whose scores land on half-precision values (0.88720703125, 0.8046875); the reference wheel, the newest whose Linux GPU runs, uses TensorFlow Lite's OpenGL ES delegate. The CPU outputs match exactly. A group listed here exceeded the suite's default GPU tolerance; its bound is the largest difference measured on the hosts below, rounded up to two significant digits. Groups not listed keep the suite's default (Image Segmenter's masks do). Two results differed in which candidate came back, not by how much, and the suites accept those by rule, not by a bound: 'ties' below.",
+  "measured_on": {
+    "ci_ubuntu_24_04_x64": "GitHub ubuntu-24.04 (Mesa llvmpipe, renamed), runs 47129572273, 47137084679 and 47146835324: same-host references",
+    "ci_ubuntu_24_04_arm64": "GitHub ubuntu-24.04-arm (Mesa llvmpipe, renamed), the same three runs: same-host references"
+  },
+  "not_measured": "A physical Linux GPU: hosted runners have none, so Mesa's software renderer stands in under another name (desktop.yaml).",
+  "bounds": {
+    "face_landmarker/face_blendshapes": {
+      "tolerance": 0.092,
+      "suite_default": 0.04,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 0.0907389,
+        "ci_ubuntu_24_04_arm64": 0.0916485
+      },
+      "largest": "iris-detection-ex2.jpg faces[0][38].score on arm64"
+    },
+    "face_landmarker/face_landmarks": {
+      "tolerance": 0.0041,
+      "suite_default": 0.002,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 0.00385476,
+        "ci_ubuntu_24_04_arm64": 0.00401384
+      },
+      "largest": "landmark-ex1.jpg faces[0][365].y on arm64"
+    },
+    "face_landmarker/facial_transformation_matrixes": {
+      "tolerance": 0.16,
+      "suite_default": 0.06,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 0.152123,
+        "ci_ubuntu_24_04_arm64": 0.100579
+      },
+      "largest": "rotated matrixes[0][2][3] on x64, a translation of -54.4"
+    },
+    "image_classifier/categories": {
+      "tolerance": 0.0027,
+      "suite_default": 0.001,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 0.0026204,
+        "ci_ubuntu_24_04_arm64": 0.00181282
+      },
+      "largest": "file categories[0].score on x64"
+    },
+    "object_detector/bounding_box": {
+      "tolerance": 7,
+      "suite_default": 1,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 7,
+        "ci_ubuntu_24_04_arm64": 4
+      },
+      "largest": "face-landmarks-ex1.jpeg[0].width on x64, in pixels, on a box 4143 pixels wide"
+    },
+    "object_detector/categories": {
+      "tolerance": 0.0052,
+      "suite_default": 1e-05,
+      "measured": {
+        "ci_ubuntu_24_04_x64": 0.005135,
+        "ci_ubuntu_24_04_arm64": 0.00247944
+      },
+      "largest": "group-shot-bounding-box-ex1.jpeg[3][0].score on x64"
+    }
+  },
+  "ties": {
+    "image_classifier": "A different category at a rank whose score agrees within the bound (image_tasks_test.dart, MEDIAPIPE_RANK_TIE). On arm64 the rotated input's third category came back as 697 (0.07098) where the wheel returned 824 (0.06954).",
+    "object_detector": "Another candidate box for the same object: the same category, a score within the bound, and a box that covers the official one or lies inside it (object_detector_test.dart, MEDIAPIPE_CANDIDATE_TIE). On x64 landmark-ex1.jpg's tie came back as 307,639 662x212 (0.3191) where the wheel kept 469,675 409x174 (0.3216)."
+  }
+}
