@@ -1,0 +1,222 @@
+{
+  "_comment": [
+    "Google's defaults the 1.3.0 C headers do not state as 'Suggested default'.",
+    "Each entry quotes the text it comes from; generate.py fails if the quote is no longer at its source.",
+    "'nested_in' applies an entry to every options struct that nests that struct, under its field name.",
+    "Sources: google-ai-edge/mediapipe at a97a872c (the commit that removed the C initializers) and the 1.3.0 prebuilt headers."
+  ],
+  "entries": [
+    {
+      "nested_in": "MpClassifierOptions",
+      "field": "display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h",
+      "quote": "std::string display_names_locale = \"en\";",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "nested_in": "MpClassifierOptions",
+      "field": "max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h",
+      "quote": "int max_results = -1;"
+    },
+    {
+      "nested_in": "MpClassifierOptions",
+      "field": "score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h",
+      "quote": "float score_threshold = 0.0f;"
+    },
+    {
+      "nested_in": "MpClassifierOptions",
+      "field": "category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h",
+      "quote": "std::vector<std::string> category_allowlist = {};"
+    },
+    {
+      "nested_in": "MpClassifierOptions",
+      "field": "category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h",
+      "quote": "std::vector<std::string> category_denylist = {};"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h",
+      "quote": "std::string display_names_locale = \"en\";"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h",
+      "quote": "int max_results = -1;"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h",
+      "quote": "float score_threshold = 0.0f;"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h",
+      "quote": "std::vector<std::string> category_allowlist = {};"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h",
+      "quote": "std::vector<std::string> category_denylist = {};"
+    },
+    {
+      "struct": "MpImageEmbedderOptions",
+      "field": "embedder_options.l2_normalize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_embedder.py",
+      "quote": "l2_normalize: Optional[bool] = None",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpImageEmbedderOptions",
+      "field": "embedder_options.quantize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_embedder.py",
+      "quote": "quantize: Optional[bool] = None",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpTextEmbedderOptions",
+      "field": "embedder_options.l2_normalize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_embedder.py",
+      "quote": "l2_normalize: Optional[bool] = None",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpTextEmbedderOptions",
+      "field": "embedder_options.quantize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_embedder.py",
+      "quote": "quantize: Optional[bool] = None",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpImageSegmenterOptions",
+      "field": "display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_segmenter.py",
+      "quote": "display_names_locale: str = 'en'",
+      "meaning": "The C header: \"Defaults to English.\" A null Dart locale passes."
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "sample_rate_hz",
+      "value": 16000,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
+      "quote": "Defaults to 16000 Hz when 0",
+      "meaning": "0 means 16000"
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "model_architecture",
+      "value": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
+      "quote": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO (0)."
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "enable_interim_results",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/audio/audio_transcriber.py",
+      "quote": "enable_interim_results: bool = False"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "speaking_rate",
+      "value": 1.0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "quote": "`speaking_rate = 1.0f`"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "target_bucket",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "quote": "`target_bucket = 0`"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "default_voice_id",
+      "value": null,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "quote": "NULL `default_voice_id` and"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "default_locale",
+      "value": null,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "quote": "`default_locale`)."
+    },
+    {
+      "struct": "MpDecisionMakerOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/decision/include/decision/decision_maker/decision_maker.h",
+      "quote": "(0 uses model default)"
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "max_input_length",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "quote": "// Optional maximum sequence length (in tokens) for text encoder signatures.\n  // Set to 0 to disable or use the default."
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "vision_tokens_per_image",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "quote": "// Optional vision tokens per image for vision encoder signatures.\n  // Set to 0 to disable or use the default."
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "activation_data_type",
+      "value": "kMpActivationDataTypeDefault",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "quote": "kMpActivationDataTypeDefault = 0,"
+    },
+    {
+      "struct": "MpTextSummarizerOptions",
+      "field": "mode",
+      "value": "MP_TEXT_SUMMARIZER_MODE_KEYPOINTS",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_summarizer.py",
+      "quote": "mode: Mode = Mode.KEYPOINTS"
+    },
+    {
+      "struct": "MpTextSummarizerOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_summarizer.py",
+      "quote": "max_num_tokens: Optional[int] = None",
+      "meaning": "None: unset, about 4000 tokens; 0 in C"
+    },
+    {
+      "struct": "MpTextProofreaderOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_proofreader.py",
+      "quote": "max_num_tokens: Optional[int] = None",
+      "meaning": "None: unset, about 4000 tokens; 0 in C"
+    }
+  ]
+}

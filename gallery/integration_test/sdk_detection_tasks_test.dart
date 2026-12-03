@@ -50,10 +50,12 @@ void main() {
           final model = await loadBundledModel(subject.model);
           final frame = await loadSample('portrait.jpg');
           final references = <Delegate, List<_Item>>{};
-          // The package withdraws Face Detector's GPU where Google's library
-          // lacks LiteRT's GPU plugin (every Android phone) and
-          // refuses it before Google's graph exists. A phone that must run the
-          // GPU may lose it only to that documented gap.
+          // Since 1.3.0 Google's Android library links in the LiteRT GPU
+          // accelerator Face Detector's GPU needs, so arm64 phones keep the
+          // GPU; the package withdraws it only on 32-bit Android (not
+          // validated) and refuses it there before Google's graph exists. A
+          // phone that must run the GPU may lose it only to that documented
+          // gap.
           final capabilities = await subject.capabilities();
           final gpuDeclared = capabilities.supportedDelegates.contains(
             Delegate.gpu,
@@ -61,7 +63,7 @@ void main() {
           if (!gpuDeclared && _gpu == 'required') {
             expect(
               capabilities.unavailableReasons[Delegate.gpu],
-              contains('LiteRT GPU plugin'),
+              contains('32-bit Android'),
             );
             await expectLater(
               subject.open(model, Delegate.gpu, RunningMode.image),

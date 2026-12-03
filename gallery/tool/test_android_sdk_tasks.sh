@@ -9,7 +9,9 @@
 # Service or die outright.
 #
 # The emulator's SwiftShader GL accepts a GPU task, then TFLite's GL delegate
-# fails on the first frame, so GPU stays a phone check. `flutter test`
+# fails on the first frame, so GPU stays a phone check here;
+# test_android_gpu.sh runs Google's GPU path on a `-gpu guest` emulator for
+# Hand, Gesture, Pose and Face Detector. `flutter test`
 # installs the app itself, so camera permission is granted while it runs;
 # otherwise the live demo waits behind the permission prompt and gets no
 # frames. Firebase Test Lab grants it the same way before launch.
@@ -55,7 +57,8 @@ for attempt in 1 2; do
   # emulators flutter test sometimes installs the app and then hears nothing
   # more, so a run still going at 60 minutes has stalled.
   status=0
-  run_suite 3600 integration_test/sdk_all_test.dart --dart-define=SDK_GPU=skip || status=$?
+  run_suite 3600 integration_test/sdk_all_test.dart --dart-define=SDK_GPU=skip \
+    --dart-define=SDK_GPU_NAME=swiftshader || status=$?
   [ "$status" = 0 ] && break
   # A run that started no test reached no verdict, so the suites run once more
   # (tool/ci/retry_unstarted_suite.py). Once a test has started, a failure or a

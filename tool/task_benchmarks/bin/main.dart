@@ -474,11 +474,25 @@ Future<void> benchmark(int iterations, int reloads) async {
           isCompleted: s['is_completed'],
         ),
     ];
+    // Google's 1.3.0 mask on an M1-class Mac, as GitHub's macOS runners are.
+    final golden =
+        ((jsonDecode(
+                      await File(
+                        '$fixtureDir/mediapipe-1.3.0/goldens.json',
+                      ).readAsString(),
+                    )
+                    as Json)['sets']
+                as Json)['macos_arm64']['raw-dog']
+            as Json;
     final maskBytes = Uint8List.fromList(
-      gzip.decode(await File('$fixtureDir/${entry['mask']}').readAsBytes()),
+      gzip.decode(
+        await File(
+          '$fixtureDir/mediapipe-1.3.0/${golden['mask']}',
+        ).readAsBytes(),
+      ),
     );
     check(
-      sha256.convert(maskBytes).toString() == entry['sha256'],
+      sha256.convert(maskBytes).toString() == golden['sha256'],
       'Segmenter reference hash',
     );
     final data = ByteData.sublistView(maskBytes);

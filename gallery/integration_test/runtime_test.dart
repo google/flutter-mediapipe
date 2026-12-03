@@ -9,6 +9,10 @@ import 'package:mediapipe_gallery/live/live_registry.dart';
 import 'package:mediapipe_gallery/main.dart';
 import 'package:mediapipe_gallery/bundled_model_assets.dart';
 
+/// A part of the GPU name this device must report, such as `swiftshader` on
+/// the Android emulators; empty checks nothing.
+const _gpuName = String.fromEnvironment('SDK_GPU_NAME');
+
 /// Opening one tile and then another must not take the process down.
 ///
 /// Task bindings carry their own native asset id: face tasks bind
@@ -21,6 +25,24 @@ import 'package:mediapipe_gallery/bundled_model_assets.dart';
 /// process rather than failing an expectation.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // On Android the name comes from OpenGL ES through FFI, and it is how the
+  // vision tasks tell an emulator's software renderer from a phone's GPU. A
+  // probe that fails names nothing, which no other test notices: an x64
+  // emulator is offered the CPU whatever the name, and with SDK_GPU=skip the
+  // suites pass either way.
+  testWidgets('the platform names its GPU', (_) async {
+    final capabilities = await queryObjectDetectorCapabilities();
+    final gpu = capabilities.platform.gpu;
+    // The record of what this device reported.
+    // ignore: avoid_print
+    print('PLATFORM_GPU $gpu');
+    if (_gpuName.isEmpty) {
+      markTestSkipped('No SDK_GPU_NAME to expect.');
+      return;
+    }
+    expect(gpu?.toLowerCase(), contains(_gpuName.toLowerCase()));
+  });
 
   testWidgets('tiles that use different native assets coexist', (_) async {
     final assets = await GalleryAssets.unpack();

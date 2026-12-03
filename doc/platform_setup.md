@@ -31,7 +31,8 @@ instead.
   `ndk.abiFilters` in Gradle) leaves 32-bit out, about 44 MB lighter with
   all five families.
 - On an emulator only the CPU is offered: it renders OpenGL ES in software
-  (SwiftShader), where Google's GPU inference fails. Phones keep the GPU.
+  (SwiftShader), where Google's GPU inference fails or runs many times slower
+  than the CPU. Phones keep the GPU.
 - To download models at run time, add the `INTERNET` permission to
   `android/app/src/main/AndroidManifest.xml`. Flutter adds it only to debug
   and profile builds, so a release build without it cannot download models:

@@ -181,7 +181,8 @@ abstract base class TaskOptions
   DownloadAsset? get model
   String? get modelPath
   Uint8List? get modelBytes
-  new TaskOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, required String family, required Map<String, DownloadAsset> registry})
+  int? get cpuNumThreads
+  new TaskOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, required String family, required Map<String, DownloadAsset> registry})
 final class TaskPlatform
   BrowserEngine? get browserEngine
   String get architecture

@@ -97,7 +97,8 @@ final class UniversalEmbedderOptions extends TaskOptions
   bool get l2Normalize
   int get maxInputLength
   int get visionTokensPerImage
-  new UniversalEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, bool l2Normalize = true, int maxInputLength = 0, int visionTokensPerImage = 0, ActivationDataType activationDataType = ActivationDataType.modelDefault, String? cacheDir})
+  int? get cpuNumThreads
+  new UniversalEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool l2Normalize = true, int maxInputLength = 0, int visionTokensPerImage = 0, ActivationDataType activationDataType = ActivationDataType.modelDefault, String? cacheDir})
 final class UniversalEmbedderResult
   List<Embedding> get embeddings
   String toString()

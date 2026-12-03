@@ -5,6 +5,17 @@ abstract interface class ClassifierSettings
   double get scoreThreshold
   int get maxResults
   new ClassifierSettings()
+enum CpuThreadProfile extends Enum
+  int get cap
+  int get index
+  new CpuThreadProfile(int cap)
+  static CpuThreadProfile large
+  static CpuThreadProfile runtime
+  static CpuThreadProfile small
+  static List<CpuThreadProfile> values
+  value CpuThreadProfile.large
+  value CpuThreadProfile.runtime
+  value CpuThreadProfile.small
 final class ModelSource
   String toString()
   String? get path
@@ -15,6 +26,7 @@ final class SerialTaskQueue
   Future<void> close(FutureOr<void> Function() release)
   new SerialTaskQueue(String _name)
 function void checkClassifierSettings(ClassifierSettings settings)
+function void checkCpuNumThreads(int? threads)
 function void checkLabel(String value, String name)
 function void checkStreamTimestamp(int timestampMilliseconds, int? previous)
 function Map<String, Object?> classifierSettingsJson(ClassifierSettings settings)
@@ -24,6 +36,7 @@ function MediaPipeCategory decodeCategory(Map<Object?, Object?> json)
 function Classifications decodeClassifications(Map<Object?, Object?> json)
 function Embedding decodeEmbedding(Map<Object?, Object?> json)
 function String? decodeLabel(Object? value)
+function int defaultCpuNumThreads(CpuThreadProfile profile, {required int processors, int? requested})
 function bool hasHardwareWebGpu(TaskPlatform platform)
 function void holdModelBytes(TaskOptions options, Uint8List bytes)
 getter String get largeModelNeeds64Bit

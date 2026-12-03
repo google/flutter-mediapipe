@@ -40,7 +40,8 @@ final class FaceDetectorOptions extends VisionTaskOptions
   Uint8List? get modelBytes
   double get minDetectionConfidence
   double get minSuppressionThreshold
-  new FaceDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, double minDetectionConfidence = 0.5, double minSuppressionThreshold = 0.3})
+  int? get cpuNumThreads
+  new FaceDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, double minDetectionConfidence = 0.5, double minSuppressionThreshold = 0.3})
 final class FaceDetectorResult extends VisionResult
   List<Detection> get detections
   String toString()
@@ -70,7 +71,8 @@ final class FaceLandmarkerOptions extends VisionTaskOptions
   double get minFacePresenceConfidence
   double get minTrackingConfidence
   int get numFaces
-  new FaceLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int numFaces = 1, double minFaceDetectionConfidence = 0.5, double minFacePresenceConfidence = 0.5, double minTrackingConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputFacialTransformationMatrixes = false})
+  int? get cpuNumThreads
+  new FaceLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int numFaces = 1, double minFaceDetectionConfidence = 0.5, double minFacePresenceConfidence = 0.5, double minTrackingConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputFacialTransformationMatrixes = false})
 final class FaceLandmarkerResult extends VisionResult
   List<List<MediaPipeCategory>> get faceBlendshapes
   List<List<NormalizedLandmark>> get faceLandmarks
@@ -108,7 +110,8 @@ final class GestureRecognizerOptions extends HandTrackingOptions
   double get minHandPresenceConfidence
   double get minTrackingConfidence
   int get numHands
-  new GestureRecognizerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5, ClassifierOptions? cannedGesturesClassifierOptions, ClassifierOptions? customGesturesClassifierOptions})
+  int? get cpuNumThreads
+  new GestureRecognizerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5, ClassifierOptions? cannedGesturesClassifierOptions, ClassifierOptions? customGesturesClassifierOptions})
 final class GestureRecognizerResult extends VisionResult
   List<List<Landmark>> get handWorldLandmarks
   List<List<MediaPipeCategory>> get gestures
@@ -139,7 +142,8 @@ final class HandLandmarkerOptions extends HandTrackingOptions
   double get minHandPresenceConfidence
   double get minTrackingConfidence
   int get numHands
-  new HandLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5})
+  int? get cpuNumThreads
+  new HandLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5})
 final class HandLandmarkerResult extends VisionResult
   List<List<Landmark>> get handWorldLandmarks
   List<List<MediaPipeCategory>> get handedness
@@ -168,7 +172,8 @@ abstract base class HandTrackingOptions extends VisionTaskOptions
   double get minHandPresenceConfidence
   double get minTrackingConfidence
   int get numHands
-  new HandTrackingOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5})
+  int? get cpuNumThreads
+  new HandTrackingOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int numHands = 1, double minHandDetectionConfidence = 0.5, double minHandPresenceConfidence = 0.5, double minTrackingConfidence = 0.5})
 final class HolisticLandmarker implements VisionTask
   Delegate get delegate
   Future<HolisticLandmarkerResult> detect(VisionImage image, {int rotationDegrees = 0})
@@ -194,7 +199,8 @@ final class HolisticLandmarkerOptions extends VisionTaskOptions
   double get minPoseDetectionConfidence
   double get minPosePresenceConfidence
   double get minPoseSuppressionThreshold
-  new HolisticLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, double minFaceDetectionConfidence = 0.5, double minFaceSuppressionThreshold = 0.5, double minFacePresenceConfidence = 0.5, double minHandLandmarksConfidence = 0.5, double minPoseDetectionConfidence = 0.5, double minPoseSuppressionThreshold = 0.5, double minPosePresenceConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputPoseSegmentationMask = false})
+  int? get cpuNumThreads
+  new HolisticLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, double minFaceDetectionConfidence = 0.5, double minFaceSuppressionThreshold = 0.3, double minFacePresenceConfidence = 0.5, double minHandLandmarksConfidence = 0.5, double minPoseDetectionConfidence = 0.5, double minPoseSuppressionThreshold = 0.3, double minPosePresenceConfidence = 0.5, bool outputFaceBlendshapes = false, bool outputPoseSegmentationMask = false})
 final class HolisticLandmarkerResult extends VisionResult
   ConfidenceMask? get poseSegmentationMask
   List<Landmark> get leftHandWorldLandmarks
@@ -231,7 +237,8 @@ final class ImageClassifierOptions extends VisionTaskOptions implements Classifi
   Uint8List? get modelBytes
   double get scoreThreshold
   int get maxResults
-  new ImageClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+  int? get cpuNumThreads
+  new ImageClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
 final class ImageClassifierResult extends VisionResult
   List<Classifications> get classifications
   String toString()
@@ -258,7 +265,8 @@ final class ImageEmbedderOptions extends VisionTaskOptions
   Uint8List? get modelBytes
   bool get l2Normalize
   bool get quantize
-  new ImageEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, bool l2Normalize = false, bool quantize = false})
+  int? get cpuNumThreads
+  new ImageEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool l2Normalize = false, bool quantize = false})
 final class ImageEmbedderResult extends VisionResult
   List<Embedding> get embeddings
   String toString()
@@ -285,7 +293,8 @@ final class ImageSegmenterOptions extends VisionTaskOptions
   Uint8List? get modelBytes
   bool get outputCategoryMask
   bool get outputConfidenceMasks
-  new ImageSegmenterOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, bool outputConfidenceMasks = true, bool outputCategoryMask = false, String? displayNamesLocale})
+  int? get cpuNumThreads
+  new ImageSegmenterOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool outputConfidenceMasks = true, bool outputCategoryMask = false, String? displayNamesLocale})
 final class ImageSegmenterResult extends VisionResult
   CategoryMask? get categoryMask
   Float32List? get qualityScores
@@ -309,7 +318,8 @@ final class InteractiveSegmenterOptions extends VisionTaskOptions
   RunningMode get runningMode
   String? get modelPath
   Uint8List? get modelBytes
-  new InteractiveSegmenterOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu})
+  int? get cpuNumThreads
+  new InteractiveSegmenterOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads})
 final class ObjectDetector implements VisionTask
   Delegate get delegate
   Future<ObjectDetectorResult> detect(VisionImage image, {int rotationDegrees = 0})
@@ -331,7 +341,8 @@ final class ObjectDetectorOptions extends VisionTaskOptions implements Classifie
   Uint8List? get modelBytes
   double get scoreThreshold
   int get maxResults
-  new ObjectDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+  int? get cpuNumThreads
+  new ObjectDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
 final class ObjectDetectorResult extends VisionResult
   List<Detection> get detections
   String toString()
@@ -360,7 +371,8 @@ final class PoseLandmarkerOptions extends VisionTaskOptions
   double get minPosePresenceConfidence
   double get minTrackingConfidence
   int get numPoses
-  new PoseLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int numPoses = 1, double minPoseDetectionConfidence = 0.5, double minPosePresenceConfidence = 0.5, double minTrackingConfidence = 0.5, bool outputSegmentationMasks = false})
+  int? get cpuNumThreads
+  new PoseLandmarkerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, RunningMode runningMode = RunningMode.image, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int numPoses = 1, double minPoseDetectionConfidence = 0.5, double minPosePresenceConfidence = 0.5, double minTrackingConfidence = 0.5, bool outputSegmentationMasks = false})
 final class PoseLandmarkerResult extends VisionResult
   List<ConfidenceMask>? get segmentationMasks
   List<List<Landmark>> get poseWorldLandmarks
@@ -448,7 +460,8 @@ abstract base class VisionTaskOptions extends TaskOptions
   RunningMode get runningMode
   String? get modelPath
   Uint8List? get modelBytes
-  new VisionTaskOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, RunningMode runningMode = RunningMode.image})
+  int? get cpuNumThreads
+  new VisionTaskOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, RunningMode runningMode = RunningMode.image})
 function TaskCapabilities faceDetectorCapabilitiesForPlatform(TaskPlatform platform)
 function TaskCapabilities faceLandmarkerCapabilitiesForPlatform(TaskPlatform platform)
 function TaskCapabilities gestureRecognizerCapabilitiesForPlatform(TaskPlatform platform)

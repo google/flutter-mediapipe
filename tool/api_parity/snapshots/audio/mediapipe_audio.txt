@@ -18,7 +18,8 @@ final class AudioClassifierOptions extends TaskOptions implements ClassifierSett
   Uint8List? get modelBytes
   double get scoreThreshold
   int get maxResults
-  new AudioClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, AudioRunningMode runningMode = AudioRunningMode.audioClips, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+  int? get cpuNumThreads
+  new AudioClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, AudioRunningMode runningMode = AudioRunningMode.audioClips, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
 final class AudioClassifierResult
   List<Classifications> get classifications
   String toString()
@@ -62,7 +63,8 @@ final class AudioTranscriberOptions extends TaskOptions
   Uint8List? get modelBytes
   bool get enableInterimResults
   int get sampleRateHz
-  new AudioTranscriberOptions({DownloadAsset? model, String? modelPath, Delegate delegate = Delegate.cpu, int sampleRateHz = 16000, bool enableInterimResults = false, TranscriberModelArchitecture modelArchitecture = TranscriberModelArchitecture.auto, String? prompt, String? cacheDirectory})
+  int? get cpuNumThreads
+  new AudioTranscriberOptions({DownloadAsset? model, String? modelPath, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int sampleRateHz = 16000, bool enableInterimResults = false, TranscriberModelArchitecture modelArchitecture = TranscriberModelArchitecture.auto, String? prompt, String? cacheDirectory})
 final class AudioTranscriberResult
   List<TranscriptionSegment> get segments
   String get text
@@ -86,7 +88,8 @@ final class TextToSpeechOptions extends TaskOptions
   Uint8List? get modelBytes
   double get speakingRate
   int get targetBucket
-  new TextToSpeechOptions({DownloadAsset? model, String? modelPath, Delegate delegate = Delegate.cpu, String? defaultVoiceId, String? defaultLocale, double speakingRate = 1, int targetBucket = 0, String? cacheDirectory})
+  int? get cpuNumThreads
+  new TextToSpeechOptions({DownloadAsset? model, String? modelPath, Delegate delegate = Delegate.cpu, int? cpuNumThreads, String? defaultVoiceId, String? defaultLocale, double speakingRate = 1, int targetBucket = 0, String? cacheDirectory})
 final class TextToSpeechResult
   AudioData toAudioData()
   Duration get duration

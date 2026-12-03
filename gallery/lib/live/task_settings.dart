@@ -134,12 +134,14 @@ const taskSettings = <String, List<TaskSetting>>{
     ShareSetting(
       'minFaceSuppressionThreshold',
       'Min Face Suppression Threshold',
+      initial: 0.3,
     ),
     ShareSetting('minFacePresenceConfidence', 'Min Face Presence Confidence'),
     ShareSetting('minPoseDetectionConfidence', 'Min Pose Detection Confidence'),
     ShareSetting(
       'minPoseSuppressionThreshold',
       'Min Pose Suppression Threshold',
+      initial: 0.3,
     ),
     ShareSetting('minPosePresenceConfidence', 'Min Pose Presence Confidence'),
     ShareSetting('minHandLandmarksConfidence', 'Min Hand Landmarks Confidence'),

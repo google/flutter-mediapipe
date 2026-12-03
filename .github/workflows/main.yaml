@@ -151,6 +151,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     env:
+      MEDIAPIPE_GPU_REFERENCE_DIR: ${{ github.workspace }}/build/gpu-reference
       MEDIAPIPE_CLASSIC_TEXT_REFERENCE_DIR: ${{ github.workspace }}/build/classic-text-reference
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -163,8 +164,12 @@ jobs:
       - run: make get models
       - name: Generate official CPU text references on this runner
         run: python3 -B packages/mediapipe-task-text/tool/prepare_classic_text_reference.py
-      # No Metal references: the vision package withdraws the macOS GPU while
-      # Google's library since 1.1.1 differs there from its 1.1.0 wheel.
+      - name: Generate official GPU references on this runner
+        # This job runs every suite with MEDIAPIPE_GPU_REFERENCE_DIR set, so
+        # every vision suite with a Metal path needs its references; `make
+        # models` supplied the models. The suites compare on Metal within the
+        # bounds in packages/mediapipe-task-vision/test/fixtures/macos_metal.
+        run: python3 -B packages/mediapipe-task-vision/tool/prepare_gpu_reference.py --object-detector --landmark-tasks --image-tasks --segmenter-tasks
       # make get/models already ran above for the independent references.
       # Keep the remaining make ci checks, with visible stage boundaries.
       - name: Analyze, format-check and test all packages
@@ -183,7 +188,7 @@ jobs:
           tasks: audio_classifier,language_detector,text_classifier,text_embedder
           outcome: ${{ steps.packages.outcome }}
       # The face suites ran above against Google's wheel on this runner, on
-      # the CPU.
+      # the CPU and on Metal (MEDIAPIPE_GPU_REFERENCE_DIR).
       - name: Record macos CPU task coverage (macos-face-cpu)
         if: always()
         uses: ./.github/actions/record-coverage
@@ -191,6 +196,15 @@ jobs:
           suite: macos-face-cpu
           platform: macos
           delegate: cpu
+          tasks: face_detector,face_landmarker
+          outcome: ${{ steps.packages.outcome }}
+      - name: Record macos GPU task coverage (macos-face-metal)
+        if: always()
+        uses: ./.github/actions/record-coverage
+        with:
+          suite: macos-face-metal
+          platform: macos
+          delegate: gpu
           tasks: face_detector,face_landmarker
           outcome: ${{ steps.packages.outcome }}
       # MagicTouch against Google's references, on the CPU.
@@ -213,11 +227,19 @@ jobs:
             build/classic-text-reference/*.json
             build/classic-text-reference/*.log
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: official-gpu-reference-packages${{ env.ARTIFACT_SUFFIX }}
+          path: |
+            build/gpu-reference/**/*.json
+            build/gpu-reference/*.log
+          if-no-files-found: error
 
   official-runtime-validation:
     # Every vision task on Google's vision library, against Google's
-    # reference wheel on this runner: CPU references generated here. Metal is
-    # withdrawn for now.
+    # reference wheel on this runner: CPU and Metal references generated
+    # here.
     name: Official macOS runtime / every served task against Google's wheel
     runs-on: macos-15
     timeout-minutes: 45
@@ -246,10 +268,20 @@ jobs:
           delegate: cpu
           tasks: face_landmarker,gesture_recognizer,hand_landmarker,holistic_landmarker,image_classifier,image_embedder,image_segmenter,object_detector,pose_landmarker
           outcome: ${{ steps.official.outcome }}
+      - name: Record macos GPU task coverage (macos-official-metal)
+        if: always()
+        uses: ./.github/actions/record-coverage
+        with:
+          suite: macos-official-metal
+          platform: macos
+          delegate: gpu
+          tasks: face_landmarker,gesture_recognizer,hand_landmarker,image_classifier,image_embedder,image_segmenter,object_detector,pose_landmarker
+          outcome: ${{ steps.official.outcome }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: official-macos-runtime-validation${{ env.ARTIFACT_SUFFIX }}
           path: |
             packages/mediapipe-task-vision/build/macos-reference-validation/*.log
+            packages/mediapipe-task-vision/build/macos-reference-validation/gpu/**/*.json
           if-no-files-found: warn

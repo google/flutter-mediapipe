@@ -106,8 +106,13 @@ def main():
         # The journey first downloads every first-use model, each within its
         # own limit (gallery_journey_test.dart): up to 19 minutes on Linux
         # x64 (November 20, 2026), so it gets 40.
+        # Face Detector offers Linux's GPU, which Google's runtime refuses on
+        # this runner's software renderer; this job is the CPU one, and
+        # desktop.yaml's Linux GPU jobs run the same suite on the GPU.
+        cpu_only = (['--dart-define=SDK_GPU=skip']
+                    if name == 'task_models_test' and target == 'linux' else [])
         run(['flutter', 'test', '-d', target,
-             f'integration_test/{name}.dart', '--reporter', 'expanded'], name,
+             f'integration_test/{name}.dart', *cpu_only, '--reporter', 'expanded'], name,
             timeout=2400 if name == 'gallery_journey_test' else 1200)
         if name == 'gallery_journey_test':
             check_prefetch(evidence, store, prefetch)

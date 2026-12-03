@@ -93,7 +93,7 @@ COCO classes. To try another model, replace `model:` in
   `queryObjectDetectorCapabilities()` reports it. If the GPU fails when the
   detector opens, the helper says so and switches to the CPU, as Google's
   sample does; the package itself never falls back.
-- **macOS GPU**: not available for now, so macOS runs on the CPU.
+- **macOS GPU**: Metal on Apple Silicon Macs.
 - **iOS GPU**: offered on iPhones and iPads, and tested on an iPhone 15 Pro
   (iOS 27) with Google's 1.2.2 library. iPads were not tested.
 - **Camera rotation**: phone frames arrive in sensor layout. The sample

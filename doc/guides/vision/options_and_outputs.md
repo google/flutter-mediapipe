@@ -297,7 +297,8 @@ match Google's. The Object Detector's are in its
 | `minHandDetectionConfidence`, `minHandPresenceConfidence` | Hand Landmarker, Gesture Recognizer | The lowest palm detection confidence, and the lowest hand presence confidence from the landmark model. | 0.5 |
 | `minPoseDetectionConfidence`, `minPosePresenceConfidence` | Pose Landmarker, Holistic Landmarker | The lowest person detection and pose presence confidence. | 0.5 |
 | `minTrackingConfidence` | Face, Hand and Pose Landmarker, Gesture Recognizer | The lowest tracking confidence in video and live stream mode. | 0.5 |
-| `minFaceSuppressionThreshold`, `minPoseSuppressionThreshold`, `minHandLandmarksConfidence` | Holistic Landmarker | Google's non-maximum suppression thresholds for faces and poses, and the lowest hand landmark confidence. | 0.5 |
+| `minFaceSuppressionThreshold`, `minPoseSuppressionThreshold` | Holistic Landmarker | Google's non-maximum suppression thresholds for faces and poses. | 0.3 |
+| `minHandLandmarksConfidence` | Holistic Landmarker | The lowest hand landmark confidence. | 0.5 |
 | `maxResults`, `scoreThreshold` | Image Classifier, `ClassifierOptions` | The most categories to return (negative for all) and the lowest score kept. | -1, 0 |
 | `categoryAllowlist`, `categoryDenylist` | Image Classifier, `ClassifierOptions` | Category names to keep, or to drop; set one or the other. | none |
 | `displayNamesLocale` | Image Classifier, Image Segmenter, `ClassifierOptions` | The locale of the display names in the model's metadata. | null |
