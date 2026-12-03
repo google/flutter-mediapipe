@@ -26,6 +26,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
+      MEDIAPIPE_GPU_REFERENCE_DIR: ${{ github.workspace }}/build/gpu-reference
       MEDIAPIPE_CLASSIC_TEXT_REFERENCE_DIR: ${{ github.workspace }}/build/classic-text-reference
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -58,6 +59,12 @@ jobs:
           # this runner, whose CPU output differs from the checked-in
           # baseline's host in the sixth decimal.
           python3 -B packages/mediapipe-task-text/tool/prepare_classic_text_reference.py
+          # And as main.yaml's native-tasks does: the vision suites compare
+          # on Metal with Google's wheel on this runner, within the bounds in
+          # packages/mediapipe-task-vision/test/fixtures/macos_metal. The
+          # checked-in Metal references come from an M4 Max, whose Metal
+          # output differs from this virtual machine's.
+          python3 -B packages/mediapipe-task-vision/tool/prepare_gpu_reference.py --object-detector --landmark-tasks --image-tasks --segmenter-tasks
           make test_only
       - name: Build the object detection sample for macOS
         working-directory: samples/apps/object_detection
@@ -91,7 +98,7 @@ jobs:
         working-directory: samples/apps/object_detection
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: temurin
           java-version: '17'

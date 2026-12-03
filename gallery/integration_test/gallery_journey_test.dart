@@ -411,7 +411,12 @@ void main() {
           // Python API answers the same way (the package's reference test
           // covers every case to float precision).
           for (final (kind, expected) in _decisionAnswers) {
-            await tester.tap(find.byKey(ValueKey('decision-${kind.name}')));
+            // Scrolling to the previous question's Ask button can leave the
+            // kinds under a phone's app bar (Galaxy S24, run 46693553868).
+            final kindButton = find.byKey(ValueKey('decision-${kind.name}'));
+            await tester.ensureVisible(kindButton);
+            await tester.pump();
+            await tester.tap(kindButton);
             await tester.pump();
             final ask = find.text('Ask');
             await tester.ensureVisible(ask);

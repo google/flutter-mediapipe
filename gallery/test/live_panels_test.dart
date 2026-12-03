@@ -9,9 +9,12 @@ import 'package:mediapipe_vision/mediapipe_vision.dart';
 
 import 'support/scripted_camera.dart';
 
-// Face Landmarker runs on the CPU and the GPU here, which the Stats card's
-// switch needs; macOS offers the CPU only for now.
-const _platform = TaskPlatform(operatingSystem: 'linux', architecture: 'x64');
+// Face Landmarker runs on the CPU and the GPU on an Android phone, which the
+// Stats card's switch needs.
+const _platform = TaskPlatform(
+  operatingSystem: 'android',
+  architecture: 'arm64',
+);
 
 Future<void> _pumpLivePage(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;

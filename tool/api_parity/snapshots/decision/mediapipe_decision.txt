@@ -1,11 +1,15 @@
 include package:mediapipe_core/mediapipe_core.dart
 final class BooleanQuestion
+  InputPrompt? get inputPrompt
+  List<String> get negativeExamples
+  List<String> get positiveExamples
   Map<String, Object?> toJson()
   String get condition
+  Uint8List? get fittedHead
   bool get normalizePrior
   double get threshold
   double? get temperature
-  new BooleanQuestion(String condition, {double threshold = 0.5, double? temperature, bool normalizePrior = false})
+  new BooleanQuestion(String condition, {double threshold = 0.5, double? temperature, bool normalizePrior = false, List<String> positiveExamples = const [], List<String> negativeExamples = const [], InputPrompt? inputPrompt, Uint8List? fittedHead})
 final class BooleanResult
   String toString()
   bool get value
@@ -14,12 +18,16 @@ final class BooleanResult
   new BooleanResult({required bool value, required double probabilityTrue, required double confidence})
 final class ChoiceQuestion
   ChoiceScoringMode get scoringMode
+  InputPrompt? get inputPrompt
+  Map<String, List<String>>? get examples
   Map<String, Object?> toJson()
   Map<String, String> get criteria
   String? get instructions
+  Uint8List? get fittedHead
+  bool get balanceClassWeights
   bool get normalizePrior
   double? get temperature
-  new ChoiceQuestion(Map<String, String> criteria, {String? instructions, double? temperature, ChoiceScoringMode scoringMode = ChoiceScoringMode.auto, bool normalizePrior = false})
+  new ChoiceQuestion(Map<String, String> criteria, {String? instructions, double? temperature, ChoiceScoringMode scoringMode = ChoiceScoringMode.auto, bool normalizePrior = false, Map<String, List<String>>? examples, InputPrompt? inputPrompt, bool balanceClassWeights = true, Uint8List? fittedHead})
 final class ChoiceResult
   List<String> get predictionSet
   Map<String, double> get probabilities
@@ -45,15 +53,22 @@ final class DecisionMaker
   Future<List<ChoiceResult>> evaluateChoiceBatch(List<String> texts, ChoiceQuestion question, {String? sharedPrefix})
   Future<List<ScoreResult>> evaluateScoreBatch(List<String> texts, ScoreQuestion question, {String? sharedPrefix})
   Future<ScoreResult> evaluateScore(String text, ScoreQuestion question)
+  Future<Uint8List> exportFittedHeadBoolean(BooleanQuestion question)
+  Future<Uint8List> exportFittedHeadChoice(ChoiceQuestion question)
   Future<void> dispose()
+  Future<void> prewarmBoolean(BooleanQuestion question)
+  Future<void> prewarmChoice(ChoiceQuestion question)
+  Future<void> prewarmScore(ScoreQuestion question)
   static Future<DecisionMaker> create(DecisionMakerOptions options)
 final class DecisionMakerOptions extends TaskOptions
   Delegate get delegate
   DownloadAsset? get model
   String? get modelPath
   Uint8List? get modelBytes
+  bool get skipHeadCompatibilityCheck
   int get maxNumTokens
-  new DecisionMakerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int maxNumTokens = 0})
+  int? get cpuNumThreads
+  new DecisionMakerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int maxNumTokens = 0, bool skipHeadCompatibilityCheck = false})
 abstract final class DecisionModels
   new DecisionModels()
   static DownloadAsset embeddingGemma2Text
@@ -63,6 +78,16 @@ abstract final class DecisionModels
   static DownloadAsset layaS256
   static DownloadAsset layaS512
   static Map<String, DownloadAsset> byName
+enum InputPrompt extends Enum
+  String get webName
+  int get index
+  int get nativeValue
+  new InputPrompt()
+  static InputPrompt classification
+  static InputPrompt none
+  static List<InputPrompt> values
+  value InputPrompt.classification
+  value InputPrompt.none
 final class ScoreQuestion
   List<String> get rubric
   Map<String, Object?> toJson()

@@ -24,10 +24,21 @@ runs:
         echo "NDKs on the image: $(ls "$ANDROID_HOME/ndk" 2>/dev/null | tr '\n' ' ')"
         echo "Flutter builds with NDK $version."
         yes | "$sdkmanager" --licenses > /dev/null || true
+        # Four attempts 20 s apart all ended in "Error on ZipFile unknown
+        # archive" within four minutes (December 3, 2026, run 47146835882):
+        # the download stopped early each time. An attempt now starts without
+        # what the last one left (sdkmanager's partial download and a
+        # half-unpacked NDK), waits longer each time, and counts only when the
+        # installed NDK names its version.
+        installed() {
+          grep -q "^Pkg.Revision *= *$version\$" "$ANDROID_HOME/ndk/$version/source.properties" 2> /dev/null
+        }
         for attempt in 1 2 3 4; do
-          "$sdkmanager" --install "ndk;$version" && exit 0
+          if "$sdkmanager" --install "ndk;$version" && installed; then exit 0; fi
           echo "::warning::Installing ndk;$version failed on attempt $attempt of 4."
-          sleep 20
+          rm -rf "$ANDROID_HOME/ndk/$version" "$ANDROID_HOME/.temp" \
+            "$ANDROID_HOME/.downloadIntermediates" || true
+          [ "$attempt" = 4 ] || sleep $((30 * 2 ** (attempt - 1)))
         done
         exit 1
     # Plugins with native code that name no CMake version (jni, which
@@ -41,8 +52,12 @@ runs:
         echo "CMakes on the image: $(ls "$ANDROID_HOME/cmake" 2>/dev/null | tr '\n' ' ')"
         package='cmake;3.22.1'
         for attempt in 1 2 3 4; do
-          "$sdkmanager" --install "$package" && exit 0
+          if "$sdkmanager" --install "$package" && [ -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
+            exit 0
+          fi
           echo "::warning::Installing $package failed on attempt $attempt of 4."
-          sleep 20
+          rm -rf "$ANDROID_HOME/cmake/3.22.1" "$ANDROID_HOME/.temp" \
+            "$ANDROID_HOME/.downloadIntermediates" || true
+          [ "$attempt" = 4 ] || sleep $((30 * 2 ** (attempt - 1)))
         done
         exit 1

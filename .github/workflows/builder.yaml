@@ -84,3 +84,30 @@ jobs:
           dart analyze --fatal-infos
           dart format --output=none --set-exit-if-changed .
           dart run bin/api_parity.dart
+
+  # Every task option's Dart default must be Google's: the six packages'
+  # options against the table generated from MediaPipe's 1.3.0 headers and
+  # Google's sources (tool/official_defaults/README.md). Pure Dart, run on
+  # every runner kind because each package's native-asset hook runs there.
+  official-defaults:
+    name: official defaults / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-2025, ubuntu-24.04-arm, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+        with:
+          python: 'false'
+          linux-profile: ffi
+      - name: Check every option's default against Google's
+        working-directory: tool/official_defaults
+        shell: bash
+        run: |
+          flutter pub get
+          dart analyze --fatal-infos
+          dart format --output=none --set-exit-if-changed .
+          dart test --reporter expanded

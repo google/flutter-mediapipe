@@ -220,6 +220,13 @@ runs:
         key: ${{ steps.apt.outputs.key }}
     # A hit installs the files with dpkg. It runs no apt-get update, so a later
     # step of a workflow that installs more packages uses apt-install.
+    # --auto-deconfigure, as apt passes it: when Ubuntu publishes an update of
+    # a package the image has, the cache holds the new version, and dpkg
+    # refuses a file that breaks the installed version of another package
+    # unless it may deconfigure that one until its own new version is unpacked.
+    # libasound2-data 1.2.11-1ubuntu0.5 against the image's libasound2t64
+    # 1.2.11-1ubuntu0.3 failed every job that hit the cache, and the download
+    # after it too (2026-11-28).
     - name: Install the cached Linux packages
       id: cached
       if: ${{ steps.apt-cache.outputs.cache-hit == 'true' || steps.apt-cache-pr.outputs.cache-hit == 'true' }}
@@ -230,7 +237,7 @@ runs:
         if ! compgen -G "$debs/*.deb" > /dev/null; then
           echo 'Every package of this profile is already on the image.'
           echo installed=true >> "$GITHUB_OUTPUT"
-        elif sudo -E dpkg -i "$debs"/*.deb; then
+        elif sudo -E dpkg -i --auto-deconfigure "$debs"/*.deb; then
           echo installed=true >> "$GITHUB_OUTPUT"
         else
           echo 'The cached packages did not install; downloading them.' >&2
@@ -284,6 +291,12 @@ runs:
           packages/mediapipe-task-text/models/proofread_quant_200m.litertlm
           packages/mediapipe-task-text/models/summarization_quant_200m_2modes.litertlm
         key: modern-text-models-${{ hashFiles('packages/mediapipe-task-text/lib/models.dart') }}
+    # Hugging Face answered HTTP 429 for longer than the downloader's three
+    # attempts (December 3, 2026, with two runs downloading at once), which
+    # failed a job at its model download. CI keeps retrying a rate limit for
+    # ten minutes (verified_download.dart); an outage keeps its 75 seconds.
+    - shell: bash
+      run: echo "MEDIAPIPE_RATE_LIMIT_PATIENCE=600" >> "$GITHUB_ENV"
     - if: ${{ inputs.official-wheel-cache == 'true' }}
       shell: bash
       run: echo "PIP_CACHE_DIR=$RUNNER_TEMP/pip-cache" >> "$GITHUB_ENV"

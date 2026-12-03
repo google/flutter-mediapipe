@@ -1,0 +1,633 @@
+{
+  "mediapipe": "1.3.0",
+  "generated_by": "tool/official_defaults/generate.py",
+  "entries": [
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpAudioClassifierOptions",
+      "field": "running_mode",
+      "value": "kMpAudioRunningModeAudioClips",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_classifier/audio_classifier.h#L81"
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "enable_interim_results",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/audio/audio_transcriber.py#L193"
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "model_architecture",
+      "value": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L63"
+    },
+    {
+      "struct": "MpAudioTranscriberOptions",
+      "field": "sample_rate_hz",
+      "value": 16000,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L54",
+      "meaning": "0 means 16000"
+    },
+    {
+      "struct": "MpDecisionMakerOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/decision/include/decision/decision_maker/decision_maker.h#L229"
+    },
+    {
+      "struct": "MpFaceDetectorOptions",
+      "field": "min_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L90"
+    },
+    {
+      "struct": "MpFaceDetectorOptions",
+      "field": "min_suppression_threshold",
+      "value": 0.3,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L95",
+      "note": "MediaPipe 1.2.3's vision/face_detector/face_detector.h:63 initialized it to 0.5; 1.3.0 and Google's other platforms say 0.3."
+    },
+    {
+      "struct": "MpFaceDetectorOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L79"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "min_face_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L94"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "min_face_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L99"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "min_tracking_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L104"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "num_faces",
+      "value": 1,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L89"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "output_face_blendshapes",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L109"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "output_facial_transformation_matrixes",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L116"
+    },
+    {
+      "struct": "MpFaceLandmarkerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L78"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "canned_gestures_classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "canned_gestures_classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "canned_gestures_classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "canned_gestures_classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "canned_gestures_classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "custom_gestures_classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "custom_gestures_classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "custom_gestures_classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "custom_gestures_classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "custom_gestures_classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "min_hand_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L93"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "min_hand_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L98"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "min_tracking_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L103"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "num_hands",
+      "value": 1,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L88"
+    },
+    {
+      "struct": "MpGestureRecognizerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L77"
+    },
+    {
+      "struct": "MpHandLandmarkerOptions",
+      "field": "min_hand_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L93"
+    },
+    {
+      "struct": "MpHandLandmarkerOptions",
+      "field": "min_hand_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L98"
+    },
+    {
+      "struct": "MpHandLandmarkerOptions",
+      "field": "min_tracking_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L103"
+    },
+    {
+      "struct": "MpHandLandmarkerOptions",
+      "field": "num_hands",
+      "value": 1,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L88"
+    },
+    {
+      "struct": "MpHandLandmarkerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L77"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_face_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L90"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_face_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L99"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_face_suppression_threshold",
+      "value": 0.3,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L94"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_hand_landmarks_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L104"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_pose_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L109"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_pose_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L118"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "min_pose_suppression_threshold",
+      "value": 0.3,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L113"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "output_face_blendshapes",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L123"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "output_pose_segmentation_masks",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L127"
+    },
+    {
+      "struct": "MpHolisticLandmarkerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L78"
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpImageClassifierOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_classifier/image_classifier.h#L79"
+    },
+    {
+      "struct": "MpImageEmbedderOptions",
+      "field": "embedder_options.l2_normalize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_embedder.py#L160",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpImageEmbedderOptions",
+      "field": "embedder_options.quantize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_embedder.py#L161",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpImageEmbedderOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_embedder/image_embedder.h#L78"
+    },
+    {
+      "struct": "MpImageSegmenterOptions",
+      "field": "display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/vision/image_segmenter.py#L227",
+      "meaning": "The C header: \"Defaults to English.\" A null Dart locale passes."
+    },
+    {
+      "struct": "MpImageSegmenterOptions",
+      "field": "output_category_mask",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L96"
+    },
+    {
+      "struct": "MpImageSegmenterOptions",
+      "field": "output_confidence_masks",
+      "value": true,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L92"
+    },
+    {
+      "struct": "MpImageSegmenterOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L78"
+    },
+    {
+      "struct": "MpLanguageDetectorOptions",
+      "field": "classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpLanguageDetectorOptions",
+      "field": "classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpLanguageDetectorOptions",
+      "field": "classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpLanguageDetectorOptions",
+      "field": "classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpLanguageDetectorOptions",
+      "field": "classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h#L89"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h#L94"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h#L73"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h#L80"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/object_detector/object_detector.h#L78"
+    },
+    {
+      "struct": "MpObjectDetectorOptions",
+      "field": "score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/vision/object_detector/object_detector.h#L84"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "min_pose_detection_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L94"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "min_pose_presence_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L99"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "min_tracking_confidence",
+      "value": 0.5,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L104"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "num_poses",
+      "value": 1,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L89"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "output_segmentation_masks",
+      "value": false,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L108"
+    },
+    {
+      "struct": "MpPoseLandmarkerOptions",
+      "field": "running_mode",
+      "value": "MP_RUNNING_MODE_IMAGE",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L78"
+    },
+    {
+      "struct": "MpSemanticRetrieverOptions",
+      "field": "chunk_overlap",
+      "value": 100,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L128"
+    },
+    {
+      "struct": "MpSemanticRetrieverOptions",
+      "field": "chunk_size",
+      "value": 512,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L125"
+    },
+    {
+      "struct": "MpSemanticRetrieverOptions",
+      "field": "chunking_mode",
+      "value": "character-based",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L131"
+    },
+    {
+      "struct": "MpTextClassifierOptions",
+      "field": "classifier_options.category_allowlist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L44"
+    },
+    {
+      "struct": "MpTextClassifierOptions",
+      "field": "classifier_options.category_denylist",
+      "value": [],
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L49"
+    },
+    {
+      "struct": "MpTextClassifierOptions",
+      "field": "classifier_options.display_names_locale",
+      "value": "en",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L30",
+      "meaning": "The C header: NULL means English too, so a null Dart locale passes."
+    },
+    {
+      "struct": "MpTextClassifierOptions",
+      "field": "classifier_options.max_results",
+      "value": -1,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L35"
+    },
+    {
+      "struct": "MpTextClassifierOptions",
+      "field": "classifier_options.score_threshold",
+      "value": 0.0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/cc/components/processors/classifier_options.h#L39"
+    },
+    {
+      "struct": "MpTextEmbedderOptions",
+      "field": "embedder_options.l2_normalize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_embedder.py#L160",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpTextEmbedderOptions",
+      "field": "embedder_options.quantize",
+      "value": false,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_embedder.py#L161",
+      "meaning": "None: off"
+    },
+    {
+      "struct": "MpTextProofreaderOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_proofreader.py#L53",
+      "meaning": "None: unset, about 4000 tokens; 0 in C"
+    },
+    {
+      "struct": "MpTextProofreaderOptions",
+      "field": "min_log_severity",
+      "value": 4,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/text/include/text/text_proofreader/text_proofreader.h#L59"
+    },
+    {
+      "struct": "MpTextSummarizerOptions",
+      "field": "max_num_tokens",
+      "value": 0,
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_summarizer.py#L63",
+      "meaning": "None: unset, about 4000 tokens; 0 in C"
+    },
+    {
+      "struct": "MpTextSummarizerOptions",
+      "field": "min_log_severity",
+      "value": 4,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/text/include/text/text_summarizer/text_summarizer.h#L67"
+    },
+    {
+      "struct": "MpTextSummarizerOptions",
+      "field": "mode",
+      "value": "MP_TEXT_SUMMARIZER_MODE_KEYPOINTS",
+      "source": "https://raw.githubusercontent.com/google-ai-edge/mediapipe/a97a872c94af8385cafdbc8036747efccfb114d4/mediapipe/tasks/python/text/text_summarizer.py#L62"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "default_locale",
+      "value": null,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L140"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "default_voice_id",
+      "value": null,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "speaking_rate",
+      "value": 1.0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+    },
+    {
+      "struct": "MpTextToSpeechOptions",
+      "field": "target_bucket",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "activation_data_type",
+      "value": "kMpActivationDataTypeDefault",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L44"
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "max_input_length",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L60"
+    },
+    {
+      "struct": "MpUniversalEmbedderOptions",
+      "field": "vision_tokens_per_image",
+      "value": 0,
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L64"
+    }
+  ]
+}

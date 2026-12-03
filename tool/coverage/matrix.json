@@ -15,7 +15,7 @@
       },
       "android": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Android library does not ship the LiteRT GPU plugin Face Detector's GPU needs"
+        "gpu": "device"
       },
       "ios": {
         "cpu": "required",
@@ -23,15 +23,15 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library does not ship the LiteRT GPU plugin Face Detector's GPU needs"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library does not ship the LiteRT GPU plugin Face Detector's GPU needs"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",
@@ -57,7 +57,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -83,7 +83,7 @@
       },
       "android": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Android library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "device"
       },
       "ios": {
         "cpu": "required",
@@ -91,15 +91,15 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",
@@ -117,7 +117,7 @@
       },
       "android": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Android library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "device"
       },
       "ios": {
         "cpu": "required",
@@ -125,15 +125,15 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",
@@ -193,7 +193,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -227,7 +227,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -261,7 +261,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -329,7 +329,7 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
@@ -355,7 +355,7 @@
       },
       "android": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Android library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "device"
       },
       "ios": {
         "cpu": "required",
@@ -363,15 +363,15 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's macOS library since 1.1.1 gives different Metal results from its 1.1.0 wheel, its 1.1.1 nightly wheel matches the library where compared, and Google is checking whether the change is intended"
+        "gpu": "required"
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux library since 1.2.3 runs part of the task's graph on LiteRT and does not ship the LiteRT GPU plugin it needs"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",

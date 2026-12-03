@@ -59,10 +59,11 @@ void main() {
         final model = await loadBundledModel('hand_landmarker.task');
         final frame = await loadSample('thumb_up.jpg');
         final references = <Delegate, HandLandmarkerResult>{};
-        // The package withdraws Hand Landmarker's GPU where Google's library
-        // lacks LiteRT's GPU plugin (Android phones, since 1.2.3) and refuses
-        // it before Google's graph exists. A phone that must run the GPU may
-        // lose it only to that documented gap.
+        // Since 1.3.0 Google's Android library links in the LiteRT GPU
+        // accelerator Hand Landmarker's GPU needs, so arm64 phones keep the
+        // GPU; the package withdraws it only on 32-bit Android (not
+        // validated) and refuses it there before Google's graph exists. A
+        // phone that must run the GPU may lose it only to that documented gap.
         final capabilities = await queryHandLandmarkerCapabilities();
         final gpuDeclared = capabilities.supportedDelegates.contains(
           Delegate.gpu,
@@ -70,7 +71,7 @@ void main() {
         if (!gpuDeclared && _gpu == 'required') {
           expect(
             capabilities.unavailableReasons[Delegate.gpu],
-            contains('libLiteRtGpuAccelerator.so'),
+            contains('32-bit Android'),
           );
           await expectLater(
             HandLandmarker.create(

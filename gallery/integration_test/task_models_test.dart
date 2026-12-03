@@ -12,7 +12,8 @@ const _gpu = String.fromEnvironment('SDK_GPU', defaultValue: 'optional');
 
 /// Every Face Detector model the gallery's menu offers downloads from
 /// Google, matches its pin and finds the portrait's face on each delegate
-/// the page offers.
+/// the page offers for it ([TaskModel.offers]: the CPU only for a model
+/// Google's native GPU cannot compile).
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,7 +24,9 @@ void main() {
         final task = supportedTasks(platform, {'face_detector'}).single;
         final delegates = [
           for (final delegate in task.capabilities(platform).supportedDelegates)
-            if (delegate == Delegate.cpu || _gpu != 'skip') delegate,
+            if ((delegate == Delegate.cpu || _gpu != 'skip') &&
+                model.offers(delegate))
+              delegate,
         ];
         expect(delegates, contains(Delegate.cpu));
         final bytes = await downloadModel(model);

@@ -54,10 +54,10 @@ void main() {
           final references = <Delegate, _Parts>{};
           // The package withdraws Holistic's GPU where Google's runtime cannot
           // open its face blendshapes model (iPhones included), and Pose's and
-          // Gesture's where Google's library lacks LiteRT's GPU plugin
-          // (Android phones, since 1.2.3), and refuses it before Google's
-          // graph exists. A phone that must run the GPU may lose it only to
-          // that documented gap.
+          // Gesture's on 32-bit Android (not validated; arm64 phones run them
+          // on Google's linked-in LiteRT GPU accelerator since 1.3.0), and
+          // refuses it before Google's graph exists. A phone that must run the
+          // GPU may lose it only to that documented gap.
           final capabilities = await subject.capabilities();
           final gpuDeclared = capabilities.supportedDelegates.contains(
             Delegate.gpu,
@@ -235,16 +235,16 @@ void main() {
     );
   }
 
-  testWidgets('Android refuses Hand, Gesture and Pose GPU with its reason', (
+  testWidgets('Android offers Hand, Gesture and Pose GPU on arm64 phones', (
     tester,
   ) async {
     await tester.runAsync(() async {
-      // Since 1.2.3 Google's Android library runs their hand detector and
-      // pose landmarks model on LiteRT without the GPU plugin LiteRT needs,
-      // so the package withdraws the GPU and refuses it before Google's graph
-      // exists.
-      // An emulator reports its SwiftShader gap instead, so the reason is read
-      // from a phone's claim.
+      // Since 1.3.0 Google's Android library links in the LiteRT GPU
+      // accelerator their hand detector and pose landmarks model need, so an
+      // arm64 phone offers the GPU. An emulator keeps the CPU (its OpenGL ES
+      // is SwiftShader, many times slower than its CPU) and refuses the GPU
+      // before Google's graph exists; sdk_android_gpu_test.dart runs the
+      // emulator's GPU directly.
       const phone = TaskPlatform(
         operatingSystem: 'android',
         architecture: 'arm64',
@@ -281,12 +281,19 @@ void main() {
           ),
         ),
       ]) {
-        expect(claim(phone).supportedDelegates, {Delegate.cpu});
+        expect(claim(phone).supportedDelegates, {Delegate.cpu, Delegate.gpu});
+        final here = await query();
+        if (here.supportedDelegates.contains(Delegate.gpu)) continue;
         expect(
-          claim(phone).unavailableReasons[Delegate.gpu],
-          contains('libLiteRtGpuAccelerator.so'),
+          here.unavailableReasons[Delegate.gpu],
+          // SwiftShader, 32-bit Android, or an x86_64 emulator's own GPU,
+          // which no target names.
+          anyOf(
+            contains('SwiftShader'),
+            contains('32-bit Android'),
+            contains('GPU requires'),
+          ),
         );
-        expect((await query()).supportedDelegates, {Delegate.cpu});
         await expectLater(
           create(),
           throwsA(isA<RuntimeUnavailableException>()),
@@ -422,7 +429,7 @@ final _subjects = <_Subject>[
       );
     },
     check: _expectParts(const {'pose': 33}),
-    gpuGap: 'libLiteRtGpuAccelerator.so',
+    gpuGap: '32-bit Android',
     gpuRotationMatchesCpu: false,
     maskOf: (model, image, rotation) async {
       final task = await PoseLandmarker.create(
@@ -486,7 +493,7 @@ final _subjects = <_Subject>[
       _expectParts(const {'hand': 21})(result);
       expect(result.extra['gesture'], 'Thumb_Up');
     },
-    gpuGap: 'libLiteRtGpuAccelerator.so',
+    gpuGap: '32-bit Android',
   ),
   _Subject(
     name: 'holistic',

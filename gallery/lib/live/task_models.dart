@@ -1,11 +1,13 @@
 import 'package:crypto/crypto.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:mediapipe_decision/mediapipe_decision.dart'
     show DecisionModels, DownloadAsset;
 import 'package:mediapipe_text/mediapipe_text.dart' show TextModels;
+import 'package:mediapipe_vision/mediapipe_vision.dart' show Delegate;
 
 /// One of Google's official models for a task, as the task's guide lists
 /// them. The gallery bundles each task's standard model; these download when
@@ -13,18 +15,36 @@ import 'package:mediapipe_text/mediapipe_text.dart' show TextModels;
 /// revision, and must match [sha256].
 final class TaskModel {
   /// A model at [path] under https://huggingface.co/litert-community/.
-  const TaskModel(this.name, String path, String sha256, this.bytes)
-    : _path = path,
-      _sha256 = sha256,
-      _pin = null;
+  const TaskModel(
+    this.name,
+    String path,
+    String sha256,
+    this.bytes, {
+    this.nativeGpu = true,
+  }) : _path = path,
+       _sha256 = sha256,
+       _pin = null;
 
   /// A model its family package already pins, such as Decision Maker's.
   const TaskModel.pinned(this.name, DownloadAsset pin, this.bytes)
     : _pin = pin,
       _path = null,
-      _sha256 = null;
+      _sha256 = null,
+      nativeGpu = true;
 
   final String name;
+
+  /// Whether Google's native libraries run it on the GPU. Their 1.3.0 GPU
+  /// compiles the whole model or refuses it, with no CPU fallback, so a
+  /// model with an operation the GPU lacks fails to open there, on every
+  /// native platform. In browsers Google's GPU runs it.
+  final bool nativeGpu;
+
+  /// Whether pages offer [delegate] for this model: every delegate the task
+  /// supports, except the GPU of Google's native libraries for a model they
+  /// cannot compile ([nativeGpu]). The live page and its tests share it.
+  bool offers(Delegate delegate) =>
+      delegate != Delegate.gpu || nativeGpu || kIsWeb;
   final String? _path;
   final String? _sha256;
   final DownloadAsset? _pin;
@@ -99,6 +119,8 @@ const taskModels = <String, List<TaskModel>>{
           'blaze_face_full_range_sparse.tflite',
       '2c3728e6da56f21e21a320433396fb06d40d9088f2247c05e5635a688d45dfe1',
       676746,
+      // Its sparse weights need DENSIFY, which the GPU cannot compile.
+      nativeGpu: false,
     ),
   ],
   'pose_landmarker': [

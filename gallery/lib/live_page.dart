@@ -145,9 +145,16 @@ class _LivePageState extends State<LivePage>
       ),
   ];
 
-  late final List<Delegate> _delegates =
+  late final List<Delegate> _taskDelegates =
       widget.task.capabilities(widget.platform).supportedDelegates.toList()
         ..sort((a, b) => a.index.compareTo(b.index));
+
+  /// The task's delegates that the chosen model runs on: the CPU only for a
+  /// model Google's native GPU cannot compile ([TaskModel.offers]).
+  List<Delegate> get _delegates => [
+    for (final delegate in _taskDelegates)
+      if (model?.offers(delegate) ?? true) delegate,
+  ];
 
   String? _error;
   bool _autoStarted = false;
@@ -344,6 +351,10 @@ class _LivePageState extends State<LivePage>
   /// Runs the chosen or uploaded model, or the bundled one again.
   @override
   void modelChanged() {
+    // A model the GPU cannot run moves the page to a delegate it runs on.
+    if (!_delegates.contains(_controller.delegate)) {
+      setState(() => _controller.delegate = preferredDelegate(_delegates));
+    }
     final bytes = modelBytes;
     _controller.modelLoader = bytes == null ? null : () async => bytes;
     _restartCurrentMode(startCameraIfStopped: true);

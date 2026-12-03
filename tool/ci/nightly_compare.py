@@ -91,7 +91,7 @@ _SEGMENTER = VISION_TESTS + 'segmenter_tasks_test.dart'
 _IMAGE = VISION_TESTS + 'image_tasks_test.dart'
 _FACE = VISION_TESTS + 'face_landmarker_test.dart'
 REFERENCE = {
-    ('*', 'cpu', '*'): Bound(1e-5, _LANDMARKS, r"_gpuTolerances\[group\]! : ([\d.e-]+)\)"),
+    ('*', 'cpu', '*'): Bound(1e-5, _LANDMARKS, r"input: input,\s*\)\s*: ([\d.e-]+),"),
     ('*', 'gpu', '*'): Bound(0.002, _LANDMARKS, r"'landmarks': ([\d.e-]+),"),
     ('*', 'gpu', 'landmarks'): Bound(0.002, _LANDMARKS, r"'landmarks': ([\d.e-]+),"),
     ('*', 'gpu', 'world_landmarks'): Bound(0.002, _LANDMARKS, r"'world_landmarks': ([\d.e-]+),"),

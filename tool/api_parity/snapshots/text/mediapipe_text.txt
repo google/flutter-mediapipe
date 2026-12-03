@@ -35,7 +35,8 @@ final class LanguageDetectorOptions extends TaskOptions implements ClassifierSet
   Uint8List? get modelBytes
   double get scoreThreshold
   int get maxResults
-  new LanguageDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+  int? get cpuNumThreads
+  new LanguageDetectorOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
 final class LanguageDetectorResult
   List<LanguagePrediction> get predictions
   String toString()
@@ -79,7 +80,8 @@ final class TextClassifierOptions extends TaskOptions implements ClassifierSetti
   Uint8List? get modelBytes
   double get scoreThreshold
   int get maxResults
-  new TextClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
+  int? get cpuNumThreads
+  new TextClassifierOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, String? displayNamesLocale, int maxResults = -1, double scoreThreshold = 0, List<String>? categoryAllowlist, List<String>? categoryDenylist})
 final class TextClassifierResult
   List<Classifications> get classifications
   String toString()
@@ -98,7 +100,8 @@ final class TextEmbedderOptions extends TaskOptions
   Uint8List? get modelBytes
   bool get l2Normalize
   bool get quantize
-  new TextEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, bool l2Normalize = false, bool quantize = false})
+  int? get cpuNumThreads
+  new TextEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool l2Normalize = false, bool quantize = false})
 final class TextEmbedderResult
   List<Embedding> get embeddings
   String toString()
@@ -131,8 +134,9 @@ final class TextProofreaderOptions extends TaskOptions
   String? get cacheDirectory
   String? get modelPath
   Uint8List? get modelBytes
+  int? get cpuNumThreads
   int? get maxNumTokens
-  new TextProofreaderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? maxNumTokens, String? cacheDirectory})
+  new TextProofreaderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, int? maxNumTokens, String? cacheDirectory})
 final class TextProofreaderResult
   List<ProofreadingCorrection> get corrections
   String toString()
@@ -175,8 +179,9 @@ final class TextSummarizerOptions extends TaskOptions
   String? get modelPath
   TextSummarizerMode get mode
   Uint8List? get modelBytes
+  int? get cpuNumThreads
   int? get maxNumTokens
-  new TextSummarizerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, TextSummarizerMode mode = TextSummarizerMode.keypoints, int? maxNumTokens, String? cacheDirectory})
+  new TextSummarizerOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, TextSummarizerMode mode = TextSummarizerMode.keypoints, int? maxNumTokens, String? cacheDirectory})
 final class TextSummarizerResult
   String toString()
   String? get summary

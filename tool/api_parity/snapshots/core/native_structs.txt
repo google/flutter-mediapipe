@@ -2,24 +2,42 @@ final class MpBaseOptions extends Struct
   Pointer<Char> get appId
   Pointer<Char> get appVersion
   Pointer<Char> get caBundlePath
+  Pointer<Char> get gpuCachedKernelPath
+  Pointer<Char> get gpuModelToken
+  Pointer<Char> get gpuSerializedModelDir
   Pointer<Char> get hostVersion
   Pointer<Char> get modelAssetBuffer
   Pointer<Char> get modelAssetPath
   Pointer<Char> get npuDispatchLibraryDir
+  Pointer<Void> get litertRuntimeContext
+  bool get cpuUseXnnpack
+  int get cpuNumThreads
   int get delegate
   int get fileDescriptor
+  int get gpuBackend
   int get hostEnvironment
   int get hostSystem
+  int get litertGpuAcceleratorHandle
+  int get litertRuntimeHandle
   int get modelAssetBufferCount
   new MpBaseOptions()
   set appId(Pointer<Char> value)
   set appVersion(Pointer<Char> value)
   set caBundlePath(Pointer<Char> value)
+  set cpuNumThreads(int value)
+  set cpuUseXnnpack(bool value)
   set delegate(int value)
   set fileDescriptor(int value)
+  set gpuBackend(int value)
+  set gpuCachedKernelPath(Pointer<Char> value)
+  set gpuModelToken(Pointer<Char> value)
+  set gpuSerializedModelDir(Pointer<Char> value)
   set hostEnvironment(int value)
   set hostSystem(int value)
   set hostVersion(Pointer<Char> value)
+  set litertGpuAcceleratorHandle(int value)
+  set litertRuntimeContext(Pointer<Void> value)
+  set litertRuntimeHandle(int value)
   set modelAssetBuffer(Pointer<Char> value)
   set modelAssetBufferCount(int value)
   set modelAssetPath(Pointer<Char> value)
@@ -94,7 +112,8 @@ final class MpEmbeddingResult extends Struct
   set timestampMs(int value)
 function void checkNativeStatus(int Function(Pointer<Pointer<Char>>) call, void Function(Pointer<Char>) errorFree, {Object Function(String, int)? failure})
 function List<Classifications> copyClassifications(MpClassificationResult result)
-function void fillBaseOptions(MpBaseOptions target, Arena arena, {String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu})
+function void fillBaseOptions(MpBaseOptions target, Arena arena, {String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int cpuNumThreads = 0})
 function void fillClassifierOptions(MpClassifierOptions target, Arena arena, ClassifierSettings settings)
+function int nativeCpuNumThreads(TaskOptions options, CpuThreadProfile profile)
 function String? nativeString(Pointer<Char> value, {bool emptyIsNull = false})
 function Pointer<Pointer<Char>> nativeStrings(Arena arena, List<String> values)
