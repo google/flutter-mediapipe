@@ -1,3 +1,15 @@
+## 0.6.1
+
+- Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0
+  (`@mediapipe/tasks-retrieval` 1.3.0), the release the other platforms run
+  since 0.6.0. 0.6.0's entry said browsers keep 1.2.3, the newest on npm;
+  Google had published npm 1.3.0 on December 3, 2026, before 0.6.0 reached
+  pub.dev.
+- Capability queries report MediaPipe 1.3.0 as the runtime on Android, iOS,
+  macOS, Linux and Windows, the libraries 0.6.0 already runs; 0.6.0 reported
+  1.2.3 there.
+- The README names the 1.3.0 native library; it said 1.2.3.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

@@ -14,9 +14,9 @@ timings) run on 64-bit Android, iOS, macOS, Linux, Windows and the web; see
 ## Platforms
 
 The task runs Google's runtime on each platform, on the CPU: its MediaPipe
-1.2.3 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
+1.3.0 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
 Linux arm64, Windows x64 and Windows arm64, which this package's hook bundles,
-and `@mediapipe/tasks-audio` 1.2.3 in browsers. The library is built for macOS
+and `@mediapipe/tasks-audio` 1.3.0 in browsers. The library is built for macOS
 14 and tested on macOS 15.
 
 No platform needs a setting. See
@@ -32,7 +32,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_audio
 ```
 
-This adds `mediapipe_audio: ^0.6.0` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_audio: ^0.6.1` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_audio.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -204,7 +204,7 @@ Future<void> listen(Stream<Float32List> blocks) async {
 ## Speech
 
 `AudioTranscriber` turns speech into text and `TextToSpeech` turns text into
-speech, on Google's 1.2.3 native library and, in browsers, on its 1.2.3
+speech, on Google's 1.3.0 native library and, in browsers, on its 1.3.0
 JavaScript runtime in a web worker. 32-bit Android cannot hold their models:
 there `create` throws a `RuntimeUnavailableException`, and
 `queryAudioTranscriberCapabilities()` and `queryTextToSpeechCapabilities()` say
@@ -506,7 +506,7 @@ Future<Float32List?> speakInLocale(
   supported: each call sends its whole text.
 - Google's `computeWordTimestamps`, which aligns words with audio you supply,
   isn't supported.
-- The `TINY_GEMMA` model architecture is not yet available: Google's 1.2.3 C
+- The `TINY_GEMMA` model architecture is not yet available: Google's 1.3.0 C
   library has only `auto` and `omni`, so the package offers those two.
 - Google cannot interrupt its text analysis of a clause, which comes before
   that clause's audio, so a cancel during one very long clause lands only
@@ -565,7 +565,7 @@ the same device's clips results.
 
 The speech tests compare both tasks with Google's own Python
 (`test/fixtures/official_speech_reference.json`, from the macOS 1.2.3 wheel;
-the package loads the same release's audio library): the transcript and segment timestamps of
+the package loads Google's 1.3.0 audio library): the transcript and segment timestamps of
 both speech clips, whole and in one-second blocks with and without interim
 results, and of three copies of a clip with a second of silence between them,
 past the transcriber's 5 s window, twice on one task; and for Text to Speech

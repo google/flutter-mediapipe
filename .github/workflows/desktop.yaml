@@ -240,8 +240,9 @@ jobs:
           # Without a display the default EGL platform fails.
           EGL_PLATFORM: surfaceless
         # --c-api-tasks: Hand, Gesture, Pose and Face Detector run on the Linux
-        # GPU again with MediaPipe 1.3.0. Google's reference wheel does not run
-        # them there, so they are compared with Google's C API on this runner.
+        # GPU again with MediaPipe 1.3.0, and Holistic and Image Embedder run
+        # there for the first time. Google's reference wheel does not run them
+        # there, so they are compared with Google's C API on this runner.
         run: >-
           python3 -B packages/mediapipe-task-vision/tool/prepare_gpu_reference.py --test
           --object-detector --c-api-tasks --image-tasks --segmenter-tasks
@@ -252,7 +253,7 @@ jobs:
           suite: linux-gpu
           platform: linux
           delegate: gpu
-          tasks: face_detector,face_landmarker,gesture_recognizer,hand_landmarker,image_classifier,image_segmenter,object_detector,pose_landmarker
+          tasks: face_detector,face_landmarker,gesture_recognizer,hand_landmarker,holistic_landmarker,image_classifier,image_embedder,image_segmenter,object_detector,pose_landmarker
           outcome: ${{ steps.linux_gpu.outcome }}
       - name: Without the rename, the refused GPU is reported and not replaced
         working-directory: build/gpu-face-tests
@@ -360,7 +361,7 @@ jobs:
           suite: linux-arm64-gpu
           platform: linux-arm64
           delegate: gpu
-          tasks: face_detector,face_landmarker,gesture_recognizer,hand_landmarker,image_classifier,image_segmenter,object_detector,pose_landmarker
+          tasks: face_detector,face_landmarker,gesture_recognizer,hand_landmarker,holistic_landmarker,image_classifier,image_embedder,image_segmenter,object_detector,pose_landmarker
           outcome: ${{ steps.linux_arm64_gpu.outcome }}
       - name: Without the rename, the refused GPU is reported and not replaced
         working-directory: build/gpu-face-tests

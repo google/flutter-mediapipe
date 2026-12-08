@@ -13,6 +13,9 @@ final class _Options extends TaskOptions {
 }
 
 void main() {
+  // The count the measurements suggest. 0.6.0 sent it by default; since
+  // 0.6.1 nothing does (native_structs_test.dart: a task sends 0 for null),
+  // and it stays as the count an app can pass for 0.6.0's speed.
   group('defaultCpuNumThreads', () {
     // Processors on the machine -> threads sent for each profile.
     const table = {
@@ -91,7 +94,7 @@ void main() {
       }
     });
 
-    test('defaults to null, the package policy', () {
+    test("defaults to null, Google's own default", () {
       expect(_Options().cpuNumThreads, isNull);
     });
   });

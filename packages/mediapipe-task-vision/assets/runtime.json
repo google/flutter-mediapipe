@@ -1,7 +1,7 @@
 {
   "package": "@mediapipe/tasks-vision",
-  "version": "1.2.3",
-  "integrity": "sxJyfhbN+EamexhaaCmUlw7v8vWWMum7VDsORe6d4c8Dk/xlI4qiIgoSw9cE9hpvYhVRRVLIA8y605FbqWkNeQ==",
+  "version": "1.3.0",
+  "integrity": "o6WLaHNBATRfbPJxK/gtsE8qpl4FWyyXNnDBERwRWymZ7Ep+/IcDdvj9hq0OYxotTgW1g8c2HCPRJwkFRVD1qA==",
   "files": [
     "vision_bundle.mjs",
     "wasm/vision_wasm_internal.js",
@@ -10,10 +10,10 @@
     "wasm/vision_wasm_module_internal.wasm"
   ],
   "sha384": {
-    "vision_bundle.mjs": "DZDJgsg9kM/syzovsJE2oHoJvmLQE3Tvz6yd9ONxVPm6DQk/u/lNWX0IY19I4VRe",
-    "wasm/vision_wasm_internal.js": "VG4L2pc/JhM3VpFdPd6t2AoiapZdLjSqTKIuofix3rkzN9Yfj0tXOb1uT9+k4I3h",
-    "wasm/vision_wasm_internal.wasm": "HQSquUNcS27439Q+k9aDBLpQXHgMM5HFO0K3mSjv1RierSrzbQq8Fbc2zL+CXlGK",
-    "wasm/vision_wasm_module_internal.js": "S4vkGxA+B+ljmrgSI7N1/O+TMQwy8IA778jqqtL7UUpcACOjr4x89q3w0X+uQITb",
-    "wasm/vision_wasm_module_internal.wasm": "Cn6xgn1dqHtHDH4t8U1h2EFzjND87T7MYxC418SPnzCnT/2683OeXDoZwiaM9T+E"
+    "vision_bundle.mjs": "yOElgkhE+OLQ+imL7FDuSVwN1/pQZCHRuo5DTQlRcOisMIY/BNgxhtNF+2jf7jUG",
+    "wasm/vision_wasm_internal.js": "tGO7wl+G5HLFmlP1D/EAUgbTBASetQbzEgBxonjyvbAI8drQYYGeZ8C/d1Wara9I",
+    "wasm/vision_wasm_internal.wasm": "IYHBdLpxbxKcwQ0Jg10ms9iitJoKQHEVcaNm7toTstGQ3zpK7p9tEAoYXqBgbDU8",
+    "wasm/vision_wasm_module_internal.js": "WsoXQRVclfHNbGtik2djQ3mUDpuy8XnOpQw6SBhjU1p5zFAu40Ir96ebML3bWJi/",
+    "wasm/vision_wasm_module_internal.wasm": "gkqwjm8qO0MWItw0fNcIrnVo2qNYCqK0JDj9qxCPNRayQ6OLJ7flZ+pKDeBI83G4"
   }
 }

@@ -4,11 +4,18 @@
 // CPU or the GPU. The Android GPU references in test/fixtures/android_gpu/
 // come from it; see prepare_android_gpu_reference.sh and that folder's
 // README. On Linux, tool/prepare_gpu_reference.py --c-api-tasks builds and
-// runs it for test/linux_c_api_gpu_test.dart.
+// runs it for test/linux_c_api_gpu_test.dart, with `pose-masks`.
 //
-// usage: android_gpu_reference <cpu|gpu> <models dir> <samples dir>
+// usage: android_gpu_reference <cpu|gpu> <models dir> <samples dir> [pose-masks]
 // Prints one JSON object on stdout. The images are decoded by Google's own
-// loader (MpImageCreateFromFile), as VisionImage.fromFile does.
+// loader (MpImageCreateFromFile), as VisionImage.fromFile does. `pose-masks`
+// adds "pose_masks": Pose Landmarker again with its segmentation masks, each
+// mask as its size, minimum, maximum, mean and the samples the package's
+// suites take (every 17th row, every 19th column), and, on Linux, Holistic
+// Landmarker with its blendshapes and pose mask ("holistic" on the portrait,
+// "holistic_pose" on pose.jpg) and Image Embedder on the portrait
+// ("embedder", floats; "embedder_quantized", L2-normalized bytes). The
+// Android references were made without it and leave it out.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +24,8 @@
 #include "vision/face_detector/face_detector.h"
 #include "vision/gesture_recognizer/gesture_recognizer.h"
 #include "vision/hand_landmarker/hand_landmarker.h"
+#include "vision/holistic_landmarker/holistic_landmarker.h"
+#include "vision/image_embedder/image_embedder.h"
 #include "vision/pose_landmarker/pose_landmarker.h"
 
 static void fail(const char* what, int status, char* err) {
@@ -137,7 +146,43 @@ static void hand(const char* models, const char* samples, int gpu,
   MpImageFree(image);
 }
 
-static void pose(const char* models, const char* samples, int gpu) {
+// One float32 confidence per pixel, as the API promises on every delegate.
+static void mask(MpImagePtr image) {
+  int width = MpImageGetWidth(image);
+  int height = MpImageGetHeight(image);
+  if (width < 1 || height < 1 || MpImageGetChannels(image) != 1 ||
+      MpImageGetByteDepth(image) != 4) {
+    fprintf(stderr,
+            "android_gpu_reference: pose mask is %dx%d, %d channels of %d "
+            "bytes, not one float32 channel\n",
+            width, height, MpImageGetChannels(image),
+            MpImageGetByteDepth(image));
+    exit(2);
+  }
+  const float* data = NULL;
+  char* err = NULL;
+  int s = MpImageDataFloat32(image, &data, &err);
+  if (s) fail("pose mask data", s, err);
+  float minimum = data[0];
+  float maximum = data[0];
+  double sum = 0;
+  for (long i = 0; i < (long)width * height; ++i) {
+    if (data[i] < minimum) minimum = data[i];
+    if (data[i] > maximum) maximum = data[i];
+    sum += data[i];
+  }
+  printf("{\"width\":%d,\"height\":%d,\"minimum\":%.9g,\"maximum\":%.9g,"
+         "\"mean\":%.17g,\"samples\":[",
+         width, height, minimum, maximum, sum / ((double)width * height));
+  for (int y = 0; y < height; y += 17) {
+    for (int x = 0; x < width; x += 19) {
+      printf("%s%.9g", (x || y) ? "," : "", data[(long)y * width + x]);
+    }
+  }
+  printf("]}");
+}
+
+static void pose(const char* models, const char* samples, int gpu, int masks) {
   char path[1024];
   char* err = NULL;
   MpImagePtr image = load(samples, "pose.jpg");
@@ -149,18 +194,29 @@ static void pose(const char* models, const char* samples, int gpu) {
   o.num_poses = 1;
   o.min_pose_detection_confidence = o.min_pose_presence_confidence =
       o.min_tracking_confidence = 0.5f;
+  o.output_segmentation_masks = masks;
   MpPoseLandmarkerPtr task = NULL;
   int s = MpPoseLandmarkerCreate(&o, &task, &err);
   if (s) fail("pose create", s, err);
   MpPoseLandmarkerResult r;
   s = MpPoseLandmarkerDetectImage(task, image, NULL, &r, &err);
   if (s) fail("pose detect", s, err);
-  printf("\"pose\":{\"sample\":\"pose.jpg\",\"poses\":[");
+  printf("\"%s\":{\"sample\":\"pose.jpg\",\"poses\":[",
+         masks ? "pose_masks" : "pose");
   for (uint32_t i = 0; i < r.pose_landmarks_count; ++i) {
     printf("%s", i ? "," : "");
     landmarks(&r.pose_landmarks[i]);
   }
-  printf("]}");
+  printf("]");
+  if (masks) {
+    printf(",\"masks\":[");
+    for (uint32_t i = 0; i < r.segmentation_masks_count; ++i) {
+      printf("%s", i ? "," : "");
+      mask(r.segmentation_masks[i]);
+    }
+    printf("]");
+  }
+  printf("}");
   MpPoseLandmarkerCloseResult(&r);
   MpPoseLandmarkerClose(task, NULL);
   MpImageFree(image);
@@ -202,9 +258,117 @@ static void face(const char* models, const char* samples, int gpu) {
   MpImageFree(image);
 }
 
+#ifndef __ANDROID__
+// Linux only: the Android references leave these two tasks out.
+// Holistic Landmarker with the package's default options, its face
+// blendshapes and its pose mask, a new task for each image: Google's IMAGE
+// mode carries state from one call to the next (upstream-issues UP-013).
+static void holistic_case(const char* models, const char* samples, int gpu,
+                          const char* sample) {
+  char path[1024];
+  char* err = NULL;
+  MpImagePtr image = load(samples, sample);
+  struct MpHolisticLandmarkerOptions o;
+  memset(&o, 0, sizeof o);
+  base_options(&o.base_options, models, "holistic_landmarker.task", gpu, path,
+               sizeof path);
+  o.running_mode = MP_RUNNING_MODE_IMAGE;
+  o.min_face_detection_confidence = o.min_face_presence_confidence =
+      o.min_hand_landmarks_confidence = o.min_pose_detection_confidence =
+          o.min_pose_presence_confidence = 0.5f;
+  o.min_face_suppression_threshold = o.min_pose_suppression_threshold = 0.3f;
+  o.output_face_blendshapes = true;
+  o.output_pose_segmentation_masks = true;
+  MpHolisticLandmarkerPtr task = NULL;
+  int s = MpHolisticLandmarkerCreate(&o, &task, &err);
+  if (s) fail("holistic create", s, err);
+  MpHolisticLandmarkerResult r;
+  s = MpHolisticLandmarkerDetectImage(task, image, NULL, &r, &err);
+  if (s) fail("holistic detect", s, err);
+  printf("{\"sample\":\"%s\",\"face\":", sample);
+  landmarks(&r.face_landmarks);
+  printf(",\"pose\":");
+  landmarks(&r.pose_landmarks);
+  printf(",\"left_hand\":");
+  landmarks(&r.left_hand_landmarks);
+  printf(",\"right_hand\":");
+  landmarks(&r.right_hand_landmarks);
+  printf(",\"blendshapes\":");
+  categories(&r.face_blendshapes);
+  printf(",\"mask\":");
+  if (r.pose_segmentation_mask) {
+    mask(r.pose_segmentation_mask);
+  } else {
+    printf("null");
+  }
+  printf("}");
+  MpHolisticLandmarkerCloseResult(&r);
+  MpHolisticLandmarkerClose(task, NULL);
+  MpImageFree(image);
+}
+
+static void holistic(const char* models, const char* samples, int gpu) {
+  printf("\"holistic\":");
+  holistic_case(models, samples, gpu, "portrait.jpg");
+  printf(",\"holistic_pose\":");
+  holistic_case(models, samples, gpu, "pose.jpg");
+}
+
+// Image Embedder on the portrait: floats as the model gives them, and
+// L2-normalized and quantized to bytes (printed unsigned, as Dart reads them).
+static void embedder_case(const char* models, const char* samples, int gpu,
+                          int quantize) {
+  char path[1024];
+  char* err = NULL;
+  MpImagePtr image = load(samples, "portrait.jpg");
+  struct MpImageEmbedderOptions o;
+  memset(&o, 0, sizeof o);
+  base_options(&o.base_options, models, "mobilenet_v3_small.tflite", gpu,
+               path, sizeof path);
+  o.running_mode = MP_RUNNING_MODE_IMAGE;
+  o.embedder_options.l2_normalize = quantize;
+  o.embedder_options.quantize = quantize;
+  MpImageEmbedderPtr task = NULL;
+  int s = MpImageEmbedderCreate(&o, &task, &err);
+  if (s) fail("embedder create", s, err);
+  ImageEmbedderResult r;
+  s = MpImageEmbedderEmbedImage(task, image, NULL, &r, &err);
+  if (s) fail("embedder embed", s, err);
+  printf("{\"sample\":\"portrait.jpg\",\"quantize\":%s,\"embeddings\":[",
+         quantize ? "true" : "false");
+  for (uint32_t i = 0; i < r.embeddings_count; ++i) {
+    const struct MpEmbedding* e = &r.embeddings[i];
+    printf("%s[", i ? "," : "");
+    for (uint32_t k = 0; k < e->values_count; ++k) {
+      if (e->float_embedding) {
+        printf("%s%.9g", k ? "," : "", e->float_embedding[k]);
+      } else {
+        printf("%s%u", k ? "," : "",
+               (unsigned)(unsigned char)e->quantized_embedding[k]);
+      }
+    }
+    printf("]");
+  }
+  printf("]}");
+  MpImageEmbedderCloseResult(&r);
+  MpImageEmbedderClose(task, NULL);
+  MpImageFree(image);
+}
+
+static void embedder(const char* models, const char* samples, int gpu) {
+  printf("\"embedder\":");
+  embedder_case(models, samples, gpu, 0);
+  printf(",\"embedder_quantized\":");
+  embedder_case(models, samples, gpu, 1);
+}
+#endif  // __ANDROID__
+
 int main(int argc, char** argv) {
-  if (argc != 4 || (strcmp(argv[1], "cpu") && strcmp(argv[1], "gpu"))) {
-    fprintf(stderr, "usage: %s <cpu|gpu> <models dir> <samples dir>\n",
+  int masks = argc == 5 && strcmp(argv[4], "pose-masks") == 0;
+  if ((argc != 4 && !masks) ||
+      (strcmp(argv[1], "cpu") && strcmp(argv[1], "gpu"))) {
+    fprintf(stderr,
+            "usage: %s <cpu|gpu> <models dir> <samples dir> [pose-masks]\n",
             argv[0]);
     return 1;
   }
@@ -217,9 +381,19 @@ int main(int argc, char** argv) {
   printf(",");
   hand(argv[2], argv[3], gpu, 1);
   printf(",");
-  pose(argv[2], argv[3], gpu);
+  pose(argv[2], argv[3], gpu, 0);
   printf(",");
   face(argv[2], argv[3], gpu);
+  if (masks) {
+    printf(",");
+    pose(argv[2], argv[3], gpu, 1);
+#ifndef __ANDROID__
+    printf(",");
+    holistic(argv[2], argv[3], gpu);
+    printf(",");
+    embedder(argv[2], argv[3], gpu);
+#endif
+  }
   printf("}\n");
   return 0;
 }

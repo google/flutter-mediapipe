@@ -1,3 +1,99 @@
+## 0.6.1
+
+- The default CPU thread count goes back to what it was before 0.6.0. When
+  an app leaves `cpuNumThreads` null, every task takes Google's own default
+  again, as with Google's Python API. 0.6.0 asked for half the processors:
+  up to 4 threads for Face Landmarker, Gesture Recognizer, Hand, Pose and
+  Holistic Landmarker, Object Detector and Image Classifier, and up to 2
+  for Face Detector and Image Embedder. `cpuNumThreads` stays, and works
+  as in 0.6.0, for apps that want more.
+  - On macOS, Linux and Windows those nine tasks run on one thread again.
+    0.6.0's entry measured its default as 20 to 46% faster than one thread
+    for most tasks on GitHub's 4-core runners; an app that wants that speed
+    sets `cpuNumThreads` (2 on such a machine). A thread count changes
+    results in the low bits at most (`test/cpu_threads_native_test.dart`).
+  - On Android and iOS Google's default is half the cores, from 1 to 4
+    (read in MediaPipe's source, not measured on a phone): the count 0.6.0
+    sent for the seven tasks, and up to 4 where 0.6.0 sent at most 2 for
+    Face Detector and Image Embedder.
+  - Image Segmenter and Interactive Segmenter already took Google's
+    default and do not change; for Interactive Segmenter that is four
+    threads on every platform.
+- Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0
+  (`@mediapipe/tasks-vision` 1.3.0), the release the other platforms run
+  since 0.6.0. 0.6.0's entry said browsers keep 1.2.3, the newest on npm;
+  Google had published npm 1.3.0 on December 3, 2026, before 0.6.0 reached
+  pub.dev.
+- Capability queries report MediaPipe 1.3.0 as the runtime on Android, iOS,
+  macOS, Linux and Windows, the libraries 0.6.0 already runs; 0.6.0 reported
+  1.2.3 there.
+- Pose Landmarker returns its segmentation masks on the GPU on macOS and
+  Linux. Up to 0.6.0, `PoseLandmarker.create` threw an `UnsupportedError`
+  there for `outputSegmentationMasks` with `Delegate.gpu`, because Google's
+  libraries before 1.3.0 gave no float masks on those GPUs: Metal failed on
+  the first frame, and OpenGL ES returned 8-bit RGBA images. Google's 1.3.0
+  libraries, which 0.6.0 already runs, fix both, so the refusal is gone.
+  Apps that caught it and asked for masks on the CPU keep working.
+- On Linux's GPU those masks are 8-bit values returned as floats, 256
+  levels where the CPU's confidences are continuous, and their edge sits up
+  to a few pixels from the CPU mask's. On the test image, on Mesa's software
+  renderer, the two masks cover the same body (intersection over union 0.978
+  at a confidence of 0.5) and differ by 0.0022 a pixel on average, by more
+  than 0.1 on 0.8% of the pixels and by 0.62 at the most, along the
+  silhouette. Ask for masks on the CPU where that matters.
+- How the GPU masks are checked:
+  - Linux, on GitHub's runners and Mesa's renamed software renderer:
+    against Google's own C API on the same runner, as Pose's landmarks are
+    (`tool/prepare_gpu_reference.py --c-api-tasks`,
+    `test/linux_c_api_gpu_test.dart`), and in VIDEO mode without a
+    reference. No physical Linux GPU was tested.
+  - macOS: Google's reference wheel predates the fix and has no Metal masks,
+    so `test/landmark_tasks_test.dart` checks the Metal mask without a
+    reference, in IMAGE and VIDEO mode: the image's size, confidences from 0
+    to 1, the body under the shoulder and hip landmarks and none of it in
+    the image's corners. It reports the mask's distance from the CPU
+    reference's mask and does not bound it: one run is too few to set a
+    bound from. On GitHub's macOS arm64 runner (run 47526952103, December
+    5, 2026) the Metal mask's mean was 0.06754 against the CPU reference's
+    0.06759, its minimum and maximum were the same, and the largest
+    difference among the 2,120 samples was 0.50 (0.80 against 0.30, on the
+    silhouette's edge). No other Mac has run it.
+- Image Embedder and Holistic Landmarker run on the GPU on Linux, x64 and
+  arm64. Up to 0.6.0 their capability queries offered only the CPU there,
+  and `create` threw a `RuntimeUnavailableException` for `Delegate.gpu`,
+  because Google's 1.0.1 Linux runtime aborted the embedder on OpenGL ES and
+  failed to open Holistic's face blendshapes model. Google's 1.3.0 library,
+  which 0.6.0 already runs, runs both on LiteRT's GPU accelerator, with
+  Holistic's blendshapes model on the CPU.
+  - CI compares both with Google's own C API on the same runner, on
+    GitHub's x64 and arm64 runners and Mesa's renamed software renderer, as
+    Hand, Pose, Gesture and Face Detector are
+    (`tool/prepare_gpu_reference.py --c-api-tasks`,
+    `test/linux_c_api_gpu_test.dart`): Holistic with its blendshapes and
+    pose mask on a portrait and a full body, the embedder as floats and
+    quantized. No physical Linux GPU was tested.
+  - Their GPU results differ from their CPU results as Google's do. The
+    embedder's GPU embedding of the test portrait has a cosine of 0.963 with
+    its CPU embedding, where Google's own Metal and CPU embeddings of it
+    have 0.965. Holistic's pose landmarks are Pose Landmarker's on each
+    delegate; on that portrait the GPU puts the off-frame right hand up to
+    1.29 from where the CPU does, both with a presence under 0.5, as Pose
+    Landmarker has done on Linux's GPU since 0.6.0. Its blendshape scores
+    differ by up to 0.18 and its mask is 8-bit, like Pose's.
+  - macOS, iOS and Android keep Holistic on the CPU: their GPUs failed to
+    open its blendshapes model when last tested, before 1.3.0
+    (`tool/VISION_TASKS_STATUS.md`, [e] and [f]).
+- On Linux, Interactive Segmenter still runs on the CPU only. Google's 1.0.1
+  Linux runtime aborted on a stroke on the GPU; its 1.3.0 library does not,
+  but its GPU path returns different masks from its CPU path for negative
+  drags, unfinished lassos and a lasso with a negative stroke, so the
+  capability query's reason now says that (`tool/VISION_TASKS_STATUS.md`,
+  [g]).
+- `third_party/README.md` says its NOTICE comes from the 1.3.0 build.
+- CI fills the vision hook tests' libraries from a SHA-256-checked cache
+  before they run, and those tests get 5 minutes instead of 30 seconds: a
+  live download of Google's 1.3.0 archive on Linux arm64 timed out once.
+
 ## 0.6.0
 
 - Upgrade every mediapipe package to 0.6.0 together, so this package now

@@ -20,6 +20,10 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           python: 'false'
+      # What core's hook suite bundles, so no test waits on Google's archive.
+      - uses: ./.github/actions/hook-runtimes
+        with:
+          runtimes: text/linux/arm64 text/windows/arm64
       - name: Test shared types and download integrity
         working-directory: packages/mediapipe-core
         run: |

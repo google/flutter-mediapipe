@@ -19,6 +19,11 @@ final Directory? _source = () {
   return directory.existsSync() ? directory.absolute : null;
 }();
 
+/// For a test that bundles a library: without [_source] the hook downloads it
+/// from Google's archive, up to 3 attempts of 60 s each as core's verified
+/// download allows, which the default 30 s would cut short.
+const _download = Timeout(Duration(minutes: 5));
+
 /// A hook that bundles [family], from [_source] when there is one. Run in
 /// core's own package, it reads `asset_source` from the user defines, as
 /// core's hook does.
@@ -116,7 +121,7 @@ void main() {
         expect(header.getUint16(18, Endian.little), 183);
       },
     );
-  });
+  }, timeout: _download);
 
   // From any host: the hook cross-builds, so every runner checks the pin.
   test("Windows arm64 bundles Google's ARM64 DLL as is", () async {
@@ -140,29 +145,34 @@ void main() {
         expect(header.getUint16(peOffset + 24, Endian.little), 0x020b);
       },
     );
-  });
+  }, timeout: _download);
 
-  test("macOS bundles Google's library as is, with room for the install name "
-      'Dart and Flutter write', () async {
-    final google = familyRuntimes['audio']!['macos/arm64']!;
-    await _bundle(
-      'audio',
-      OS.macOS,
-      Architecture.arm64,
-      check: (output) {
-        final asset = output.assets.code.single;
-        expect(asset.id, 'package:mediapipe_core/mediapipe.dylib');
-        final library = File.fromUri(asset.file!);
-        expect(
-          sha256.convert(library.readAsBytesSync()).toString(),
-          google.sha256,
-        );
-        // An absolute install name under a deep build folder fits in a
-        // few hundred bytes.
-        expect(_headerRoom(library.readAsBytesSync()), greaterThan(4096));
-      },
-    );
-  }, skip: Platform.isMacOS ? false : 'needs macOS');
+  test(
+    "macOS bundles Google's library as is, with room for the install name "
+    'Dart and Flutter write',
+    () async {
+      final google = familyRuntimes['audio']!['macos/arm64']!;
+      await _bundle(
+        'audio',
+        OS.macOS,
+        Architecture.arm64,
+        check: (output) {
+          final asset = output.assets.code.single;
+          expect(asset.id, 'package:mediapipe_core/mediapipe.dylib');
+          final library = File.fromUri(asset.file!);
+          expect(
+            sha256.convert(library.readAsBytesSync()).toString(),
+            google.sha256,
+          );
+          // An absolute install name under a deep build folder fits in a
+          // few hundred bytes.
+          expect(_headerRoom(library.readAsBytesSync()), greaterThan(4096));
+        },
+      );
+    },
+    timeout: _download,
+    skip: Platform.isMacOS ? false : 'needs macOS',
+  );
 
   for (final (sdk, slice) in [
     (IOSSdk.iPhoneOS, 'device'),
@@ -186,6 +196,7 @@ void main() {
           },
         );
       },
+      timeout: _download,
       skip: Platform.isMacOS ? false : 'needs macOS',
     );
   }

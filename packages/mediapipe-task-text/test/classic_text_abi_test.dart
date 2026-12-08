@@ -19,7 +19,7 @@ void main() {
         )['abi']
         as Map,
     // Google's 1.3.0 headers grew the base options from 80 to 144 bytes
-    // (clang: no 1.3.0 wheel is on PyPI yet).
+    // (clang, from before PyPI had a 1.3.0 wheel).
     for (final name in [
       'MpTextClassifierOptionsC',
       'MpLanguageDetectorOptionsC',

@@ -41,7 +41,6 @@ final class PoseLandmarker implements VisionTask {
       name: 'PoseLandmarker',
       backend: poseLandmarkerBackendFactory,
       capabilities: queryPoseLandmarkerCapabilities,
-      validate: () => validatePoseMasks(options),
       native: nativePoseLandmarker,
     );
     final task = PoseLandmarker._(runner, options.delegate);

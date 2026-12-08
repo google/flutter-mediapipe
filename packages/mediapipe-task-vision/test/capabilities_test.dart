@@ -3,6 +3,10 @@ import 'package:test/test.dart';
 
 const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
+// Google's pinned C libraries, named so tool/pin_nightly.py moves it with
+// the pin.
+const _nativeRuntimeVersion = '1.3.0';
+
 void main() {
   test('32-bit Android runs the vision tasks on the CPU only', () {
     for (final capabilities in [
@@ -60,7 +64,7 @@ void main() {
       platform('ios', 'arm64', '15.0'),
     );
     expect(ios.supportedDelegates, both);
-    expect(ios.runtimeVersion, '1.2.3');
+    expect(ios.runtimeVersion, _nativeRuntimeVersion);
     // Since 1.3.0, Google's Android library runs the palm detector on its
     // linked-in LiteRT GPU accelerator on arm64 phones; the x86_64 emulator
     // images have no GPU path.
@@ -74,7 +78,7 @@ void main() {
       platform('android', 'x64'),
     );
     expect(emulator.supportedDelegates, {Delegate.cpu});
-    expect(emulator.runtimeVersion, '1.2.3');
+    expect(emulator.runtimeVersion, _nativeRuntimeVersion);
     // The web needs its registered adapter, absent here.
     final web = handLandmarkerCapabilitiesForPlatform(
       platform('web', 'unknown'),
@@ -92,7 +96,7 @@ void main() {
     final result = interactiveSegmenterCapabilitiesForPlatform(mac);
     expect(result.supportedDelegates, {Delegate.cpu});
     expect(result.unavailableReasons[Delegate.gpu], contains('GLSL 330'));
-    expect(result.runtimeVersion, '1.2.3');
+    expect(result.runtimeVersion, _nativeRuntimeVersion);
   });
 
   test("MagicTouch stays off Google's Windows library, with the reason", () {
@@ -138,7 +142,10 @@ void main() {
       interactiveSegmenterCapabilitiesForPlatform(mac).supportedDelegates,
       {Delegate.cpu},
     );
-    expect(objectDetectorCapabilitiesForPlatform(mac).runtimeVersion, '1.2.3');
+    expect(
+      objectDetectorCapabilitiesForPlatform(mac).runtimeVersion,
+      _nativeRuntimeVersion,
+    );
   });
 
   test('Face Landmarker offers GPU on Linux x64, not Windows', () {
@@ -168,7 +175,7 @@ void main() {
     ]) {
       final result = claim(arm);
       expect(result.supportedDelegates, claim(x64).supportedDelegates);
-      expect(result.runtimeVersion, '1.2.3');
+      expect(result.runtimeVersion, _nativeRuntimeVersion);
       expect(
         result.unavailableReasons[Delegate.gpu],
         claim(x64).unavailableReasons[Delegate.gpu],
@@ -204,7 +211,7 @@ void main() {
     ]) {
       final result = claim(arm);
       expect(result.supportedDelegates, claim(x64).supportedDelegates);
-      expect(result.runtimeVersion, '1.2.3');
+      expect(result.runtimeVersion, _nativeRuntimeVersion);
       expect(
         result.unavailableReasons[Delegate.cpu],
         claim(x64).unavailableReasons[Delegate.cpu],
@@ -220,8 +227,8 @@ void main() {
     );
   });
 
-  test("Linux and Windows report Google's 1.2.3 libraries", () {
-    for (final (os, version) in [('linux', '1.2.3'), ('windows', '1.2.3')]) {
+  test("Linux and Windows report Google's pinned libraries", () {
+    for (final os in ['linux', 'windows']) {
       final platform = TaskPlatform(operatingSystem: os, architecture: 'x64');
       for (final result in [
         faceLandmarkerCapabilitiesForPlatform(platform),
@@ -230,7 +237,7 @@ void main() {
         imageClassifierCapabilitiesForPlatform(platform),
         objectDetectorCapabilitiesForPlatform(platform),
       ]) {
-        expect(result.runtimeVersion, version);
+        expect(result.runtimeVersion, _nativeRuntimeVersion);
       }
     }
   });
@@ -286,10 +293,12 @@ void main() {
       (gestureRecognizerCapabilitiesForPlatform, true),
       (imageClassifierCapabilitiesForPlatform, true),
       (imageSegmenterCapabilitiesForPlatform, true),
-      // Google's Linux runtime aborts the embedder on GPU.
-      (imageEmbedderCapabilitiesForPlatform, false),
-      // Neither runtime opens Holistic's blendshapes model on GPU.
-      (holisticLandmarkerCapabilitiesForPlatform, false),
+      // Google's 1.3.0 Linux library runs the embedder on LiteRT's GPU
+      // accelerator; its 1.0.1 runtime aborted on TensorFlow Lite's.
+      (imageEmbedderCapabilitiesForPlatform, true),
+      // Linux runs Holistic on the GPU with 1.3.0, its blendshapes model on
+      // the CPU; macOS was last tested on 1.1.0, which failed to open it.
+      (holisticLandmarkerCapabilitiesForPlatform, true),
       // Face Detector's GPU inference runs on LiteRT too, as theirs does.
       (faceDetectorCapabilitiesForPlatform, true),
       (faceLandmarkerCapabilitiesForPlatform, true),
@@ -303,9 +312,17 @@ void main() {
     }
     expect(
       holisticLandmarkerCapabilitiesForPlatform(
-        linux,
+        macos,
       ).unavailableReasons[Delegate.gpu],
       contains('face blendshapes model'),
+    );
+    // The stroke segmenter stays on the CPU on Linux: Google's GPU path
+    // returns different masks for some strokes (VISION_TASKS_STATUS.md, [g]).
+    final strokes = interactiveSegmenterCapabilitiesForPlatform(linux);
+    expect(strokes.supportedDelegates, {Delegate.cpu});
+    expect(
+      strokes.unavailableReasons[Delegate.gpu],
+      contains('different masks'),
     );
   });
 

@@ -8,8 +8,23 @@ import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart';
 import 'package:mediapipe_core/platform_interface.dart'
-    show ClassifierSettings, mpAppId, mpAppVersion, mpHostSystem, mpHostVersion;
+    show
+        ClassifierSettings,
+        CpuThreadProfile,
+        mpAppId,
+        mpAppVersion,
+        mpHostSystem,
+        mpHostVersion;
 import 'package:test/test.dart';
+
+final class _Options extends TaskOptions {
+  _Options({super.cpuNumThreads, super.delegate})
+    : super(
+        modelPath: 'models/x.task',
+        family: 'mediapipe_test',
+        registry: const {},
+      );
+}
 
 void main() {
   group('checkNativeStatus', () {
@@ -185,6 +200,34 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+
+  // Since 0.6.1 the package computes no count: an app that sets none gets
+  // Google's own default, as with Google's Python API, which always sends 0.
+  // 0.6.0 sent half the processors, up to the profile's 2 or 4.
+  test('nativeCpuNumThreads sends 0 for null, whatever the task profile', () {
+    for (final profile in CpuThreadProfile.values) {
+      expect(nativeCpuNumThreads(_Options(), profile), 0, reason: '$profile');
+    }
+  });
+
+  test('nativeCpuNumThreads sends an app value as it is, and 0 on the GPU', () {
+    for (final profile in CpuThreadProfile.values) {
+      for (final threads in [0, 1, 3, 64]) {
+        expect(
+          nativeCpuNumThreads(_Options(cpuNumThreads: threads), profile),
+          threads,
+        );
+      }
+      expect(
+        nativeCpuNumThreads(
+          _Options(cpuNumThreads: 4, delegate: Delegate.gpu),
+          profile,
+        ),
+        0,
+      );
+      expect(nativeCpuNumThreads(_Options(delegate: Delegate.gpu), profile), 0);
+    }
   });
 
   test('mpHostVersion names the OS, Dart and Flutter like a user agent', () {

@@ -1,8 +1,9 @@
 """Pack Interactive Segmenter masks dumped by the Dart suite into goldens.
 
-No 1.3.0 Python wheel exists, so the 1.3.0 goldens come from Google's C
-library itself: run the stateful CPU test with MEDIAPIPE_IS_GOLDEN_DUMP set to
-an empty folder, on the host the set is for, then pack that folder:
+The 1.3.0 goldens were made before PyPI had a 1.3.0 Python wheel, so they
+come from Google's C library itself: run the stateful CPU test with
+MEDIAPIPE_IS_GOLDEN_DUMP set to an empty folder, on the host the set is for,
+then pack that folder:
 
   MEDIAPIPE_IS_GOLDEN_DUMP=/tmp/is dart test test/interactive_segmenter_test.dart \\
       --plain-name 'stateful CPU masks'

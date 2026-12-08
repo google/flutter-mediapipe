@@ -38,9 +38,12 @@ esac
 pins=$repo/packages/mediapipe-core/lib/src/native_assets/family_runtimes.dart
 path="vision/android_$abi/libmediapipe_tasks_vision.so"
 pinned=$(grep -A1 "'$path'" "$pins" | tail -1 | tr -dc '0-9a-f')
-version=$(sed -n "s/^const familyRuntimeVersion = '\(.*\)';/\1/p" "$pins")
+# The pinned archive's bucket folder: "1.3.0" for a release, "20261203" for a
+# nightly (whose familyRuntimeVersion is "1.3.0-nightly.20261203").
+folder=$(sed -n "s#^ *'mediapipe_tasks_c/\([^/']*\)/mediapipe_tasks_c_.*#\1#p" "$pins")
 [ ${#pinned} = 64 ] || { echo "No pin for $path in $pins" >&2; exit 1; }
-url="https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/$version/$path"
+[ -n "$folder" ] || { echo "No archive folder in $pins" >&2; exit 1; }
+url="https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/$folder/$path"
 for attempt in 1 2 3 4; do
   curl -fsSL --retry 3 -o "$work/libmediapipe_tasks_vision.so" "$url" && break
   [ "$attempt" = 4 ] && exit 1

@@ -159,15 +159,15 @@
       },
       "macos": {
         "cpu": "required",
-        "gpu": "unsupported: Google's desktop runtimes cannot open Holistic's face blendshapes model on GPU"
+        "gpu": "unsupported: Google's macOS runtime failed to open Holistic's face blendshapes model on the GPU when last tested (1.1.0); not tested again with 1.3.0"
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's desktop runtimes cannot open Holistic's face blendshapes model on GPU"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's desktop runtimes cannot open Holistic's face blendshapes model on GPU"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",
@@ -231,11 +231,11 @@
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the embedder on OpenGL ES"
+        "gpu": "required"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the embedder on OpenGL ES"
+        "gpu": "required"
       },
       "windows": {
         "cpu": "required",
@@ -299,11 +299,11 @@
       },
       "linux": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the stroke segmenter on OpenGL ES"
+        "gpu": "unsupported: Google's 1.3.0 Linux GPU path returns different masks from its CPU for negative drags, unfinished lassos and a lasso with a negative stroke (1.0.1 aborted on a stroke)"
       },
       "linux-arm64": {
         "cpu": "required",
-        "gpu": "unsupported: Google's Linux runtime aborts the stroke segmenter on OpenGL ES"
+        "gpu": "unsupported: Google's 1.3.0 Linux GPU path returns different masks from its CPU for negative drags, unfinished lassos and a lasso with a negative stroke (1.0.1 aborted on a stroke)"
       },
       "windows": {
         "cpu": "unsupported: Google's Windows library runs the stateful segmenter at about 25 s a stroke on GitHub's runner",

@@ -50,6 +50,15 @@ jobs:
           [ -n "$xcode" ] || { echo 'No Xcode 26 on this image.' >&2; exit 1; }
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
+      # What core's and vision's hook suites bundle on this Mac, so no test
+      # waits on Google's archive.
+      - uses: ./.github/actions/hook-runtimes
+        with:
+          runtimes: >-
+            audio/macos/arm64 audio/ios/arm64 audio/ios-simulator/arm64
+            text/linux/arm64 text/windows/arm64
+            vision/linux/x64 vision/linux/arm64 vision/windows/x64
+            vision/windows/arm64 vision/android/arm64
       - name: Analyze and test with the versions pub resolves
         run: |
           make get

@@ -89,7 +89,8 @@ def main():
     if args.interactive_segmenter:
         if target != 'linux':
             raise SystemExit('The stateful Interactive Segmenter is validated on Linux only.')
-        # No 1.3.0 wheel exists, so nothing is regenerated here: the suite
+        # The 1.3.0 goldens predate the 1.3.0 wheel, so nothing is
+        # regenerated here: the suite
         # compares with the checked-in 1.3.0 goldens for this host's CPU
         # (test/fixtures/interactive_segmentation/mediapipe-1.3.0).
     comparisons = oracle['comparisons']

@@ -43,7 +43,7 @@ Add a family from pub.dev, from your app's root:
 flutter pub add mediapipe_vision
 ```
 
-This adds `mediapipe_vision: ^0.6.0` to your app's `pubspec.yaml`. List the
+This adds `mediapipe_vision: ^0.6.1` to your app's `pubspec.yaml`. List the
 models your app uses in the same pubspec, and declare the folder they are
 bundled in:
 
@@ -150,6 +150,8 @@ supported delegates and why any other is unavailable.
 - [Object detection guide](https://github.com/google/flutter-mediapipe/blob/main/doc/guides/vision/object_detector.md), with a
   [sample app](https://github.com/google/flutter-mediapipe/tree/main/samples/apps/object_detection/) for every platform, following
   Google's Android guide and sample.
+- [Preparing vision input](https://github.com/google/flutter-mediapipe/blob/main/doc/guides/vision/input.md):
+  files, pixels, video frames and camera frames, with rotation.
 - [Video and live stream samples](https://github.com/google/flutter-mediapipe/blob/main/doc/guides/vision/video_and_live_stream.md) for every
   camera-capable vision task.
 - [Vision options and extra outputs](https://github.com/google/flutter-mediapipe/blob/main/doc/guides/vision/options_and_outputs.md):

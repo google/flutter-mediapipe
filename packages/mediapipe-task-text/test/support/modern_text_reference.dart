@@ -50,7 +50,7 @@ const _since123 = <String, Map<String, Object>>{
       'app_id': 56,
       'app_version': 64,
       'npu_dispatch_library_dir': 72,
-      // Added in 1.3.0 (clang: no 1.3.0 wheel is on PyPI yet).
+      // Added in 1.3.0 (clang, from before PyPI had a 1.3.0 wheel).
       'cpu_num_threads': 80,
       'cpu_use_xnnpack': 84,
       'gpu_cached_kernel_path': 88,

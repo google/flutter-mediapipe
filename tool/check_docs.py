@@ -33,6 +33,7 @@ from families import PACKAGES, package_folders, package_name, task_families  # n
 DOCS = [
     'README.md', 'MIGRATION.md', 'CONTRIBUTING.md',
     'doc/mediapipe_core.md', 'doc/platform_setup.md', 'doc/privacy_and_licenses.md',
+    'doc/guides/vision/input.md',
     'doc/guides/vision/object_detector.md',
     'doc/guides/vision/video_and_live_stream.md',
     'doc/guides/vision/options_and_outputs.md',

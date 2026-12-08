@@ -91,12 +91,21 @@ file also names the two results that differed in which candidate came back
 by rule and report as `MEDIAPIPE_RANK_TIE` and `MEDIAPIPE_CANDIDATE_TIE`.
 
 The reference wheel does not run Hand Landmarker, Gesture Recognizer, Pose
-Landmarker or Face Detector on Linux's GPU. `--c-api-tasks` builds
+Landmarker, Face Detector, Holistic Landmarker or Image Embedder on Linux's
+GPU. `--c-api-tasks` builds
 `tool/android_gpu_reference/android_gpu_reference.c` against the pinned Linux
 library and runs it on the CPU and the GPU of the same host, and
 `test/linux_c_api_gpu_test.dart` compares the package with that output: the
 same library through Google's C API, so they agree within 0.0001 and a pixel.
 This is the Android GPU check's method (`test/fixtures/android_gpu/`).
+
+Pose Landmarker's segmentation masks are compared the same way: with
+`pose-masks` the program runs Pose Landmarker again with its masks and
+prints each mask's size, minimum, maximum and mean, and the samples the
+package's suites take (every 17th row, every 19th column), on the CPU and on
+the GPU. The Android references were made without that argument. On macOS
+the reference wheel has no Metal masks, so `test/landmark_tasks_test.dart`
+checks them without a reference (`VISION_TASKS_STATUS.md`, [d]).
 
 This validates equivalence to the official task on the tested host. It is not a
 claim of bit-identical GPU output across hardware/drivers, universal model

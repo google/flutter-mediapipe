@@ -1,8 +1,12 @@
-/// The CPU thread count each task asks Google's runtime for by default.
+/// The CPU thread count each task's measurements suggest. Since 0.6.1 no
+/// task asks for it by default: an app that sets no count gets Google's own
+/// default (0), as with Google's Python API. 0.6.0 asked for it.
 library;
 
 /// How many CPU threads a task's model gains from, measured on MediaPipe
-/// 1.3.0 (Linux and Windows x64 and arm64, macOS arm64; Dec 2026).
+/// 1.3.0 (Linux and Windows x64 and arm64, macOS arm64; Dec 2026). What an
+/// app can pass as `cpuNumThreads`; the package does not apply it since
+/// 0.6.1.
 enum CpuThreadProfile {
   /// Leave the count to Google's runtime (0). For tasks that gain nothing
   /// from more threads (Image Segmenter, Decision Maker), tasks whose tiny
@@ -22,7 +26,7 @@ enum CpuThreadProfile {
 
   const CpuThreadProfile(this.cap);
 
-  /// The most threads the default asks for; 0 leaves it to Google.
+  /// The most threads the measurements suggest; 0 leaves it to Google.
   final int cap;
 }
 
@@ -37,10 +41,13 @@ void checkCpuNumThreads(int? threads) {
   }
 }
 
-/// The `cpu_num_threads` a task sends Google: [requested] when the app set
-/// one, otherwise half the [processors] (the physical cores on most
-/// machines, and room for the app's own threads and a second task), at
-/// least 1 and at most the [profile]'s cap; 0 for [CpuThreadProfile.runtime].
+/// The `cpu_num_threads` the measurements suggest for a task: [requested]
+/// when the app set one, otherwise half the [processors] (the physical cores
+/// on most machines, and room for the app's own threads and a second task),
+/// at least 1 and at most the [profile]'s cap; 0 for
+/// [CpuThreadProfile.runtime]. 0.6.0 sent this by default. Since 0.6.1 a
+/// task sends 0 when the app set no count (`nativeCpuNumThreads`), and this
+/// is the count to pass as `cpuNumThreads` for 0.6.0's speed.
 int defaultCpuNumThreads(
   CpuThreadProfile profile, {
   required int processors,

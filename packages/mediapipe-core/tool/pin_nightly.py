@@ -101,6 +101,19 @@ SENTENCES = {
     ],
     'packages/mediapipe-core/lib/src/capabilities/task_capabilities.dart': [
         '/// {version} per-family libraries (its {kind} build of {long}) on',
+        "const _nativeRuntimeVersion = '{tag}';",
+    ],
+    'packages/mediapipe-task-decision/test/decision_unit_test.dart': [
+        "const _nativeRuntimeVersion = '{tag}';",
+    ],
+    'packages/mediapipe-task-retrieval/test/retrieval_unit_test.dart': [
+        "const _nativeRuntimeVersion = '{tag}';",
+    ],
+    'packages/mediapipe-task-text/test/capabilities_test.dart': [
+        "const _nativeRuntimeVersion = '{tag}';",
+    ],
+    'packages/mediapipe-task-vision/test/capabilities_test.dart': [
+        "const _nativeRuntimeVersion = '{tag}';",
     ],
     'packages/mediapipe-core/lib/src/native_assets/reference_wheels.dart': [
         "(`familyRuntimeVersion`, Google's {version} {kind} of {day}).",

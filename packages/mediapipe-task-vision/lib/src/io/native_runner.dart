@@ -2,9 +2,6 @@
 /// classes reach it through `runner/native_tasks.dart`.
 library;
 
-import 'dart:io';
-
-import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/platform_interface.dart' show requireDelegate;
 
 import '../capabilities.dart';
@@ -94,23 +91,3 @@ NativeVisionTask<ImageEmbedderResult> nativeImageEmbedder(
 NativeVisionTask<ImageSegmenterResult> nativeImageSegmenter(
   ImageSegmenterOptions options,
 ) => NativeImageSegmenter(options);
-
-/// Refuses pose masks on the desktop GPUs where Google's runtime cannot
-/// produce them, with the reason.
-void validatePoseMasks(PoseLandmarkerOptions options) {
-  if ((Platform.isMacOS || Platform.isLinux) &&
-      options.delegate == Delegate.gpu &&
-      options.outputSegmentationMasks) {
-    // Metal fails on the first frame; OpenGL ES returns 8-bit RGBA images
-    // where the API promises float confidences.
-    throw UnsupportedError(
-      Platform.isMacOS
-          ? 'Google\'s macOS runtime cannot initialize the pose '
-                'segmentation mask upsampler on Metal. Request masks on the '
-                'CPU, or landmarks alone on the GPU.'
-          : 'Google\'s Linux runtime returns pose masks on OpenGL ES as '
-                '8-bit RGBA images, not float confidences. Request masks on '
-                'the CPU, or landmarks alone on the GPU.',
-    );
-  }
-}

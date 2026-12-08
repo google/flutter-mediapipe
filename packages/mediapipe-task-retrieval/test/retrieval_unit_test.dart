@@ -54,6 +54,10 @@ final class _FakeBackend implements RetrievalBackend {
 
 const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
+// Google's pinned C libraries, named so tool/pin_nightly.py moves it with
+// the pin.
+const _nativeRuntimeVersion = '1.3.0';
+
 void main() {
   test(
     '32-bit Android refuses the retrieval tasks, their models need 64-bit',
@@ -321,7 +325,7 @@ void main() {
           ),
         ]) {
           expect(capabilities.supportedDelegates, {Delegate.cpu}, reason: os);
-          expect(capabilities.runtimeVersion, '1.2.3');
+          expect(capabilities.runtimeVersion, _nativeRuntimeVersion);
           expect(
             capabilities.unavailableReasons[Delegate.gpu],
             contains('CPU'),

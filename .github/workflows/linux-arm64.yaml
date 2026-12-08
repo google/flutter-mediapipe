@@ -29,6 +29,14 @@ jobs:
         with:
           python: 'false'
           linux-profile: ffi
+      # What the two hook suites below bundle, so no test waits on Google's
+      # archive: a live download outlasted a test's 30 s here (2026-12-03).
+      - uses: ./.github/actions/hook-runtimes
+        with:
+          runtimes: >-
+            text/linux/arm64 text/windows/arm64
+            vision/linux/x64 vision/linux/arm64 vision/windows/x64
+            vision/windows/arm64 vision/android/arm64
       - name: Core's hooks and native library tests
         working-directory: packages/mediapipe-core
         run: flutter pub get && dart test test/native_assets --reporter expanded

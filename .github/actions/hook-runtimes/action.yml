@@ -1,0 +1,55 @@
+name: Copy Google's libraries for the hook tests
+description: >-
+  Writes the per-family libraries a job's hook tests bundle to
+  build/split-runtimes-source, named by SHA-256, where core's
+  family_runtimes_test.dart and vision's vision_hook_test.dart read them
+  instead of downloading Google's archive inside a test. The files come from
+  the cache, else from Google's archive through core's verified download
+  (tool/prefill_runtimes.dart), each checked against its pin. A live download
+  inside vision's hook test outlasted the test's 30 s on Linux arm64 on main
+  (add173ba, 2026-12-03).
+inputs:
+  runtimes:
+    description: >-
+      Every library the job's hook tests bundle, as family/target,
+      space-separated. The tests read only this folder once it exists, so a
+      missing one fails them.
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        RUNTIMES: ${{ inputs.runtimes }}
+      run: |
+        set -- $RUNTIMES
+        list="$*"
+        list="${list// /+}"
+        echo "list=${list//\//-}" >> "$GITHUB_OUTPUT"
+    # Keyed by the pins and the list, so a new build is a new entry. Only main
+    # saves, as with the models: a pull request reads main's.
+    - if: ${{ github.event_name == 'pull_request' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: build/split-runtimes-source
+        key: hook-runtimes-${{ runner.os }}-${{ hashFiles('packages/mediapipe-core/lib/src/native_assets/family_runtimes.dart') }}-${{ steps.key.outputs.list }}
+    - if: ${{ github.event_name != 'pull_request' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: build/split-runtimes-source
+        key: hook-runtimes-${{ runner.os }}-${{ hashFiles('packages/mediapipe-core/lib/src/native_assets/family_runtimes.dart') }}-${{ steps.key.outputs.list }}
+    # Checks what the cache gave and fetches only what is missing or changed.
+    # When Google's archive cannot be reached even so, the folder goes, and
+    # the tests download for themselves within their own time limits.
+    - name: Copy the libraries, checked against their pins
+      shell: bash
+      working-directory: packages/mediapipe-core
+      env:
+        RUNTIMES: ${{ inputs.runtimes }}
+      run: |
+        source="$GITHUB_WORKSPACE/build/split-runtimes-source"
+        if ! { flutter pub get > /dev/null && dart run tool/prefill_runtimes.dart "$source" $RUNTIMES; }; then
+          echo "::warning::Google's libraries for the hook tests could not be copied; the tests download them."
+          rm -rf "$source"
+        fi

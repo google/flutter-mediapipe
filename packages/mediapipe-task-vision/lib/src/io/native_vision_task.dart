@@ -27,8 +27,9 @@ import 'native_vision_image.dart';
 ///
 /// [officialGpu] marks a task whose GPU path is validated on Google's official
 /// Linux, iOS and Android too; other tasks allow GPU on macOS only.
-/// [threads] is the task's measured CPU thread profile, which picks
-/// `cpu_num_threads` when the app leaves [TaskOptions.cpuNumThreads] null.
+/// [threads] is the task's measured CPU thread profile. Since 0.6.1 it
+/// decides nothing: `cpu_num_threads` is 0, Google's own default, when the
+/// app leaves [TaskOptions.cpuNumThreads] null.
 void setVisionBaseOptions(
   Arena arena,
   mp.MpBaseOptions base,

@@ -180,7 +180,7 @@ void main() {
         },
       );
     }
-  });
+  }, timeout: _download);
 
   test(
     "Android bundles Google's vision library like every native target",
@@ -205,6 +205,7 @@ void main() {
         },
       );
     },
+    timeout: _download,
   );
 
   test('Android below API 28 names the minSdk fix', () {
@@ -244,3 +245,8 @@ void main() {
     );
   });
 }
+
+/// The tests that bundle Google's libraries download them from Google's
+/// archive when `source` is null: each up to 3 attempts of 60 s, as core's
+/// verified download allows, which the default 30 s would cut short.
+const _download = Timeout(Duration(minutes: 5));

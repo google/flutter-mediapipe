@@ -109,7 +109,9 @@ async function launch(deviceCount = 2, useFile = true) {
   } : {
     // Hosted Linux has no GPU. Permit Mesa's software WebGL context for the
     // official CPU task's image upload/preprocessing (not GPU inference).
-    firefoxUserPrefs: process.platform === 'linux' ? {'webgl.force-enabled': true} : {},
+    // Google's runtime refuses Mesa's renderer name from 1.3.0-rc.20261119 on ("GPU emulation detected"), and its CPU path then aborts in gl_context.cc.
+    firefoxUserPrefs: process.platform === 'linux' ? {'webgl.force-enabled': true,
+      'webgl.override-unmasked-renderer': 'Generic Renderer', 'webgl.override-unmasked-vendor': 'Generic Vendor'} : {},
   };
   options.headless = argumentsMap.headed !== 'true';
   const browser = keepLocal(await ({chromium, firefox, webkit}[browserName]).launch(options), base);
@@ -1383,8 +1385,9 @@ async function speechChecks() {
     transcriber.resampled = segments(await task.transcribe(await decode('speech_48000_hz_mono.wav')));
     task.close();
 
-    // Google's 1.2.3 browser runtime gives UTF-16 indices, as the package
-    // does; 1.2.2 gave UTF-8 byte offsets. Each must slice out its word.
+    // Google's browser runtime gives UTF-16 indices from 1.2.3 on, as the
+    // package does; 1.2.2 gave UTF-8 byte offsets. Each must slice out its
+    // word.
     const index = (text, w) => {
       if (text.slice(w.startChar, w.endChar) !== w.word) {
         throw new Error(`official ${JSON.stringify(w)} does not slice ${JSON.stringify(text)}`);

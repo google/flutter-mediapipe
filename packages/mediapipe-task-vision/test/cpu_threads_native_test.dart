@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 
-// The CPU thread default (null: half this machine's processors, at most the
-// task's cap) and the largest default any task asks for (4) give the results
-// of one thread. Three tasks are bit identical at any thread count on
+// The CPU thread default (null: Google's own, which is one thread on
+// desktops, since 0.6.1; 0.6.0 sent half the processors, at most the task's
+// 2 or 4) and the most threads the measurements suggest for any task (4)
+// give the results of one thread. Three tasks are bit identical at any
+// thread count on
 // MediaPipe 1.3.0; the landmark tasks and the Object Detector change in the
 // low bits with more than one thread, so they keep CPU tolerances of the
 // reference tests: object_detector_test's (boxes within 1 pixel, scores

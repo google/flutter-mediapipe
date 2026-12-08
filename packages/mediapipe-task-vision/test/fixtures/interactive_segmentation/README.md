@@ -16,11 +16,12 @@ histories and native/API/model provenance. The models are never modified.
 The package loads Google's 1.3.0 C library, and the suite compares its masks
 with `mediapipe-1.3.0/`, not with the 1.2.3 masks below: 1.3.0 runs the
 model's hybrid int8 convolutions on XNNPACK instead of TensorFlow Lite's
-builtin kernels, so every desktop mask changed (blank most of all). No 1.3.0
-Python wheel exists, so these come from the C library itself, through the
-package, with no change to the model or the inputs: run the stateful CPU test
-with `MEDIAPIPE_IS_GOLDEN_DUMP` set to an empty folder on the host the set is
-for, then `tool/pack_interactive_segmenter_goldens.py --set <name> <folder>`.
+builtin kernels, so every desktop mask changed (blank most of all). They were
+made before PyPI had a 1.3.0 Python wheel, so they come from the C library
+itself, through the package, with no change to the model or the inputs: run
+the stateful CPU test with `MEDIAPIPE_IS_GOLDEN_DUMP` set to an empty folder
+on the host the set is for, then
+`tool/pack_interactive_segmenter_goldens.py --set <name> <folder>`.
 
 XNNPACK's results depend on the CPU, so `goldens.json` picks a set and a
 tolerance for each host by `Abi.current()`, and records where each set was

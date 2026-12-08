@@ -96,7 +96,9 @@ const browser = await ({chromium, firefox, webkit}[browserName]).launch({
   ...(browserName === 'firefox' ? {firefoxUserPrefs: {
     'media.navigator.streams.fake': true,
     'media.navigator.permission.disabled': true,
-    ...(linux ? {'webgl.force-enabled': true} : {}),
+    // Google's runtime refuses Mesa's renderer name from 1.3.0-rc.20261119 on ("GPU emulation detected"), and its CPU path then aborts in gl_context.cc.
+    ...(linux ? {'webgl.force-enabled': true,
+      'webgl.override-unmasked-renderer': 'Generic Renderer', 'webgl.override-unmasked-vendor': 'Generic Vendor'} : {}),
   }} : {}),
 });
 keepLocal(browser, base);

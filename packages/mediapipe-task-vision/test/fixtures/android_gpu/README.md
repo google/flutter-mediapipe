@@ -2,10 +2,10 @@
 
 Google's own outputs for Hand Landmarker, Gesture Recognizer, Pose Landmarker
 and Face Detector on Android, on the CPU (`cpu.json`) and the GPU
-(`gpu.json`). Google publishes no official 1.3.0 Android SDK and its Python
-wheel has no Android build, so these come from Google's 1.3.0 C API alone, the
-way `tool/prepare_gpu_reference.py` makes same-host references on Linux and
-macOS:
+(`gpu.json`). They were made before Google published its 1.3.0 Android SDK,
+and its Python wheel has no Android build, so they come from Google's 1.3.0 C
+API alone, the way `tool/prepare_gpu_reference.py` makes same-host references
+on Linux and macOS:
 
 - the program is `tool/android_gpu_reference/android_gpu_reference.c` (no Dart
   and no package code), built with the NDK by

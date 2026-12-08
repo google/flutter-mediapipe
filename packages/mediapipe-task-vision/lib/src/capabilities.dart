@@ -124,18 +124,27 @@ TaskCapabilities gestureRecognizerCapabilitiesForPlatform(
 Future<TaskCapabilities> queryHolisticLandmarkerCapabilities() async =>
     holisticLandmarkerCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Holistic Landmarker runs on the CPU where Face Landmarker does; its GPU
-/// runs in browsers only, since Google's libraries cannot open its face
-/// blendshapes model on a desktop, iPhone or Android GPU.
+/// Holistic Landmarker runs on the CPU where Face Landmarker does, and on
+/// the GPU on Linux x64 and arm64 and in browsers. On Linux, Google's 1.3.0
+/// library runs its graph on LiteRT's GPU accelerator, with the face
+/// blendshapes model on the CPU (since its October 2026 fix), and CI
+/// compares it with Google's own C API output on the same host. Its pose
+/// landmarks are Pose Landmarker's, from the same pose model, delegate for
+/// delegate. Google's libraries failed to open its face blendshapes model on
+/// macOS, iPhone and Android GPUs when each was last tested, in September
+/// and October 2026, and those were not tested again (footnote e of
+/// tool/VISION_TASKS_STATUS.md).
 TaskCapabilities holisticLandmarkerCapabilitiesForPlatform(
   TaskPlatform platform,
 ) => _visionTaskCapabilities(
   platform,
   'HolisticLandmarker',
   webAdapter: holisticLandmarkerBackendFactory != null,
+  linuxGpu: true,
   desktopGpuGap:
-      'Google\'s desktop runtimes cannot open its face blendshapes model on '
-      'GPU.',
+      'Google\'s macOS runtime failed to open its face blendshapes model on '
+      'the GPU when last tested (MediaPipe 1.1.0), and macOS was not tested '
+      'again with 1.3.0.',
   iosGpuGap:
       'Google\'s iOS library cannot open its face blendshapes model on the '
       'GPU.',
@@ -266,14 +275,18 @@ TaskCapabilities imageClassifierCapabilitiesForPlatform(
 Future<TaskCapabilities> queryImageEmbedderCapabilities() async =>
     imageEmbedderCapabilitiesForPlatform(await currentTaskPlatform());
 
-/// Image Embedder runs where Face Landmarker does, except on the Linux GPU.
+/// Image Embedder runs where Face Landmarker does. On Linux's GPU, Google's
+/// 1.3.0 library runs it on LiteRT's GPU accelerator, and CI compares it with
+/// Google's own C API output on the same host; Google's 1.0.1 Linux runtime,
+/// on TensorFlow Lite's OpenGL ES delegate, aborted there (footnote f of
+/// tool/VISION_TASKS_STATUS.md).
 TaskCapabilities imageEmbedderCapabilitiesForPlatform(TaskPlatform platform) =>
     _visionTaskCapabilities(
       platform,
       'ImageEmbedder',
       webAdapter: imageEmbedderBackendFactory != null,
+      linuxGpu: true,
       macosGpu: true,
-      desktopGpuGap: 'Google\'s Linux runtime aborts on GPU.',
     );
 
 /// Describe the package's stateful MagicTouch support on this process platform.
@@ -312,14 +325,22 @@ TaskCapabilities interactiveSegmenterCapabilitiesForPlatform(
           'InteractiveSegmenter requires macOS arm64, Linux x64 or arm64, iOS, '
           "Android, or the web adapter package. Google's Windows library "
           'runs it too slowly to offer.',
-      Delegate.gpu: platform.operatingSystem == 'macos'
-          ? 'The official MediaPipe macOS GPU stroke shader requests GLSL 330 in '
-                'an OpenGL 2.1 context and fails to compile. Confirmed on both '
-                'the 1.0.0 and 1.0.1 official runtimes, so it is not fixed by '
-                'changing version. Metal itself is fine; only GL-shader '
-                'calculators are affected. This task supports CPU only.'
-          : 'Interactive Segmenter GPU runs in browsers only; elsewhere it '
-                'supports CPU only.',
+      Delegate.gpu: switch (platform.operatingSystem) {
+        'macos' =>
+          'The official MediaPipe macOS GPU stroke shader requests GLSL 330 in '
+              'an OpenGL 2.1 context and fails to compile. Confirmed on both '
+              'the 1.0.0 and 1.0.1 official runtimes, so it is not fixed by '
+              'changing version. Metal itself is fine; only GL-shader '
+              'calculators are affected. This task supports CPU only.',
+        'linux' =>
+          'Interactive Segmenter GPU runs in browsers only; elsewhere it '
+              'supports CPU only. Google\'s 1.3.0 Linux GPU path returns '
+              'different masks from its CPU for negative drags, unfinished '
+              'lassos and a lasso with a negative stroke.',
+        _ =>
+          'Interactive Segmenter GPU runs in browsers only; elsewhere it '
+              'supports CPU only.',
+      },
     },
   );
 }

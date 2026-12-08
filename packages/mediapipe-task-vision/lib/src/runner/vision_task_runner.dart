@@ -53,16 +53,14 @@ final class VisionTaskRunner<R> {
 
   /// Resolves the model, then opens the task: through [backend] where the
   /// web plugin registered one (browsers), else on Google's
-  /// native runtime after [capabilities] admits the delegate and [validate]
-  /// passes, with [native] creating the task on a worker. [name] appears in
-  /// errors.
+  /// native runtime after [capabilities] admits the delegate, with [native]
+  /// creating the task on a worker. [name] appears in errors.
   static Future<VisionTaskRunner<R>> open<R, O extends VisionTaskOptions>(
     O options, {
     required String name,
     required VisionBackendFactory<R, O>? backend,
     required NativeVisionTask<R> Function(O) native,
     Future<TaskCapabilities> Function()? capabilities,
-    void Function()? validate,
   }) async {
     await resolveTaskModel(options);
     if (backend != null) {
@@ -75,7 +73,6 @@ final class VisionTaskRunner<R> {
     if (capabilities != null) {
       requireDelegate(await capabilities(), options.delegate);
     }
-    validate?.call();
     return VisionTaskRunner._(
       null,
       await openNativeTask(options, native, name),

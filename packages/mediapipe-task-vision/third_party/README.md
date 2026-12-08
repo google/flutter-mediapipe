@@ -24,7 +24,7 @@ drawing topology, keeping every edge and its order.
 
 ## Notices
 
-Google's `LICENSE` and `NOTICE` for the bundled library are the ones its 1.2.3
+Google's `LICENSE` and `NOTICE` for the bundled library are the ones its 1.3.0
 release build ships with every family, which `mediapipe_core` carries once
 (`mediapipe_core/third_party/`). This package keeps a copy of that `NOTICE` at
 its root.

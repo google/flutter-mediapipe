@@ -10,6 +10,10 @@ TaskPlatform _platform(String os, String arch, [String? version]) =>
 
 const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
+// Google's pinned C libraries, named so tool/pin_nightly.py moves it with
+// the pin.
+const _nativeRuntimeVersion = '1.3.0';
+
 void main() {
   test('32-bit Android refuses Decision Maker, its models need 64-bit', () {
     final capabilities = decisionMakerCapabilitiesForPlatform(_arm32);
@@ -238,7 +242,7 @@ void main() {
           _platform(os, arch, version),
         );
         expect(capabilities.supportedDelegates, {Delegate.cpu}, reason: os);
-        expect(capabilities.runtimeVersion, '1.2.3', reason: os);
+        expect(capabilities.runtimeVersion, _nativeRuntimeVersion, reason: os);
       }
       expect(
         decisionMakerCapabilitiesForPlatform(

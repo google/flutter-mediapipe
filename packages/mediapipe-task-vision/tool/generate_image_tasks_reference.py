@@ -30,7 +30,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--delegate', choices=['cpu', 'gpu'], default='cpu')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'test/fixtures/image_tasks')
-    # Google's Linux 1.0.1 runtime aborts the embedder on GPU.
+    # GPU references leave the embedder out on Linux: the reference wheel
+    # predates Google's 1.3.0 library, which runs it on LiteRT's GPU
+    # accelerator (the 1.0.1 wheel aborted it on OpenGL ES), so
+    # test/linux_c_api_gpu_test.dart compares the package's Linux GPU embedder
+    # with Google's 1.3.0 C API instead (VISION_TASKS_STATUS.md, [f]).
     parser.add_argument('--tasks', default=','.join(MODELS),
                         help='Comma-separated subset of ' + ', '.join(MODELS))
     args = parser.parse_args()

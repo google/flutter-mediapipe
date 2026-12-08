@@ -13,7 +13,7 @@ import 'package:mediapipe_core/web_task_bridge.dart';
 import 'speech_runners.dart';
 import 'speech_types.dart';
 
-/// Opens Google's Audio Transcriber on a worker. Google's 1.2.3 browser
+/// Opens Google's Audio Transcriber on a worker. Google's 1.3.0 browser
 /// runtime has no cache directory option, so `cacheDirectory` is not sent.
 Future<AudioTranscriberRunner> openWebAudioTranscriber(
   AudioTranscriberOptions options,
@@ -26,7 +26,7 @@ Future<AudioTranscriberRunner> openWebAudioTranscriber(
   }),
 );
 
-/// Opens Google's Text to Speech on a worker. Google's 1.2.3 browser runtime
+/// Opens Google's Text to Speech on a worker. Google's 1.3.0 browser runtime
 /// has no cache directory option, so `cacheDirectory` is not sent.
 Future<TextToSpeechRunner> openWebTextToSpeech(
   TextToSpeechOptions options,
@@ -180,7 +180,7 @@ final class _WebTextToSpeech implements TextToSpeechRunner {
         ..['voiceId'] = _optional(voiceId)?.toJS
         ..['locale'] = _optional(locale)?.toJS;
 
-  /// Google's 1.2.3 browser runtime gives UTF-16 indices, as its
+  /// Google's browser runtime gives UTF-16 indices from 1.2.3 on, as its
   /// WordTimestamp documents, where 1.2.2 gave UTF-8 byte offsets; they
   /// are kept within the [length] of the text.
   TextToSpeechResult _audio(JSObject reply, int length) {

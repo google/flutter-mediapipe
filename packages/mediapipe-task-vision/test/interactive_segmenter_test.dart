@@ -73,8 +73,8 @@ VisionImage input(String kind, {int padding = 0, bool bgra = false}) {
   );
 }
 
-/// Google's 1.3.0 masks for this host, from its C library (no 1.3.0 wheel
-/// exists): see fixtures/interactive_segmentation/README.md.
+/// Google's 1.3.0 masks for this host, from its C library (made before PyPI
+/// had a 1.3.0 wheel): see fixtures/interactive_segmentation/README.md.
 const goldens = '$fixtures/mediapipe-1.3.0';
 late Map<String, dynamic> golden;
 
@@ -382,7 +382,8 @@ void main() {
         'MpStrokesC': sizeOf<mp.MpStrokes>(),
       };
       // The 1.2.3 wheel's sizes, except where Google's 1.3.0 headers grew
-      // the base options by 64 bytes (clang: no 1.3.0 wheel is on PyPI yet).
+      // the base options by 64 bytes (clang, from before PyPI had a 1.3.0
+      // wheel).
       // The 1.2.3 fields keep their offsets.
       const since130 = {
         'MpBaseOptionsC': 144,

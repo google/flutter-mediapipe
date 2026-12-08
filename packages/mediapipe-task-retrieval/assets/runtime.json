@@ -1,7 +1,7 @@
 {
   "package": "@mediapipe/tasks-retrieval",
-  "version": "1.2.3",
-  "integrity": "lsSlcgSUFrgLMfqaKlcXF06mOFcteCmOjrBBteeOSVxwLodZ1jkzFD0pINHVHihZnq1XVBpyK/ckwIWtrF889A==",
+  "version": "1.3.0",
+  "integrity": "brDsg7b474k1+T6d5SbokNZAH/hT1wgC7loAqbdFHEiGPigJmUsxPmz3FPf3HwS56kJM0RUXNtIkcpgimTgNug==",
   "files": [
     "retrieval_bundle.mjs",
     "wasm/retrieval_wasm_internal.js",
@@ -10,10 +10,10 @@
     "wasm/retrieval_wasm_module_internal.wasm"
   ],
   "sha384": {
-    "retrieval_bundle.mjs": "7zEsCrb7tZRLEScOmP326C+D9ussklKyr4LJgJ9cuZoJ1Oc7pqu0dK9kjnQyWzKA",
-    "wasm/retrieval_wasm_internal.js": "x/4d6+CgXfNH7Xwv7n0ILLR747tP39+DSru4SzFqYtUpz2h+WlI+7mQYVz+U3Ycy",
-    "wasm/retrieval_wasm_internal.wasm": "/OVDsy9uYxO4D2Mqpw9DG7jWFk8UOIAAsyRQyqQj9lz827GlbYVwgIJEkAd13/sS",
-    "wasm/retrieval_wasm_module_internal.js": "T+3xVKgCm2Ki5y6Sd+Lh1pwaph3Es4wBW8usXXsFpavLSFziMEVLKvjgNIXg7ok0",
-    "wasm/retrieval_wasm_module_internal.wasm": "NNJqvBwYEKIkHVFxZXRxTM4mLCwtJ2DAICISG11vvU6Q6ipxWHO16WXKvNrk5950"
+    "retrieval_bundle.mjs": "g2R0KlfaHbLWQwLItY2EY2vJO6DjKHNnafsMi1VSVLkV2Zs+yLUDyT054r5cguXw",
+    "wasm/retrieval_wasm_internal.js": "hGMMlQrBPcyidle4zpo8SfJbdejkb6/32u3QfCVrMWrKiLvgn9X0aylRcEYK+pMW",
+    "wasm/retrieval_wasm_internal.wasm": "/RrEtqpuyGdkEakFzp6W43ZCgAk+8y6WD0mWRxV7PEAM5Kz2KY1x6cwS1AcEIUzz",
+    "wasm/retrieval_wasm_module_internal.js": "N6MlXnFXzikG3e37XnLFBxbC6vQvKmAQxBAmRDbEORouvaYMf7ABvgcT9SHl4zLY",
+    "wasm/retrieval_wasm_module_internal.wasm": "EsORp+AVGhfEDiRmLe+Au+FzDIBWg3Qsy7Rvsy/VFCY/NwdrWJ8OApLaIDvcZgpq"
   }
 }

@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:test/test.dart';
 import 'support/face_reference.dart';
+import 'support/pose_masks.dart';
 import 'support/vision_fixture.dart';
 
 const _fixtures = 'test/fixtures/landmark_tasks';
@@ -222,6 +223,80 @@ void main() {
       });
     }
   }, skip: _gpuSkip);
+  // The reference wheel predates Google's 1.3.0 fix for Pose's Metal masks,
+  // so no GPU reference holds them (prepare_gpu_reference.py passes
+  // --no-pose-masks). The GPU's masks are checked for what a mask of this
+  // image must be on any delegate, in IMAGE and VIDEO mode. Their distance
+  // from the CPU reference's mask is reported, as pose/gpu/mask_*_vs_cpu in
+  // MEDIAPIPE_REFERENCE_DELTAS, and not bounded: one run has measured it, on
+  // GitHub's macOS arm64 runner (the mean 0.00005 apart, the largest sample
+  // difference 0.50 on the silhouette's edge; VISION_TASKS_STATUS.md, [d]),
+  // too few to set a bound from. Linux compares its GPU's masks with
+  // Google's C API (linux_c_api_gpu_test.dart).
+  test(
+    'pose masks on the GPU, IMAGE and VIDEO',
+    () async {
+      Map<String, dynamic> cpuCase(String input) => cases.firstWhere(
+        (c) =>
+            c['task'] == 'pose' &&
+            c['input'] == input &&
+            c['file'] == 'pose.jpg' &&
+            c['timestamp_ms'] == null,
+      );
+      final expected = cpuCase('file');
+      final task = await PoseLandmarker.create(
+        PoseLandmarkerOptions(
+          modelPath: _models['pose']!.$1,
+          delegate: Delegate.gpu,
+          outputSegmentationMasks: true,
+        ),
+      );
+      try {
+        final result = await task.detect(_image(expected));
+        expectPoseMask(result);
+        final mask = _mask(result.segmentationMasks!.single);
+        final official =
+            ((expected['result'] as Map)['segmentation_masks'] as List).single
+                as Map;
+        expect(
+          (mask['width'], mask['height']),
+          (official['width'], official['height']),
+        );
+        for (final name in ['minimum', 'maximum', 'mean']) {
+          recordReferenceDelta(
+            'pose',
+            'gpu',
+            'mask_${name}_vs_cpu',
+            'segmentation_masks[0].$name',
+            mask[name] as num,
+            official[name] as num,
+          );
+        }
+        final samples = mask['samples'] as List;
+        final officialSamples = official['samples'] as List;
+        expect(samples, hasLength(officialSamples.length));
+        for (var i = 0; i < samples.length; i++) {
+          recordReferenceDelta(
+            'pose',
+            'gpu',
+            'mask_samples_vs_cpu',
+            'segmentation_masks[0].samples[$i]',
+            samples[i] as num,
+            officialSamples[i] as num,
+          );
+        }
+        final blank = await task.detect(_image(cpuCase('blank')));
+        expect(blank.poseLandmarks, isEmpty);
+        expect(blank.segmentationMasks, isNull);
+      } finally {
+        await task.dispose();
+      }
+      await expectPoseMasksInVideo(_models['pose']!.$1, Delegate.gpu);
+    },
+    skip:
+        _gpuSkip ??
+        (_selectedTasks.contains('pose') ? null : 'Pose is not selected'),
+  );
   test('Linux offers Hand, Gesture and Pose the GPU', () async {
     for (final capabilities in [
       await queryHandLandmarkerCapabilities(),

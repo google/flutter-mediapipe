@@ -74,7 +74,3 @@ NativeVisionTask<ImageEmbedderResult> nativeImageEmbedder(
 NativeVisionTask<ImageSegmenterResult> nativeImageSegmenter(
   ImageSegmenterOptions options,
 ) => _unavailable();
-
-/// Pose masks on desktop GPUs are refused by the native runtime; browsers
-/// draw them on WebGL, so nothing to check here.
-void validatePoseMasks(PoseLandmarkerOptions options) {}

@@ -170,6 +170,14 @@ def runtime_versions(problems):
     # report core's tasksRuntimeVersionOn.
     core = read('packages/mediapipe-core/lib/src/capabilities/task_capabilities.dart')
     web = re.search(r"_webRuntimeVersion = '([^']+)'", core).group(1)
+    # The native libraries' version, which the capability queries report,
+    # is the pinned one.
+    native = re.search(r"_nativeRuntimeVersion = '([^']+)'", core).group(1)
+    runtimes = read('packages/mediapipe-core/lib/src/native_assets/family_runtimes.dart')
+    pinned = re.search(r"^const familyRuntimeVersion = '([^']+)';", runtimes, re.M).group(1)
+    if native != pinned:
+        problems.append(f'core: capabilities report native runtime {native}, '
+                        f'family_runtimes.dart pins {pinned}')
     for family, folder in task_families().items():
         capabilities = (PACKAGES / folder / 'lib/src/capabilities.dart').read_text(
             encoding='utf-8')
