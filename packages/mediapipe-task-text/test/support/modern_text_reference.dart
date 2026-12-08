@@ -63,9 +63,13 @@ const _since123 = <String, Map<String, Object>>{
     },
   },
   '_MpTextEmbedderOptionsC': {
-    'size': 152,
+    'size': 160,
     'alignment': 8,
-    'offsets': {'base_options': 0, 'embedder_options': 144},
+    'offsets': {
+      'base_options': 0,
+      'embedder_options': 144,
+      'sentence_piece_model_path': 152,
+    },
   },
   '_MpTextProofreaderOptionsC': {
     'size': 168,
