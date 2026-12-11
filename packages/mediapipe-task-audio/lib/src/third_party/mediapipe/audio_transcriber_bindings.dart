@@ -32,6 +32,9 @@ final class MpAudioTranscriberOptions extends Struct {
 
   /// Nullable.
   external Pointer<Char> cacheDir;
+
+  /// Nullable. Optional BCP-47 language tag; mutually exclusive with [prompt].
+  external Pointer<Char> language;
 }
 
 /// 32 bytes.
