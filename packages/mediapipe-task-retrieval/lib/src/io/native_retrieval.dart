@@ -238,8 +238,6 @@ final class NativeUniversalEmbedder
             ..databasePath = string(request['databasePath'] as String?)
             ..embeddingDimension = request['embeddingDimension']! as int
             ..embedder = _handle
-            ..textEmbedder = nullptr
-            ..imageEmbedder = nullptr
             ..chunkSize = request['chunkSize']! as int
             ..chunkOverlap = request['chunkOverlap']! as int
             ..chunkingMode = ChunkingMode.values

@@ -29,7 +29,7 @@ final _sizes =
 const _since123 = {
   'MpUniversalEmbedderOptions': 184,
   'MpBaseOptions': 144,
-  'MpSemanticRetrieverOptions': 200,
+  'MpSemanticRetrieverOptions': 184,
   'MpUniversalEmbedderPart': 24,
 };
 
@@ -76,7 +76,7 @@ void main() {
     expect(sizeOf<mp.MpBaseOptions>(), 144);
     expect(
       sizeOf<mp.MpSemanticRetrieverOptions>() - sizeOf<mp.MpBaseOptions>(),
-      56,
+      40,
     );
   });
   test('every bound struct is checked', () {

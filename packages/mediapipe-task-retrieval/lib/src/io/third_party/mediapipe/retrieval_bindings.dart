@@ -138,8 +138,6 @@ final class MpSemanticRetrieverOptions extends Struct {
   @Int32()
   external int embeddingDimension;
   external Pointer<Void> embedder;
-  external Pointer<Void> textEmbedder;
-  external Pointer<Void> imageEmbedder;
   @Int32()
   external int chunkSize;
   @Int32()
