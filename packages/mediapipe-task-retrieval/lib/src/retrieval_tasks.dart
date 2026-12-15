@@ -103,15 +103,74 @@ final class UniversalEmbedder {
     );
   }
 
-  /// The embedding of mono PCM [audioData], at the rate the model expects.
-  Future<UniversalEmbedderResult> embedAudio(Float32List audioData) async {
+  /// The embedding of PCM [audioData].
+  ///
+  /// When [sampleRateHz] is omitted, [audioData] is assumed to be mono PCM at
+  /// the rate the model expects. When [sampleRateHz] is provided, interleaved
+  /// PCM samples are downmixed to mono and resampled automatically;
+  /// [numChannels] defaults to 1.
+  Future<UniversalEmbedderResult> embedAudio(
+    Float32List audioData, {
+    double? sampleRateHz,
+    int? numChannels,
+  }) async {
     if (audioData.isEmpty) {
       throw ArgumentError.value(audioData, 'audioData', 'Must not be empty.');
+    }
+    if (sampleRateHz == null && numChannels != null) {
+      throw ArgumentError.value(
+        numChannels,
+        'numChannels',
+        'Supply sampleRateHz when specifying numChannels.',
+      );
+    }
+    if (sampleRateHz != null) {
+      if (!sampleRateHz.isFinite ||
+          sampleRateHz < 1000 ||
+          sampleRateHz > 384000) {
+        throw ArgumentError.value(
+          sampleRateHz,
+          'sampleRateHz',
+          'Must be finite and within [1000, 384000] Hz.',
+        );
+      }
+      final channels = numChannels ?? 1;
+      if (channels < 1 || channels > 32) {
+        throw ArgumentError.value(
+          channels,
+          'numChannels',
+          'Must be within [1, 32].',
+        );
+      }
+      if (audioData.length % channels != 0) {
+        throw ArgumentError.value(
+          audioData,
+          'audioData',
+          'Length must be divisible by numChannels ($channels).',
+        );
+      }
     }
     return decodeEmbedderResult(
       await _run({
         'method': 'embedAudio',
         'audioData': Float32List.fromList(audioData),
+        if (sampleRateHz != null) 'sampleRateHz': sampleRateHz,
+        if (sampleRateHz != null) 'numChannels': numChannels ?? 1,
+      }),
+    );
+  }
+
+  /// The embedding of encoded audio (e.g., WAV, FLAC, or MP3) in [audioBytes].
+  ///
+  /// Decodes, downmixes to mono, and resamples to the rate the model expects.
+  Future<UniversalEmbedderResult> embedAudioBytes(Uint8List audioBytes) async {
+    if (audioBytes.isEmpty) {
+      throw ArgumentError.value(audioBytes, 'audioBytes', 'Must not be empty.');
+    }
+    return decodeEmbedderResult(
+      await _run({
+        'method': 'embedAudioBytes',
+        'audioBytes': Uint8List.fromList(audioBytes),
       }),
     );
   }
