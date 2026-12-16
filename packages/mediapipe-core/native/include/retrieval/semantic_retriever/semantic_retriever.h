@@ -30,6 +30,19 @@ extern "C" {
 #endif
 
 typedef struct MpSemanticRetrieverInternal* MpSemanticRetrieverPtr;
+typedef struct MpSqliteVectorStoreInternal* MpSqliteVectorStorePtr;
+
+// Opaque embedder types, forward-declared here so that clients do not need the
+// text and image embedder headers. `MpTextEmbedderPtr` and `MpImageEmbedderPtr`
+// are pointers to these types.
+struct MpTextEmbedderInternal;
+struct MpImageEmbedderInternal;
+
+// A simple key-value string pair representation for metadata.
+typedef struct MpKeyValuePair {
+  const char* key;
+  const char* value;
+} MpKeyValuePair;
 
 // Represents a retrieved record in the C API.
 typedef struct MpRetrievalRecord {
@@ -59,6 +72,12 @@ typedef struct MpSemanticRetrieverOptions {
 
   // The universal embedder ptr to use for generating embeddings.
   MpUniversalEmbedderPtr embedder;
+
+  // Optional text embedder ptr to use for generating embeddings.
+  struct MpTextEmbedderInternal* text_embedder;
+
+  // Optional image embedder ptr to use for generating embeddings.
+  struct MpImageEmbedderInternal* image_embedder;
 
   // The size of each text chunk (default 512).
   int chunk_size;

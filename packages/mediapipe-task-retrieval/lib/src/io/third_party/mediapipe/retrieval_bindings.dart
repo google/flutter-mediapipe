@@ -44,16 +44,6 @@ final class MpUniversalEmbedderOptions extends Struct {
   external bool lazyLoadMultimodalEncoders;
 }
 
-final class MpAudioData extends Struct {
-  @Int32()
-  external int numChannels;
-  @Double()
-  external double sampleRate;
-  external Pointer<Float> audioData;
-  @Size()
-  external int audioDataSize;
-}
-
 final class MpUniversalEmbedderImage extends Struct {
   external Pointer<Char> bytes;
   @Int32()
@@ -66,22 +56,14 @@ final class MpUniversalEmbedderAudio extends Struct {
   external int size;
 }
 
-final class MpUniversalEmbedderAudioBytes extends Struct {
-  external Pointer<Char> bytes;
-  @Int32()
-  external int size;
-}
-
 final class MpUniversalEmbedderPartValue extends Union {
   external Pointer<Char> text;
   external MpUniversalEmbedderImage image;
   external MpUniversalEmbedderAudio audio;
-  external MpUniversalEmbedderAudioBytes audioBytes;
 }
 
 /// `MpUniversalEmbedderPart`: one part of a content block; [type] is 1 for
-/// text, 2 for an image, 3 for PCM audio samples and 4 for encoded audio bytes
-/// (`MpUniversalEmbedderPartType`).
+/// text, 2 for an image and 3 for audio (`MpUniversalEmbedderPartType`).
 final class MpUniversalEmbedderPart extends Struct {
   @Int32()
   external int type;
@@ -144,6 +126,8 @@ final class MpSemanticRetrieverOptions extends Struct {
   @Int32()
   external int embeddingDimension;
   external Pointer<Void> embedder;
+  external Pointer<Void> textEmbedder;
+  external Pointer<Void> imageEmbedder;
   @Int32()
   external int chunkSize;
   @Int32()
@@ -219,38 +203,6 @@ external int embedAudio(
   Pointer<Void> embedder,
   Pointer<Float> audioData,
   int audioDataSize,
-  Pointer<MpEmbeddingResult> result,
-  MpErrorOut error,
-);
-
-@Native<
-  Int32 Function(
-    Pointer<Void>,
-    Pointer<MpAudioData>,
-    Pointer<MpEmbeddingResult>,
-    MpErrorOut,
-  )
->(symbol: 'MpUniversalEmbedderEmbedMpAudioData', assetId: _asset)
-external int embedMpAudioData(
-  Pointer<Void> embedder,
-  Pointer<MpAudioData> audioData,
-  Pointer<MpEmbeddingResult> result,
-  MpErrorOut error,
-);
-
-@Native<
-  Int32 Function(
-    Pointer<Void>,
-    Pointer<Char>,
-    Int32,
-    Pointer<MpEmbeddingResult>,
-    MpErrorOut,
-  )
->(symbol: 'MpUniversalEmbedderEmbedAudioBytes', assetId: _asset)
-external int embedAudioBytes(
-  Pointer<Void> embedder,
-  Pointer<Char> audioBytes,
-  int audioBytesSize,
   Pointer<MpEmbeddingResult> result,
   MpErrorOut error,
 );

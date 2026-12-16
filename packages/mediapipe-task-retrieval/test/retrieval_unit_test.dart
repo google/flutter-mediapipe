@@ -21,7 +21,7 @@ final class _FakeBackend implements RetrievalBackend {
   Future<Object?> run(Map<String, Object?> request) async {
     requests.add(request);
     return switch (request['method']) {
-      'embedText' || 'embedImage' || 'embedAudio' || 'embedAudioBytes' => {
+      'embedText' || 'embedImage' || 'embedAudio' => {
         'embeddings': [
           {
             'floatEmbedding': [0.6, 0.8],
@@ -223,63 +223,6 @@ void main() {
       await embedder.embedImage(Uint8List.fromList([1, 2]));
       expect(backend.requests.last['method'], 'embedImage');
       expect(() => embedder.embedAudio(Float32List(0)), throwsArgumentError);
-      await embedder.embedAudio(
-        Float32List.fromList([0.1, -0.1, 0.2, -0.2]),
-        sampleRateHz: 48000,
-        numChannels: 2,
-      );
-      expect(backend.requests.last['method'], 'embedAudio');
-      expect(backend.requests.last['sampleRateHz'], 48000.0);
-      expect(backend.requests.last['numChannels'], 2);
-      await embedder.embedAudio(
-        Float32List.fromList([0.1, 0.2]),
-        sampleRateHz: 44100,
-      );
-      expect(backend.requests.last['sampleRateHz'], 44100.0);
-      expect(backend.requests.last['numChannels'], 1);
-      expect(
-        () => embedder.embedAudio(
-          Float32List.fromList([0.1, 0.2]),
-          numChannels: 2,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => embedder.embedAudio(
-          Float32List.fromList([0.1, 0.2]),
-          sampleRateHz: 500,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => embedder.embedAudio(
-          Float32List.fromList([0.1, 0.2]),
-          sampleRateHz: double.nan,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => embedder.embedAudio(
-          Float32List.fromList([0.1, 0.2]),
-          sampleRateHz: 16000,
-          numChannels: 0,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => embedder.embedAudio(
-          Float32List.fromList([0.1, 0.2, 0.3]),
-          sampleRateHz: 16000,
-          numChannels: 2,
-        ),
-        throwsArgumentError,
-      );
-      await embedder.embedAudioBytes(Uint8List.fromList([0x52, 0x49, 0x46, 0x46]));
-      expect(backend.requests.last['method'], 'embedAudioBytes');
-      expect(
-        () => embedder.embedAudioBytes(Uint8List(0)),
-        throwsArgumentError,
-      );
       expect(
         UniversalEmbedder.cosineSimilarity(
           result.embeddings.single,
