@@ -197,37 +197,11 @@ final class NativeUniversalEmbedder
           );
         case 'embedAudio':
           final data = request['audioData']! as Float32List;
-          final sampleRateHz = request['sampleRateHz'] as num?;
-          if (sampleRateHz != null) {
-            final audio = arena<mp.MpAudioData>();
-            audio.ref
-              ..numChannels = (request['numChannels'] as int?) ?? 1
-              ..sampleRate = sampleRateHz.toDouble()
-              ..audioData = floats(data)
-              ..audioDataSize = data.length;
-            return _embed(
-              arena,
-              (result, error) =>
-                  mp.embedMpAudioData(_handle, audio, result, error),
-            );
-          }
           return _embed(
             arena,
             (result, error) => mp.embedAudio(
               _handle,
               floats(data),
-              data.length,
-              result,
-              error,
-            ),
-          );
-        case 'embedAudioBytes':
-          final data = request['audioBytes']! as Uint8List;
-          return _embed(
-            arena,
-            (result, error) => mp.embedAudioBytes(
-              _handle,
-              bytes(data).cast(),
               data.length,
               result,
               error,
@@ -240,6 +214,8 @@ final class NativeUniversalEmbedder
             ..databasePath = string(request['databasePath'] as String?)
             ..embeddingDimension = request['embeddingDimension']! as int
             ..embedder = _handle
+            ..textEmbedder = nullptr
+            ..imageEmbedder = nullptr
             ..chunkSize = request['chunkSize']! as int
             ..chunkOverlap = request['chunkOverlap']! as int
             ..chunkingMode = ChunkingMode.values

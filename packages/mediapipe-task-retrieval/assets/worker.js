@@ -46,18 +46,7 @@ async function run(type, input) {
     case 'embedImage':
       return JSON.stringify(embedding(await embedder.embedImage(input.imageBytes)));
     case 'embedAudio':
-      if (input.sampleRateHz != null) {
-        return JSON.stringify(embedding(await embedder.embedAudio(
-          input.audioData,
-          {
-            sampleRateHz: input.sampleRateHz,
-            ...(input.numChannels != null ? {numChannels: input.numChannels} : {}),
-          },
-        )));
-      }
       return JSON.stringify(embedding(await embedder.embedAudio(input.audioData)));
-    case 'embedAudioBytes':
-      return JSON.stringify(embedding(await embedder.embedAudioBytes(input.audioBytes)));
     case 'retriever.create': {
       if (input.databasePath) {
         throw new Error('Semantic Retriever keeps its index in memory in browsers; databasePath is for the native platforms');
