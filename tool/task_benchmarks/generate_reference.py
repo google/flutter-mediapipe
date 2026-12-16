@@ -1,4 +1,4 @@
-"""Generate the option/long-input matrix using unmodified MediaPipe: Google's macOS 1.2.3 wheel.
+"""Generate the option/long-input matrix using unmodified MediaPipe: Google's macOS release wheel.
 
 This is separate from the existing fixtures, which remain unchanged. The Dart
 runner checks these official outputs, including observed native errors. Timing
@@ -21,8 +21,8 @@ sys.path.insert(0, str(TEXT / 'tool'))
 from probe_text_gpu import MODELS
 sys.path.insert(0, str(ROOT / 'packages/mediapipe-core/tool'))
 from official_wheels import reference_wheel  # noqa: E402
-# Core's releaseReferenceWheels row for macOS: 1.2.3 reports its errors from
-# other source lines than the 1.1.0 wheel did.
+# Core's releaseReferenceWheels row for macOS: since 1.2.3 it reports its
+# errors from other source lines than the 1.1.0 wheel did.
 MACOS = reference_wheel('macos/arm64', 'releaseReferenceWheels')
 LIBRARY_SHA = MACOS['library_sha256']
 

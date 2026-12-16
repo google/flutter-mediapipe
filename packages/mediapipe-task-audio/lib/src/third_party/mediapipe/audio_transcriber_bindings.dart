@@ -12,7 +12,7 @@ import 'package:mediapipe_core/native_structs.dart';
 /// Google's audio library, which the audio hook bundles.
 const _asset = 'package:mediapipe_audio/mediapipe.dylib';
 
-/// 112 bytes.
+/// 184 bytes.
 final class MpAudioTranscriberOptions extends Struct {
   external MpBaseOptions baseOptions;
 
@@ -34,6 +34,11 @@ final class MpAudioTranscriberOptions extends Struct {
   external Pointer<Char> cacheDir;
 
   /// Nullable. Optional BCP-47 language tag; mutually exclusive with [prompt].
+  ///
+  /// Google added it after MediaPipe 1.4.0, so core's `native/include` header
+  /// does not have it, and the 1.4.0 library the hooks bundle never reads
+  /// these 8 bytes. It is declared for builds against MediaPipe at head,
+  /// which read it. The package leaves it null.
   external Pointer<Char> language;
 }
 

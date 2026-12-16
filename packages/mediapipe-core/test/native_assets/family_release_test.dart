@@ -97,6 +97,49 @@ void main() {
     }
   });
 
+  test('mediapipe_text builds from 0.7.0 only: MediaPipe 1.4.0 reads a '
+      'text embedder option that 0.6 does not allocate', () {
+    Uri text(String version) {
+      final directory = Directory(
+        '${root.path}/Pub/Cache/hosted/pub.dev/mediapipe_text-$version',
+      )..createSync(recursive: true);
+      File(
+        '${directory.path}/pubspec.yaml',
+      ).writeAsStringSync('name: mediapipe_text\nversion: $version\n');
+      return directory.uri;
+    }
+
+    for (final old in ['0.6.0', '0.6.1', '0.5.0']) {
+      expect(
+        () => checkFamilyRelease(
+          'mediapipe_text',
+          text(old),
+          coreRoot: core('0.7.0'),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            allOf(
+              startsWith(
+                'mediapipe_text $old does not work with mediapipe_core 0.7.0, ',
+              ),
+              contains('Upgrade mediapipe_text to 0.7.0 or later'),
+            ),
+          ),
+        ),
+        reason: old,
+      );
+    }
+    for (final version in ['0.7.0', '0.7.1', '1.0.0']) {
+      expect(
+        () => checkFamilyRelease('mediapipe_text', text(version)),
+        returnsNormally,
+        reason: version,
+      );
+    }
+  });
+
   test('path and git checkouts build whatever their pubspec says', () {
     for (final checkout in [
       // A path dependency, such as this repository's own packages.

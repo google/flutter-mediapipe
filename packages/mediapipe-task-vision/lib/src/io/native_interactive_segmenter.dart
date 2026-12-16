@@ -30,8 +30,9 @@ final class NativeInteractiveSegmenter
     if (options.delegate != Delegate.cpu) {
       throw UnsupportedError(
         'Interactive Segmenter supports CPU only. The official macOS runtime '
-        'cannot initialize its GPU stroke shader, and on Linux the official '
-        'GPU path returns different masks from the CPU for some strokes.',
+        'failed to compile its GPU stroke shader when last tested, and on '
+        'Linux the official GPU path returns different masks from the CPU for '
+        'some strokes.',
       );
     }
     using((arena) {

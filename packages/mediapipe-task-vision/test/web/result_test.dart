@@ -394,7 +394,9 @@ void main() {
                 'height': 4,
                 'angle': 0,
               },
-              'keypoints': <Object?>[],
+              'keypoints': [
+                {'x': 0.5, 'y': 0.25, 'label': 'tip'},
+              ],
             },
           ],
         },
@@ -404,6 +406,10 @@ void main() {
     final category = result.detections.single.categories.single;
     expect([category.index, category.categoryName], [-1, 'person']);
     expect(result.detections.single.boundingBox.bottom, 6);
+    // A model with a keypoint output: the native runtime copies them too.
+    final keypoint = result.detections.single.keypoints.single;
+    expect([keypoint.x, keypoint.y, keypoint.label], [0.5, 0.25, 'tip']);
+    expect(keypoint.score, isNull);
   });
 
   test('reads classification heads with their index and name', () {

@@ -1,12 +1,35 @@
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
+import 'package:mediapipe_text/mediapipe_text.dart';
 import 'package:mediapipe_text/src/io/native_text_embedder.dart';
 import 'package:mediapipe_text/src/io/third_party/mediapipe/embedding_gemma_bindings.dart'
     as mp;
 import 'package:test/test.dart';
 
 void main() {
+  test('validates TextEmbedderOptions.sentencePieceModelPath', () {
+    final options = TextEmbedderOptions(
+      modelPath: 'model.tflite',
+      sentencePieceModelPath: 'sp.model',
+    );
+    expect(options.sentencePieceModelPath, 'sp.model');
+    expect(
+      () => TextEmbedderOptions(
+        modelPath: 'model.tflite',
+        sentencePieceModelPath: '',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => TextEmbedderOptions(
+        modelPath: 'model.tflite',
+        sentencePieceModelPath: 'bad\u0000path',
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('copies an empty 1.0.1 embedding result', () {
     final result = using(
       (arena) => textEmbedderResultFromNative(arena<mp.MpEmbeddingResult>()),

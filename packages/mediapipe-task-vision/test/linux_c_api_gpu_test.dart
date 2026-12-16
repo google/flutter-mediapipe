@@ -18,14 +18,15 @@ import 'support/pose_masks.dart';
 //
 // Holistic Landmarker and Image Embedder are compared the same way. Google's
 // reference wheel predates the 1.3.0 library that runs them on LiteRT's GPU
-// accelerator: its GPU failed to open Holistic's blendshapes model and
-// aborted the embedder (VISION_TASKS_STATUS.md, [e] and [f]). Holistic is
+// accelerator; Google's 1.0.1 Linux wheel failed to open Holistic's
+// blendshapes model on the GPU and aborted the embedder
+// (VISION_TASKS_STATUS.md, [e] and [f]). Holistic is
 // checked on a portrait, whose off-frame pose landmarks are far apart between
 // the two delegates as Pose Landmarker's are, and on a full body with hands.
 //
 // Pose Landmarker's segmentation masks are compared the same way. On this
 // GPU Google's library computes the mask in 8 bits and returns it as floats,
-// 256 levels, and its edge sits up to a few pixels from the CPU mask's, so
+// 256 levels, and it differs from the CPU mask along the silhouette's edge, so
 // the two delegates' masks differ by far more than the package differs from
 // Google's output for either (VISION_TASKS_STATUS.md, [d]).
 
@@ -409,7 +410,8 @@ final _subjects = [
 
 /// Holistic Landmarker with the package's defaults, its face blendshapes and
 /// its pose mask, a new task for each image as in the C program (Google's
-/// IMAGE mode carries state between calls). Its labels pin each part's size
+/// IMAGE mode carried state between calls in 1.0.0 and 1.0.1, upstream-issues
+/// UP-013). Its labels pin each part's size
 /// and the blendshapes' names, so a part that goes missing on one delegate
 /// fails as a shape difference, not a number.
 _Subject _holistic(String name, String fixture) => _Subject(

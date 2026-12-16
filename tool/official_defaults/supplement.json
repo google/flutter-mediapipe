@@ -1,9 +1,9 @@
 {
   "_comment": [
-    "Google's defaults the 1.3.0 C headers do not state as 'Suggested default'.",
+    "Google's defaults the 1.4.0 C headers do not state as 'Suggested default'.",
     "Each entry quotes the text it comes from; generate.py fails if the quote is no longer at its source.",
     "'nested_in' applies an entry to every options struct that nests that struct, under its field name.",
-    "Sources: google-ai-edge/mediapipe at a97a872c (the commit that removed the C initializers) and the 1.3.0 prebuilt headers."
+    "Sources: google-ai-edge/mediapipe at a97a872c (the commit that removed the C initializers) and the 1.4.0 prebuilt headers."
   ],
   "entries": [
     {
@@ -121,7 +121,7 @@
       "struct": "MpAudioTranscriberOptions",
       "field": "sample_rate_hz",
       "value": 16000,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
       "quote": "Defaults to 16000 Hz when 0",
       "meaning": "0 means 16000"
     },
@@ -129,7 +129,7 @@
       "struct": "MpAudioTranscriberOptions",
       "field": "model_architecture",
       "value": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/audio_transcriber/audio_transcriber.h",
       "quote": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO (0)."
     },
     {
@@ -143,56 +143,56 @@
       "struct": "MpTextToSpeechOptions",
       "field": "speaking_rate",
       "value": 1.0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h",
       "quote": "`speaking_rate = 1.0f`"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "target_bucket",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h",
       "quote": "`target_bucket = 0`"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "default_voice_id",
       "value": null,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h",
       "quote": "NULL `default_voice_id` and"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "default_locale",
       "value": null,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h",
       "quote": "`default_locale`)."
     },
     {
       "struct": "MpDecisionMakerOptions",
       "field": "max_num_tokens",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/decision/include/decision/decision_maker/decision_maker.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/decision/include/decision/decision_maker/decision_maker.h",
       "quote": "(0 uses model default)"
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "max_input_length",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
       "quote": "// Optional maximum sequence length (in tokens) for text encoder signatures.\n  // Set to 0 to disable or use the default."
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "vision_tokens_per_image",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
       "quote": "// Optional vision tokens per image for vision encoder signatures.\n  // Set to 0 to disable or use the default."
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "activation_data_type",
       "value": "kMpActivationDataTypeDefault",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h",
       "quote": "kMpActivationDataTypeDefault = 0,"
     },
     {

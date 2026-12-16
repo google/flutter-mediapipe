@@ -32,9 +32,12 @@ jobs:
       family: decision
       tasks: decision_maker
       integration-test: decision_maker_test
-      # EmbeddingGemma 2 for memory_budget_test.dart's macOS check.
+      # EmbeddingGemma 2 for native_reference_test.dart, few_shot_native_test.dart,
+      # and memory_budget_test.dart's macOS check.
       model-path: |
         packages/mediapipe-task-decision/models/laya_s256.task
         packages/mediapipe-task-decision/models/embeddinggemma-2-text-vision-440m.litertlm
       download-models: laya_s256 embedding_gemma_2_text_vision
+      prepare-reference: prepare_decision_reference.py
+      reference-env: MEDIAPIPE_DECISION_REFERENCE_DIR
       jobs: ${{ inputs.jobs || 'all' }}

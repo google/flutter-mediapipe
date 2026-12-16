@@ -13,7 +13,7 @@ import 'package:mediapipe_core/web_task_bridge.dart';
 import 'speech_runners.dart';
 import 'speech_types.dart';
 
-/// Opens Google's Audio Transcriber on a worker. Google's 1.3.0 browser
+/// Opens Google's Audio Transcriber on a worker. Google's 1.4.0 browser
 /// runtime has no cache directory option, so `cacheDirectory` is not sent.
 Future<AudioTranscriberRunner> openWebAudioTranscriber(
   AudioTranscriberOptions options,
@@ -26,7 +26,7 @@ Future<AudioTranscriberRunner> openWebAudioTranscriber(
   }),
 );
 
-/// Opens Google's Text to Speech on a worker. Google's 1.3.0 browser runtime
+/// Opens Google's Text to Speech on a worker. Google's 1.4.0 browser runtime
 /// has no cache directory option, so `cacheDirectory` is not sent.
 Future<TextToSpeechRunner> openWebTextToSpeech(
   TextToSpeechOptions options,

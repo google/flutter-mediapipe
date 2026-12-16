@@ -50,6 +50,7 @@ final class TextEmbedder {
             settings: {
               'l2Normalize': options.l2Normalize,
               'quantize': options.quantize,
+              'sentencePieceModelPath': options.sentencePieceModelPath,
             },
             decode: decodeTextEmbedderResult,
             request: _request,

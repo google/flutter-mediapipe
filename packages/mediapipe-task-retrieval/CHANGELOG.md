@@ -1,3 +1,21 @@
+## 0.7.0
+
+- Upgrade every mediapipe package to 0.7.0 together, so this package now
+  requires `mediapipe_core` ^0.7.0, which pins Google's MediaPipe 1.4.0
+  libraries (its release build of December 11, 2026). MediaPipe moves from
+  1.3.0 to 1.4.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-retrieval` 1.4.0.
+- Enables `Delegate.cpu` in browsers for `UniversalEmbedder` and
+  `SemanticRetriever` (including WebKit and browsers without a hardware WebGPU
+  adapter) by forwarding `delegate` from `assets/worker.js` into MediaPipe's
+  `UniversalEmbedder.createFromOptions`. `Delegate.gpu` remains ordered ahead
+  of `Delegate.cpu` on web so hardware WebGPU is preferred when available.
+- On the native platforms, `UniversalEmbedder.create` refuses `modelBytes`
+  with an `ArgumentError` that names `model` and `modelPath`. Google's native
+  task opens the model by path only and failed with "No model asset path
+  specified in BaseOptions."; browsers still take bytes. The README no longer
+  offers `modelBytes` everywhere, nor says browsers have no CPU path.
+
 ## 0.6.1
 
 - Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0

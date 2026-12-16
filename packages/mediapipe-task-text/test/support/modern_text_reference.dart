@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:mediapipe_core/src/native_assets/reference_wheels.dart'
-    show referenceWheels;
+    show releaseReferenceWheels;
 import 'package:mediapipe_text/mediapipe_text.dart';
 import 'package:test/test.dart';
 
@@ -95,7 +95,8 @@ const _since123 = <String, Map<String, Object>>{
 };
 
 /// A reference is Google's answer only when it came from the wheel the tests
-/// pin (core's `referenceWheels`), an older release than the libraries, so
+/// pin (core's `releaseReferenceWheels`), the release the libraries come
+/// from, so
 /// the comparisons check each answer against the runtime the task supports
 /// here.
 Future<void> expectReferenceRuntime(
@@ -104,7 +105,10 @@ Future<void> expectReferenceRuntime(
 ) async {
   expect((await capabilities()).supportedDelegates, contains(Delegate.cpu));
   expect(
-    {for (final wheel in referenceWheels.values) 'mediapipe==${wheel.version}'},
+    {
+      for (final wheel in releaseReferenceWheels.values)
+        'mediapipe==${wheel.version}',
+    },
     contains(reference['runtime']),
     reason:
         'The reference was generated with another MediaPipe version than '

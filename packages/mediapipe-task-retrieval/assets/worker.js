@@ -14,8 +14,8 @@ installWorkerQueue(run, {reply: result => ({result: result ?? ''})});
 
 async function run(type, input) {
   if (type === 'create') {
-    const {modelBytes, modelPath, runtimeBaseUrl, l2Normalize, maxInputLength,
-           visionTokensPerImage, activationDataType} = input;
+    const {modelBytes, modelPath, runtimeBaseUrl, delegate, l2Normalize,
+           maxInputLength, visionTokensPerImage, activationDataType} = input;
     runtime = await loadRuntime(runtimeBaseUrl);
     // Google's Universal Embedder reads modelAssetPath as a file in its WASM
     // file system rather than fetching a URL, so the model is fetched here
@@ -27,7 +27,7 @@ async function run(type, input) {
       modelAssetBuffer = response.body.getReader();
     }
     embedder = await runtime.bundle.UniversalEmbedder.createFromOptions(runtime.files, {
-      baseOptions: {modelAssetBuffer},
+      baseOptions: {modelAssetBuffer, ...withoutNulls({delegate})},
       ...withoutNulls({l2Normalize, maxInputLength, visionTokensPerImage, activationDataType}),
     });
     return null;

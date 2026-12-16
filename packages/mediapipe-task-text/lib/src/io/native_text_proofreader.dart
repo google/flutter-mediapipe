@@ -1,11 +1,11 @@
 import 'dart:ffi';
-import 'package:ffi/ffi.dart';
 
+import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
-import 'package:mediapipe_core/task_worker.dart';
 import 'package:mediapipe_core/native_structs.dart'
     show checkNativeStatus, fillBaseOptions, nativeCpuNumThreads, nativeString;
 import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
+import 'package:mediapipe_core/task_worker.dart';
 
 import '../types/options.dart';
 import '../types/results.dart';
@@ -100,6 +100,17 @@ final class NativeTextProofreader
     emit: emit,
     exception: TaskException.new,
   );
+
+  /// Requests native cancellation of the active streaming proofreading session.
+  @override
+  void cancelStream() {
+    if (_handle == nullptr) return;
+    using((arena) {
+      final error = arena<Pointer<Char>>();
+      mp.MpTextProofreaderCancel(_handle, error);
+      if (error.value != nullptr) mp.MpErrorFree(error.value);
+    });
+  }
 
   /// Close after all native requests have completed.
   @override

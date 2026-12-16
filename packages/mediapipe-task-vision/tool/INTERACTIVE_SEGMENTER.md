@@ -5,9 +5,9 @@ current image-and-strokes API, not the legacy one-point ROI wrapper. The
 complete official model bundle and native inference graph are preserved. It
 runs through Google's own runtime on each platform:
 
-- **Android, iOS, macOS arm64 (14+), Linux x64:** Google's 1.3.0 vision
+- **Android, iOS, macOS arm64 (14+), Linux x64:** Google's 1.4.0 vision
   library, which the vision package's hook bundles.
-- **Web:** `@mediapipe/tasks-vision` 1.3.0.
+- **Web:** `@mediapipe/tasks-vision` 1.4.0.
 
 Browsers run it on CPU or WebGL 2, every other platform on the CPU. Google's
 Windows library exports the stateful API as well and its masks agree with the
@@ -189,9 +189,9 @@ the sandbox. Google's 1.2.3 macOS wheel creates a GPU segmenter, but it answers
 with a 4-channel 8-bit image instead of a confidence mask. On Linux,
 Google's 1.0.1 wheel aborted on a stroke. Its 1.3.0 library does not, but its
 GPU path returns different masks from its CPU path for negative drags,
-unfinished lassos and a lasso with a negative stroke (intersection over union
-0 to 0.63 on this suite's cases), so the package keeps the CPU there
-(`VISION_TASKS_STATUS.md`, [g]).
+unfinished lassos, lassos with a negative stroke and a tap on a blank image
+(intersection over union 0 to 0.87 on this suite's cases), so the package
+keeps the CPU there (`VISION_TASKS_STATUS.md`, [g]).
 Enabling Metal for the face tasks does not repair this separate stroke graph.
 There is no silent CPU fallback and no modified substitute pipeline.
 
@@ -217,8 +217,8 @@ The saved macOS validation and CPU baseline, in git history at `3e217ac` under
 consumer report and editor screenshot.
 
 - `dart test test/interactive_segmenter_test.dart` compares every mask pixel in
-  20 cases with Google's 1.3.0 library's own masks for the host's CPU
-  (made before PyPI had a 1.3.0 wheel; 1.2.3's came from its Python API) at a
+  20 cases with Google's library's own masks for the host's CPU (dumped from
+  1.3.0 on x64 and from 1.4.0 on arm64; 1.2.3's came from its Python API) at a
   maximum absolute error of 1e-6, or the larger per-case bound measured between
   CPUs that `mediapipe-1.3.0/goldens.json` records (up to 2.3e-4 on Linux
   x64, between AVX2 and AVX512 runners): clicks, partial strokes, multiple selections, exclusion, lasso

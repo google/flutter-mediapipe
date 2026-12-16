@@ -16,7 +16,7 @@ from tool_helpers import reference_json  # noqa: E402
 from model_pins import model_sha256  # noqa: E402
 
 PACKAGE = Path(__file__).resolve().parents[1]
-# Core's table of Google's 1.2 release wheels: their Language Detector drops
+# Core's table of Google's release wheels: their Language Detector drops
 # low-probability languages that the 1.1.0 wheel reported.
 WHEELS = 'releaseReferenceWheels'
 MODELS = {

@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:mediapipe_core/platform_interface.dart'
+    show largeModelNeeds64Bit;
 import 'package:mediapipe_retrieval/mediapipe_retrieval.dart';
 import 'package:mediapipe_retrieval/platform_interface.dart';
 import 'package:mediapipe_retrieval/src/results/decoders.dart';
 import 'package:test/test.dart';
-import 'package:mediapipe_core/platform_interface.dart'
-    show largeModelNeeds64Bit;
 
 TaskPlatform _platform(String os, String arch, [String? version]) =>
     TaskPlatform(operatingSystem: os, architecture: arch, version: version);
@@ -56,7 +56,7 @@ const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.3.0';
+const _nativeRuntimeVersion = '1.4.0';
 
 void main() {
   test(
@@ -72,6 +72,20 @@ void main() {
           largeModelNeeds64Bit,
         );
       }
+    },
+  );
+
+  // Google's native task opens the model by path only. Browsers take bytes.
+  test(
+    'native platforms take the model from a file, not from bytes',
+    testOn: 'vm',
+    () async {
+      await expectLater(
+        UniversalEmbedder.create(
+          UniversalEmbedderOptions(modelBytes: Uint8List.fromList([1])),
+        ),
+        throwsArgumentError,
+      );
     },
   );
 
@@ -413,47 +427,47 @@ void main() {
       }
     });
 
-    test('browsers get the GPU on a hardware WebGPU adapter', () {
-      TaskPlatform web(String? gpu) => TaskPlatform(
-        operatingSystem: 'web',
-        architecture: 'unknown',
-        gpu: gpu,
-      );
-      const metal = 'WebGPU apple metal-3';
-      expect(
-        universalEmbedderCapabilitiesForPlatform(web(metal)).isSupported,
-        isFalse,
-        reason: 'no plugin',
-      );
-      retrievalBackendFactory = (_) => throw UnimplementedError();
-      addTearDown(() => retrievalBackendFactory = null);
-      for (final capabilities in [
-        universalEmbedderCapabilitiesForPlatform(web(metal)),
-        semanticRetrieverCapabilitiesForPlatform(web(metal)),
-      ]) {
-        expect(capabilities.supportedDelegates, {Delegate.gpu});
-        expect(
-          capabilities.unavailableReasons[Delegate.cpu],
-          contains('runs on a WebGPU device only'),
+    test(
+      'browsers prefer GPU on a hardware WebGPU adapter and support CPU',
+      () {
+        TaskPlatform web(String? gpu) => TaskPlatform(
+          operatingSystem: 'web',
+          architecture: 'unknown',
+          gpu: gpu,
         );
-      }
-      for (final gpu in [
-        null,
-        'WebGPU google swiftshader',
-        'WebGPU apple metal-3 (fallback adapter)',
-        'Mali-G715 (ARM)',
-      ]) {
-        final refused = universalEmbedderCapabilitiesForPlatform(web(gpu));
-        expect(refused.isSupported, isFalse, reason: '$gpu');
+        const metal = 'WebGPU apple metal-3';
         expect(
-          refused.unavailableReasons[Delegate.gpu],
-          contains('only on a hardware WebGPU adapter'),
+          universalEmbedderCapabilitiesForPlatform(web(metal)).isSupported,
+          isFalse,
+          reason: 'no plugin',
         );
-      }
-    });
+        retrievalBackendFactory = (_) => throw UnimplementedError();
+        addTearDown(() => retrievalBackendFactory = null);
+        for (final capabilities in [
+          universalEmbedderCapabilitiesForPlatform(web(metal)),
+          semanticRetrieverCapabilitiesForPlatform(web(metal)),
+        ]) {
+          expect(capabilities.supportedDelegates, {Delegate.gpu, Delegate.cpu});
+          expect(capabilities.supportedDelegates.first, Delegate.gpu);
+          expect(capabilities.unavailableReasons, isEmpty);
+        }
+        for (final gpu in [
+          null,
+          'WebGPU google swiftshader',
+          'WebGPU apple metal-3 (fallback adapter)',
+          'Mali-G715 (ARM)',
+        ]) {
+          final cpuOnly = universalEmbedderCapabilitiesForPlatform(web(gpu));
+          expect(cpuOnly.supportedDelegates, {Delegate.cpu}, reason: '$gpu');
+          expect(
+            cpuOnly.unavailableReasons[Delegate.gpu],
+            contains('only on a hardware WebGPU adapter'),
+          );
+        }
+      },
+    );
 
-    test('WebKit gets neither task: Google\'s runtime embeds everything as '
-        'zeros there', () {
+    test('WebKit gets CPU while WebGPU stays withheld pending a re-test', () {
       TaskPlatform web(
         BrowserEngine? engine, [
         String gpu = 'WebGPU apple apple',
@@ -469,23 +483,24 @@ void main() {
         universalEmbedderCapabilitiesForPlatform,
         semanticRetrieverCapabilitiesForPlatform,
       ]) {
-        final refused = query(web(BrowserEngine.webkit));
-        expect(refused.isSupported, isFalse);
-        for (final delegate in Delegate.values) {
-          expect(
-            refused.unavailableReasons[delegate],
-            contains('zeros for every input'),
-            reason: '$delegate',
-          );
-        }
-        for (final engine in [BrowserEngine.blink, BrowserEngine.gecko, null]) {
-          expect(query(web(engine)).supportedDelegates, {Delegate.gpu});
-        }
-        // Without a hardware adapter the reason stays the missing adapter.
+        final webkit = query(web(BrowserEngine.webkit));
+        expect(webkit.supportedDelegates, {Delegate.cpu});
         expect(
-          query(
-            web(BrowserEngine.webkit, 'WebGPU apple apple (fallback adapter)'),
-          ).unavailableReasons[Delegate.gpu],
+          webkit.unavailableReasons[Delegate.gpu],
+          contains('zeros for every input'),
+        );
+        for (final engine in [BrowserEngine.blink, BrowserEngine.gecko, null]) {
+          final caps = query(web(engine));
+          expect(caps.supportedDelegates, {Delegate.gpu, Delegate.cpu});
+          expect(caps.supportedDelegates.first, Delegate.gpu);
+        }
+        // Without a hardware adapter the GPU reason stays the missing adapter.
+        final noAdapter = query(
+          web(BrowserEngine.webkit, 'WebGPU apple apple (fallback adapter)'),
+        );
+        expect(noAdapter.supportedDelegates, {Delegate.cpu});
+        expect(
+          noAdapter.unavailableReasons[Delegate.gpu],
           contains('only on a hardware WebGPU adapter'),
         );
       }

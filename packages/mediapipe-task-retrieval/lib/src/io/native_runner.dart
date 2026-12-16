@@ -13,6 +13,16 @@ import 'native_retrieval.dart';
 Future<RetrievalBackend> openNativeUniversalEmbedder(
   UniversalEmbedderOptions options,
 ) async {
+  // Google's native task opens the model by path and reads no buffer: given
+  // bytes alone, it fails with "No model asset path specified in
+  // BaseOptions." (test/google3/tasks_test.dart runs that against MediaPipe
+  // at head). Browsers take bytes.
+  if (options.modelBytes != null) {
+    throw ArgumentError(
+      'UniversalEmbedder reads its model from a file on native platforms: '
+      'supply model or modelPath, not modelBytes.',
+    );
+  }
   requireRetrievalRuntime();
   final worker = _RetrievalWorker();
   await worker.start(options, NativeUniversalEmbedder.new);

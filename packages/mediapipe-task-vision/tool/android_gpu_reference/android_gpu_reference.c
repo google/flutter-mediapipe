@@ -262,7 +262,8 @@ static void face(const char* models, const char* samples, int gpu) {
 // Linux only: the Android references leave these two tasks out.
 // Holistic Landmarker with the package's default options, its face
 // blendshapes and its pose mask, a new task for each image: Google's IMAGE
-// mode carries state from one call to the next (upstream-issues UP-013).
+// mode carried state from one call to the next in 1.0.0 and 1.0.1 (UP-013 in
+// upstream-issues.md, in git history at 44b99b6).
 static void holistic_case(const char* models, const char* samples, int gpu,
                           const char* sample) {
   char path[1024];

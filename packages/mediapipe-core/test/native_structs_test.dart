@@ -11,6 +11,7 @@ import 'package:mediapipe_core/platform_interface.dart'
     show
         ClassifierSettings,
         CpuThreadProfile,
+        classifierSettingsJson,
         mpAppId,
         mpAppVersion,
         mpHostSystem,
@@ -204,7 +205,8 @@ void main() {
 
   // Since 0.6.1 the package computes no count: an app that sets none gets
   // Google's own default, as with Google's Python API, which always sends 0.
-  // 0.6.0 sent half the processors, up to the profile's 2 or 4.
+  // 0.6.0 sent half the processors, up to the profile's 2 or 4, or 0 for the
+  // runtime profile.
   test('nativeCpuNumThreads sends 0 for null, whatever the task profile', () {
     for (final profile in CpuThreadProfile.values) {
       expect(nativeCpuNumThreads(_Options(), profile), 0, reason: '$profile');
@@ -241,6 +243,25 @@ void main() {
       ),
       const bool.hasEnvironment('FLUTTER_VERSION'),
     );
+  });
+
+  test('classifierSettingsJson leaves a threshold of zero or less unset', () {
+    // Google's C++ applies a classifier's threshold only above zero, and its
+    // JavaScript applies any it is given: sending zero would answer
+    // differently in browsers.
+    expect(classifierSettingsJson(_Settings(null, const [])), {
+      'maxResults': 3,
+      'scoreThreshold': 0.25,
+    });
+    for (final threshold in [0.0, -1.0]) {
+      final settings = _Settings(null, const [], scoreThreshold: threshold);
+      expect(classifierSettingsJson(settings), {'maxResults': 3});
+      // Object Detector's C++ applies the threshold whatever its value.
+      expect(classifierSettingsJson(settings, alwaysThreshold: true), {
+        'maxResults': 3,
+        'scoreThreshold': threshold,
+      });
+    }
   });
 
   test('fillClassifierOptions writes every setting', () {
@@ -307,7 +328,11 @@ void main() {
 }
 
 final class _Settings implements ClassifierSettings {
-  _Settings(this.displayNamesLocale, this.categoryAllowlist);
+  _Settings(
+    this.displayNamesLocale,
+    this.categoryAllowlist, {
+    this.scoreThreshold = 0.25,
+  });
 
   @override
   final String? displayNamesLocale;
@@ -318,5 +343,5 @@ final class _Settings implements ClassifierSettings {
   @override
   int get maxResults => 3;
   @override
-  double get scoreThreshold => 0.25;
+  final double scoreThreshold;
 }

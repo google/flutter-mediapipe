@@ -42,7 +42,7 @@ def main():
     from mediapipe.tasks.python.components.containers.embedding_result_c import (
         MpEmbeddingC, MpEmbeddingResultC)
 
-    runtime = host_runtime()
+    runtime = host_runtime('releaseReferenceWheels')
     assert mp.__version__ == runtime['version'], mp.__version__
     library = Path(mp.__file__).parent / 'tasks/c' / runtime['library']
     assert hashlib.sha256(library.read_bytes()).hexdigest() == runtime['library_sha256']

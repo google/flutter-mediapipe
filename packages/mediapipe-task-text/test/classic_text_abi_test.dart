@@ -11,25 +11,13 @@ import 'package:mediapipe_text/src/io/third_party/mediapipe/embedding_gemma_bind
 import 'package:test/test.dart';
 
 void main() {
-  final abi = {
-    ...jsonDecode(
-          File(
-            'test/fixtures/classic_text/official_reference.json',
-          ).readAsStringSync(),
-        )['abi']
-        as Map,
-    // Google's 1.3.0 headers grew the base options from 80 to 144 bytes
-    // (clang, from before PyPI had a 1.3.0 wheel).
-    for (final name in [
-      'MpTextClassifierOptionsC',
-      'MpLanguageDetectorOptionsC',
-    ])
-      name: {
-        'size': 192,
-        'alignment': 8,
-        'offsets': {'base_options': 0, 'classifier_options': 144},
-      },
-  };
+  final abi =
+      jsonDecode(
+            File(
+              'test/fixtures/classic_text/official_reference.json',
+            ).readAsStringSync(),
+          )['abi']
+          as Map;
   test(
     'classification and language layouts match pinned Python ctypes sizes',
     () {

@@ -1,8 +1,8 @@
 # Preparing input for vision tasks
 
-Every vision task takes a `VisionImage`, in all three running modes. MediaPipe
-does the model-specific resizing, rotation and normalization; your code hands
-over the frame. These samples are the Flutter tab of Google's
+Every vision task takes a `VisionImage`, in each running mode it offers.
+MediaPipe does the model-specific resizing, rotation and normalization; your
+code hands over the frame. These samples are the Flutter tab of Google's
 [Prepare input data](https://ai.google.dev/edge/mediapipe/solutions/prepare_data)
 guide, with the Hand Landmarker as the example; any other vision task takes the
 same `VisionImage` and timestamps.

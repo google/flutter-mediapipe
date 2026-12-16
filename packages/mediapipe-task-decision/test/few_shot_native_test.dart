@@ -10,12 +10,17 @@ import 'dart:typed_data';
 import 'package:mediapipe_decision/mediapipe_decision.dart';
 import 'package:test/test.dart';
 
-/// Google's text and vision EmbeddingGemma 2, when set.
-final _gemma = Platform.environment['MEDIAPIPE_DECISION_EG2_MODEL'];
+/// Google's text and vision EmbeddingGemma 2; CI downloads it alongside Laya.
+final _gemma =
+    Platform.environment['MEDIAPIPE_DECISION_EG2_MODEL'] ??
+    'models/embeddinggemma-2-text-vision-440m.litertlm';
 
 /// Google's Laya model; `make models_decision` downloads it.
 final _laya =
     Platform.environment['MEDIAPIPE_DECISION_MODEL'] ?? 'models/laya_s256.task';
+
+final _requiredModels =
+    (Platform.environment['MEDIAPIPE_REQUIRED_MODELS'] ?? '').split(' ');
 
 const _refunds = [
   'I want my money back for this broken blender.',
@@ -54,11 +59,20 @@ BooleanQuestion _booleanExamples() =>
 ChoiceQuestion _choiceExamples() => ChoiceQuestion(const {}, examples: _topics);
 
 void main() {
-  final gemma = _gemma;
-  final noGemma = gemma == null || !File(gemma).existsSync()
-      ? 'Set MEDIAPIPE_DECISION_EG2_MODEL to EmbeddingGemma 2.'
-      : null;
-  final noLaya = File(_laya).existsSync() ? null : 'No Laya model at $_laya.';
+  String? missing(String path, String name, String requiredKey) {
+    if (File(path).existsSync()) return null;
+    if (_requiredModels.contains(requiredKey)) {
+      throw StateError('Missing required $name model at $path.');
+    }
+    return 'No $name model at $path.';
+  }
+
+  final noGemma = missing(
+    _gemma,
+    'EmbeddingGemma 2',
+    'embedding_gemma_2_text_vision',
+  );
+  final noLaya = missing(_laya, 'Laya', 'laya_s256');
 
   group('EmbeddingGemma 2', skip: noGemma, () {
     late DecisionMaker task;

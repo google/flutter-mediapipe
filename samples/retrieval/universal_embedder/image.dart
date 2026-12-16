@@ -7,7 +7,7 @@ Future<double> captionMatch(Uint8List photo, String caption) async {
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2TextVision,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );

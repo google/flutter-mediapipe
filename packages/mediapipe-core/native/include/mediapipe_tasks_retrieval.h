@@ -15,7 +15,6 @@
 // MediaPipe Tasks C API: retrieval domain.
 //
 // Generated file. DO NOT EDIT.
-// Source revision: 1034830637
 //
 
 #ifndef MEDIAPIPE_TASKS_C_RETRIEVAL_H_

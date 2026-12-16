@@ -10,11 +10,30 @@
 @ffi.DefaultAsset('package:mediapipe_text/mediapipe.dylib')
 library;
 
-import 'package:mediapipe_core/native_structs.dart' as core;
 import 'dart:ffi' as ffi;
+
+import 'package:mediapipe_core/native_structs.dart' as core;
 
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Char>)>()
 external void MpErrorFree(ffi.Pointer<ffi.Char> error_message);
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpTextProofreaderPtr,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpTextProofreaderCancel')
+external int _MpTextProofreaderCancel(
+  MpTextProofreaderPtr proofreader,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpTextProofreaderCancel(
+  MpTextProofreaderPtr proofreader,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpTextProofreaderCancel(proofreader, error_msg));
+}
 
 @ffi.Native<
   ffi.UnsignedInt Function(
@@ -121,6 +140,24 @@ MpStatus MpTextProofreaderProofreadStreaming(
       error_msg,
     ),
   );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    MpTextSummarizerPtr,
+    ffi.Pointer<ffi.Pointer<ffi.Char>>,
+  )
+>(symbol: 'MpTextSummarizerCancel')
+external int _MpTextSummarizerCancel(
+  MpTextSummarizerPtr summarizer,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+);
+
+MpStatus MpTextSummarizerCancel(
+  MpTextSummarizerPtr summarizer,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> error_msg,
+) {
+  return MpStatus.fromValue(_MpTextSummarizerCancel(summarizer, error_msg));
 }
 
 @ffi.Native<

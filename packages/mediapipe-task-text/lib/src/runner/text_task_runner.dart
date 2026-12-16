@@ -31,7 +31,8 @@ abstract interface class TextTaskRunner<I, R> {
 /// A runner that can also stream a request's partial results.
 abstract interface class TextStreamRunner<I, R, U>
     implements TextTaskRunner<I, R> {
-  /// Starts on listen; cancelling stops delivery, not Google's generation.
+  /// Starts on listen; cancelling stops delivery and cancels native work where
+  /// the task supports it.
   Stream<U> stream(I input);
 }
 

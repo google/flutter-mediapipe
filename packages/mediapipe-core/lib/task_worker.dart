@@ -25,6 +25,10 @@ abstract base class WorkerTask<I, R, U> {
   Future<void> stream(I input, void Function(U update) emit) =>
       throw UnsupportedError('$runtimeType has no streaming requests.');
 
+  /// Requests cancellation of the active [stream] call, if the task supports
+  /// it. Runs on the worker isolate while [stream] awaits asynchronous events.
+  void cancelStream() {}
+
   /// Releases the native task, once, after every request.
   void close();
 }
@@ -48,6 +52,7 @@ base class TaskWorker<I extends Object, R, U> {
   final _exited = Completer<void>();
   final _pending = <int, _Request<R, U>>{};
   SendPort? _commands;
+  SendPort? _cancels;
   var _nextId = 0;
   var _disposing = false;
   Future<void>? _disposal;
@@ -107,6 +112,7 @@ base class TaskWorker<I extends Object, R, U> {
         final active = request;
         if (active == null) return;
         active.cancelled = true;
+        if (!active.finished.isCompleted) _cancels?.send(active.id);
         await active.finished.future;
       },
     );
@@ -130,8 +136,8 @@ base class TaskWorker<I extends Object, R, U> {
     bool streaming, [
     StreamController<U>? updates,
   ]) {
-    final request = _Request<R, U>(updates);
     final id = _nextId++;
+    final request = _Request<R, U>(id, updates);
     _pending[id] = request;
     _commands!.send((id, input, streaming));
     return request;
@@ -147,8 +153,9 @@ base class TaskWorker<I extends Object, R, U> {
 
   void _receive(Object? event) {
     switch (event) {
-      case SendPort port:
-        _commands = port;
+      case (SendPort commands, SendPort cancels):
+        _commands = commands;
+        _cancels = cancels;
         _ready.complete();
       case (int id, U update):
         final request = _pending[id];
@@ -181,7 +188,8 @@ base class TaskWorker<I extends Object, R, U> {
 }
 
 final class _Request<R, U> {
-  _Request([this.updates]);
+  _Request(this.id, [this.updates]);
+  final int id;
   final StreamController<U>? updates;
   final result = Completer<R?>();
   final finished = Completer<void>();
@@ -205,10 +213,26 @@ Future<void> _main<I, R, U, O>(
 ) async {
   final (parent, options, create) = initial;
   final commands = ReceivePort();
+  final cancels = ReceivePort();
+  int? activeStreamId;
+  var lastCompletedId = -1;
+  final cancelledStreams = <int>{};
   WorkerTask<I, R, U>? task;
   try {
     task = create(options);
-    parent.send(commands.sendPort);
+    cancels.listen((message) {
+      final id = message as int;
+      if (activeStreamId == id) {
+        try {
+          task?.cancelStream();
+        } catch (_) {
+          // Best-effort cancellation; the stream's own completion reports errors.
+        }
+      } else if (id > lastCompletedId) {
+        cancelledStreams.add(id);
+      }
+    });
+    parent.send((commands.sendPort, cancels.sendPort));
     await for (final message in commands) {
       final (id, input, streaming) = message as (int, I?, bool);
       R? result;
@@ -219,13 +243,21 @@ Future<void> _main<I, R, U, O>(
           task = null;
           closing.close();
         } else if (streaming) {
-          await task!.stream(input, (update) => parent.send((id, update)));
+          if (!cancelledStreams.remove(id)) {
+            activeStreamId = id;
+            try {
+              await task!.stream(input, (update) => parent.send((id, update)));
+            } finally {
+              activeStreamId = null;
+            }
+          }
         } else {
           result = task!.run(input);
         }
       } catch (error) {
         failure = taskException(error);
       }
+      lastCompletedId = id;
       parent.send((id, result, failure));
       if (input == null) break;
     }
@@ -235,6 +267,7 @@ Future<void> _main<I, R, U, O>(
     try {
       task?.close();
     } finally {
+      cancels.close();
       commands.close();
     }
   }

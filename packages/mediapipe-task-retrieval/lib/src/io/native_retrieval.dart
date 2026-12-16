@@ -82,7 +82,9 @@ final class NativeUniversalEmbedder
         // MP_DELEGATE_DEFAULT: every modality runs on the base delegate.
         ..textDelegate = 0
         ..visionDelegate = 0
-        ..audioDelegate = 0;
+        ..audioDelegate = 0
+        // Google's default: every encoder is compiled at creation.
+        ..lazyLoadMultimodalEncoders = false;
       final output = arena<Pointer<Void>>();
       _check((error) => mp.embedderCreate(native, output, error));
       _handle = output.value;

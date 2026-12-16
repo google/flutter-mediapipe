@@ -29,11 +29,10 @@ abstract final class AudioModels {
   );
 
   /// Gradium's Phonon 31M voices for Text to Speech, as Google's LiteRT
-  /// community converted them (int8; five voices at 24 kHz, `freya` by
-  /// default): 87 MB, Apache 2.0. Google's guide says Phonon speaks US
-  /// English only. Its 1.2.3 runtime labels four of the voices with other
-  /// locales (`claire` fr-FR, `lukas` de-DE, `sofia` es-ES, `lucas` pt-BR);
-  /// for other languages, use [kokoro].
+  /// community converted them (int8; five `en-US` voices at 24 kHz: `freya`
+  /// by default, plus `claire`, `lukas`, `sofia` and `lucas`): 87 MB,
+  /// Apache 2.0. This bundle speaks US English only and rejects non-English
+  /// locales; for other languages, use [kokoro].
   static const phonon = DownloadAsset(
     url:
         'https://huggingface.co/litert-community/phonon-31m-en/resolve/'

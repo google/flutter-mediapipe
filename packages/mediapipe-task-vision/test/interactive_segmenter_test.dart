@@ -73,8 +73,8 @@ VisionImage input(String kind, {int padding = 0, bool bgra = false}) {
   );
 }
 
-/// Google's 1.3.0 masks for this host, from its C library (made before PyPI
-/// had a 1.3.0 wheel): see fixtures/interactive_segmentation/README.md.
+/// Google's masks for this host, dumped from its C library: 1.3.0's on x64
+/// and 1.4.0's on arm64; see fixtures/interactive_segmentation/README.md.
 const goldens = '$fixtures/mediapipe-1.3.0';
 late Map<String, dynamic> golden;
 

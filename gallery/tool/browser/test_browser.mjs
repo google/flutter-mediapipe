@@ -1010,15 +1010,15 @@ async function textAudioChecks() {
     const {bundle: text, files: textFiles} = await window.officialTasks('text');
     const heads = result => result.classifications.map(h => h.categories.map(c =>
       [c.index, c.score, c.categoryName || null, c.displayName || null]));
-    // The package sends an unset score threshold as 0, as Google's Python and
-    // C APIs do (mediapipe_text's default in lib/src/types/options.dart), so
-    // the reference passes it too.
+    // The package leaves a score threshold of zero or less unset, as Google's
+    // C++ reads it for the classifiers (mediapipe_core's
+    // classifierSettingsJson), so the reference sets none either.
     const classifier = [];
     for (const [input, options] of [['Hello, world!', {}],
         ['This was a terrible movie. I hated every minute.', {}],
         ['Hello, world!', {maxResults: 1}], ['Hello, world!', {categoryDenylist: ['positive']}]]) {
       const task = await text.TextClassifier.createFromOptions(textFiles,
-        {scoreThreshold: 0, ...options, baseOptions: {modelAssetBuffer: await bytes(await window.bundledModelKey('bert_classifier.tflite'))}});
+        {...options, baseOptions: {modelAssetBuffer: await bytes(await window.bundledModelKey('bert_classifier.tflite'))}});
       classifier.push(heads(task.classify(input)));
       task.close();
     }
@@ -1062,7 +1062,7 @@ async function textAudioChecks() {
       }
     }
     const detector = await text.LanguageDetector.createFromOptions(textFiles,
-      {maxResults: 3, scoreThreshold: 0, baseOptions: {modelAssetBuffer: await bytes(await window.bundledModelKey('language_detector.tflite'))}});
+      {maxResults: 3, baseOptions: {modelAssetBuffer: await bytes(await window.bundledModelKey('language_detector.tflite'))}});
     const language = ['Hello, world!', 'Quiero agua, por favor.', 'こんにちは、元気ですか？'].map(t =>
       detector.detect(t).languages.map(l => [l.languageCode, l.probability]));
     detector.close();
@@ -1409,7 +1409,7 @@ async function speechChecks() {
       {speakingRate: 1, targetBucket: 0,
         baseOptions: {delegate: 'CPU', modelAssetPath: phonon}, ...options});
     const fox = 'The quick brown fox jumps over the lazy dog.';
-    const french = "Bonjour, comment allez-vous aujourd'hui ?";
+    const secondVoice = 'Good morning, how are you today?';
     const nonAscii = 'Café über naïve 😀 done.';
     const streamText = 'Hello there. This is the second sentence, and it is longer. Third!';
     const speech = {};
@@ -1417,7 +1417,7 @@ async function speechChecks() {
     speech.voices = (await task.listVoices()).map(({voiceId, displayName, locale, sampleRateHz, isDownloaded}) =>
       ({voiceId, displayName, locale, sampleRateHz, isDownloaded}));
     speech.fox = await audio(fox, await task.synthesize(fox));
-    speech.french = await audio(french, await task.synthesize(french, {voiceId: 'claire', locale: 'fr-FR'}));
+    speech.second_voice = await audio(secondVoice, await task.synthesize(secondVoice, {voiceId: 'claire', locale: 'en-US'}));
     speech.non_ascii = await audio(nonAscii, await task.synthesize(nonAscii));
     const stream = await task.synthesizeStream(streamText);
     speech.stream = [];
@@ -1436,7 +1436,7 @@ async function speechChecks() {
   report.checks.push('audio-transcriber-match-official-javascript');
   longAudioChecks(api.transcriber, official.transcriber, transcript);
   report.checks.push('audio-transcriber-past-its-window');
-  for (const name of ['voices', 'fox', 'french', 'non_ascii', 'stream', 'faster']) {
+  for (const name of ['voices', 'fox', 'second_voice', 'non_ascii', 'stream', 'faster']) {
     assert.deepEqual(api.speech[name], official.speech[name], 'speech ' + name);
   }
   report.checks.push('text-to-speech-match-official-javascript');

@@ -1,6 +1,6 @@
 """Records Google's own answers for the Decision Maker test cases.
 
-Runs Google's Python Decision Maker from the official mediapipe 1.2.3 wheel
+Runs Google's Python Decision Maker from the official mediapipe release wheel
 (core's `releaseReferenceWheels`, the release the family libraries come
 from) over the cases below and writes them with the wheel's and model's
 digests:

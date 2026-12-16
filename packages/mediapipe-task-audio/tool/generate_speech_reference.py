@@ -52,11 +52,12 @@ TRANSCRIBER_CASES = {
 GAP_SECONDS = 1
 
 # Each utterance: the text, the voice id and the locale (None for the
-# options' defaults).
+# options' defaults). Post-1.3.0 MediaPipe enforces Phonon's English-only
+# bundle metadata (all five voices report en-US; non-English locales fail).
 UTTERANCES = {
     'fox': ('The quick brown fox jumps over the lazy dog.', None, None),
-    'claire-fr': ('Bonjour, comment allez-vous aujourd\'hui ?', 'claire', 'fr-FR'),
-    'lukas-de': ('Guten Morgen, wie geht es dir?', 'lukas', 'de-DE'),
+    'claire': ('Good morning, how are you today?', 'claire', 'en-US'),
+    'lukas': ('Good afternoon, how is your day going?', 'lukas', 'en-US'),
     'unicode': ('Café über naïve 😀 done.', None, None),
 }
 # Spoken by a task created with speaking_rate 1.5.
@@ -68,7 +69,7 @@ STREAM_TEXT = 'Hello there. This is the second sentence, and it is longer. Third
 # with no default locale and with the voice's own, and refuses US English.
 KOKORO_UTTERANCES = {
     'fox': (UTTERANCES['fox'][0], None, None),
-    'siwis-fr': (UTTERANCES['claire-fr'][0], 'ff_siwis', None),
+    'siwis-fr': ("Bonjour, comment allez-vous aujourd'hui ?", 'ff_siwis', None),
 }
 KOKORO_DEFAULT_VOICE = 'ff_siwis'
 

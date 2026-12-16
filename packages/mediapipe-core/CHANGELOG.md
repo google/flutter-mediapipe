@@ -1,3 +1,32 @@
+## 0.7.0
+
+- Upgrade every mediapipe package to 0.7.0 together. Each family's hook now
+  bundles Google's MediaPipe 1.4.0 libraries (its release build of December
+  11, 2026: build_date 20261211, revision 1042163936), pinned by SHA-256 as
+  before, on Android, iOS, macOS, Linux and Windows, and browsers load
+  Google's 1.4.0 web runtime. MediaPipe moves from 1.3.0 on both.
+- 1.4.0's C API keeps `MpBaseOptions` and the layout of every options struct
+  but one: `MpTextEmbedderOptions` gains `sentence_piece_model_path`. The
+  build therefore accepts `mediapipe_text` releases from 0.7.0 only, and the
+  other families from 0.6.0 as before.
+- The reference tools' release wheel (`releaseReferenceWheels`) moves from
+  Google's `mediapipe` 1.2.3 to 1.4.0, the wheel of the bundled libraries.
+- Google's 1.4.0 archive adds `dxcompiler.dll` for a Direct3D 12 WebGPU path
+  in its Windows libraries. The hooks do not bundle it, and the delegates the
+  packages offer on Windows are unchanged.
+- `TaskWorker` forwards stream subscription cancellation to the worker
+  isolate via `WorkerTask.cancelStream()` and skips starting queued streams
+  that were cancelled before they began.
+- Breaking in browsers: `classifierSettingsJson` leaves a score threshold of
+  zero or less unset, so the model's own threshold applies, as it does
+  natively. Google's C++ applies a classifier's threshold only above zero,
+  and its JavaScript applies any value, so sending zero made the same options
+  answer differently in browsers (Language Detector listed every language
+  there, and the likely ones natively). Object Detector, whose C++ applies
+  the threshold as given, passes `alwaysThreshold` and is unchanged.
+- Documentation and README updates across the packages (including browser CPU
+  support for retrieval tasks and fact-checked capability notes).
+
 ## 0.6.1
 
 - The default CPU thread count goes back to what it was before 0.6.0. A

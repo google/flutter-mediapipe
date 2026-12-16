@@ -12,7 +12,7 @@
 #        pose_landmarker face_detector).
 #
 # The library is the one the package pins (mediapipe-core's
-# family_runtimes.dart), downloaded from Google's 1.3.0 prebuilts and checked
+# family_runtimes.dart), downloaded from Google's prebuilts and checked
 # against that pin. The output directory gets cpu.json and gpu.json, the
 # device's logcat for each run, and provenance.json.
 set -euo pipefail

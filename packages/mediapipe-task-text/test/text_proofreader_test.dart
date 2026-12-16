@@ -202,7 +202,7 @@ void main() {
   );
 
   test(
-    'cancelling after first chunk drains native work before next request',
+    'cancelling after first chunk cancels native generation before next request',
     () async {
       final task = await create();
       try {

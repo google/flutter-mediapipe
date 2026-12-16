@@ -28,7 +28,7 @@ TASKS = ['embedding_gemma', 'text_proofreader', 'text_summarizer']
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     sys.stderr.reconfigure(encoding='utf-8')
-    runtime = host_runtime()
+    runtime = host_runtime('releaseReferenceWheels')
     evidence = REPO / 'build/ci-tmp/modern-text'
     evidence.mkdir(parents=True, exist_ok=True)
     environment = REPO / f'build/ci-tmp/official-python-{runtime["version"]}'

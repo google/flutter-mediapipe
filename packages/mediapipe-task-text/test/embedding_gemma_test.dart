@@ -227,6 +227,17 @@ void main() {
       throwsArgumentError,
     );
     expect(
+      () => TextEmbedderOptions(modelPath: model, sentencePieceModelPath: ''),
+      throwsArgumentError,
+    );
+    expect(
+      () => TextEmbedderOptions(
+        modelPath: model,
+        sentencePieceModelPath: 'bad\u0000path',
+      ),
+      throwsArgumentError,
+    );
+    expect(
       () => TextFormatContext(
         taskType: EmbeddingType.retrievalDocument,
         title: 'bad\u0000title',

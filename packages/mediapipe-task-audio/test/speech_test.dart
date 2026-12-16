@@ -375,6 +375,23 @@ void main() {
       ], speech['voices']);
     });
 
+    test(
+      'rejects unsupported non-English locales for English-only Phonon',
+      skip: missingTts,
+      () async {
+        await expectLater(
+          task.synthesize(
+            "Bonjour, comment allez-vous aujourd'hui ?",
+            voiceId: 'claire',
+            locale: 'fr-FR',
+          ),
+          throwsA(
+            isA<TaskException>().having((e) => e.statusCode, 'statusCode', 5),
+          ),
+        );
+      },
+    );
+
     final utterances = speech['utterances'] as Map<String, dynamic>;
     for (final MapEntry(key: name, value: expected as Map<String, dynamic>)
         in utterances.entries) {
@@ -989,9 +1006,8 @@ void main() {
       if (missingPocketTts == null) await task.dispose();
     });
 
-    // Google's page says the English bundle "includes only English voices",
-    // these eight with alba the default, but its 1.2.3 runtime, Python's too,
-    // also lists the multilingual bundle's six others for it.
+    // Post-1.3.0 MediaPipe enforces the English bundle's supported languages,
+    // listing only these eight en-US voices with alba as the default.
     test('lists Google\'s voices', skip: missingPocketTts, () async {
       final voices = await task.listVoices();
       expect([
@@ -1004,23 +1020,19 @@ void main() {
             'is_downloaded': voice.isDownloaded,
           },
       ], pocketTts['voices']);
+      expect(voices, hasLength(8));
       expect(voices.first.voiceId, 'alba');
-      expect(
-        voices
-            .where((voice) => voice.locale == 'en-US')
-            .map((voice) => voice.voiceId)
-            .toSet(),
-        {
-          'alba',
-          'azelma',
-          'cosette',
-          'eponine',
-          'fantine',
-          'javert',
-          'jean',
-          'marius',
-        },
-      );
+      expect(voices.every((voice) => voice.locale == 'en-US'), isTrue);
+      expect(voices.map((voice) => voice.voiceId).toSet(), {
+        'alba',
+        'azelma',
+        'cosette',
+        'eponine',
+        'fantine',
+        'javert',
+        'jean',
+        'marius',
+      });
     });
 
     final utterances = pocketTts['utterances'] as Map<String, dynamic>;
@@ -1286,8 +1298,9 @@ void main() {
       expect(capabilities.supportedDelegates, {Delegate.cpu});
     }
     expect(
-      audioTranscriberCapabilitiesForPlatform(browser)
-          .unavailableReasons[Delegate.gpu],
+      audioTranscriberCapabilitiesForPlatform(
+        browser,
+      ).unavailableReasons[Delegate.gpu],
       contains('no WebGPU adapter'),
     );
     // A software adapter gets the same answer.
@@ -1310,8 +1323,9 @@ void main() {
       Delegate.cpu,
     });
     expect(
-      textToSpeechCapabilitiesForPlatform(hardware)
-          .unavailableReasons[Delegate.gpu],
+      textToSpeechCapabilitiesForPlatform(
+        hardware,
+      ).unavailableReasons[Delegate.gpu],
       contains('in a browser yet'),
     );
   });
@@ -1408,7 +1422,9 @@ void main() {
     expect(at(text), text.length);
   });
 
-  test('struct layouts match the 1.2.3 C headers', () {
+  test('struct layouts match the C headers', () {
+    // The 1.4.0 header's 176 bytes and `language`, which Google added after
+    // 1.4.0: the bundled library does not read it, MediaPipe at head does.
     expect(sizeOf<asr.MpAudioTranscriberOptions>(), 184);
     expect(sizeOf<asr.MpTranscriptionSegment>(), 32);
     expect(sizeOf<asr.MpAudioTranscriberResult>(), 16);

@@ -36,7 +36,7 @@ def main():
     import mediapipe as mp
     from mediapipe.tasks.python.text import text_summarizer as api
     from mediapipe.tasks.python.core.base_options_c import MpBaseOptionsC
-    runtime = host_runtime()
+    runtime = host_runtime('releaseReferenceWheels')
     assert mp.__version__ == runtime['version'], mp.__version__
     library = Path(mp.__file__).parent / 'tasks/c' / runtime['library']
     assert hashlib.sha256(library.read_bytes()).hexdigest() == runtime['library_sha256']

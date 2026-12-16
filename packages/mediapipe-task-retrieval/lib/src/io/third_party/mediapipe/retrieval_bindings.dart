@@ -36,6 +36,12 @@ final class MpUniversalEmbedderOptions extends Struct {
   external int visionDelegate;
   @Int32()
   external int audioDelegate;
+
+  /// Since MediaPipe 1.4.0: whether the vision and audio encoders are compiled
+  /// on the first image or audio request, not at creation. It sits in what was
+  /// the struct's trailing padding, so the size is unchanged.
+  @Bool()
+  external bool lazyLoadMultimodalEncoders;
 }
 
 final class MpAudioData extends Struct {

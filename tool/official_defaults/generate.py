@@ -4,10 +4,10 @@ Since MediaPipe 1.3.0 the C headers carry no default values (Google's commit
 a97a872c removed the C++ member initializers), so the table is built from the
 sources that still state them:
 
-1. Google's 1.3.0 C headers, from the prebuilt archive: each option's
+1. Google's 1.4.0 C headers, from the prebuilt archive: each option's
    "Suggested default: X." comment, and the "(default N)" ones.
 2. supplement.json: the options those headers leave unsaid, each one taken
-   from Google's C++ or Python source at a pinned commit, or from a 1.3.0
+   from Google's C++ or Python source at a pinned commit, or from a 1.4.0
    header's prose; every entry names the text it was read from, and this
    script fails when that text is no longer at the source.
 3. Google's 1.2.3 C headers: their C++ member initializers. They are not a
@@ -31,7 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PREBUILTS = 'https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c'
-VERSION = '1.3.0'
+VERSION = '1.4.0'
 LEGACY_VERSION = '1.2.3'
 
 # Each task's options header in a prebuilt archive: (family, path).

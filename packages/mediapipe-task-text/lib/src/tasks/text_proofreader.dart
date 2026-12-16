@@ -50,8 +50,8 @@ final class TextProofreader {
 
   /// Streams Google's updates for [text]: new text as it is generated, and
   /// the corrections with the final update. Starts on listen; the stream
-  /// has one subscription. Cancelling stops delivery and waits for Google's
-  /// generation to finish, since it cannot be cancelled. Pausing buffers
+  /// has one subscription. Cancelling requests native cancellation to stop
+  /// generation early and waits for the stream to wind down. Pausing buffers
   /// updates; it does not pause generation.
   Stream<TextProofreaderUpdate> proofreadStream(String text) {
     try {
