@@ -1,6 +1,6 @@
 # Official EmbeddingGemma reference
 
-`official_reference.json` contains outputs from Google's 1.1.0 release candidate wheel (`mediapipe-nightly` 1.1.0rc20260925 for macOS arm64, core's `referenceWheels`), unmodified, with the
+`official_reference.json` contains outputs from Google's 1.4.0 wheel (`mediapipe` 1.4.0 for macOS arm64, core's `releaseReferenceWheels`), on a GitHub-hosted macOS 15 runner, unmodified, with the
 CPU delegate and the version 1 EmbeddingGemma 300M task. Moving from 1.0.1 to
 1.0.0 earlier changed float values by at most 0.007, with the same ctypes
 ABI.
@@ -21,8 +21,12 @@ The model is downloaded separately by `dart tool/download_models.dart embedding_
 it is not committed. Its terms are Google's
 [Gemma Terms](https://ai.google.dev/gemma/terms).
 
-The recorded layouts are the reference wheel's. Google's 1.2.3 libraries, which
-the package loads, added `npu_dispatch_library_dir` to the base options, so
-every field after them moved by 8 bytes; the tests take those structs from
-`test/support/modern_text_reference.dart` (`referenceAbi`), as 1.2.3's ctypes
-declare them.
+The recorded layouts are the 1.4.0 wheel's, the release the package loads. The
+tests still take the base options and the structs that hold them from
+`test/support/modern_text_reference.dart` (`referenceAbi`), written out by
+hand as clang lays them out.
+
+Until 0.7.0 this reference came from Google's 1.1.0 release candidate wheel.
+MediaPipe 1.4.0's arm64 libraries answer differently from it (EmbeddingGemma
+values by about 4e-4, and the generated text of some summaries), while its
+x64 libraries still match; the 1.4.0 wheel and libraries agree on both.

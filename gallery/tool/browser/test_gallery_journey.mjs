@@ -176,8 +176,7 @@ try {
   // The page's loading screen must not outlive the home page it covers.
   assert.equal(await page.locator('#splash').count(), 0, 'The loading screen outlived the page it covers.');
   // Google's browser Decision Maker answers only on a hardware WebGPU adapter,
-  // by its own rule, and its Universal Embedder creates a WebGPU device for
-  // itself; elsewhere the gallery shows their cards.
+  // by its own rule; elsewhere the gallery shows its card.
   hardwareWebGpu = await page.evaluate(async () => {
     const adapter = await navigator.gpu?.requestAdapter({powerPreference: 'high-performance'});
     const info = adapter?.info ?? {};
@@ -186,20 +185,23 @@ try {
   });
   transcriberWebGpu = hardwareWebGpu && process.platform === 'darwin' && browserName !== 'firefox' &&
     await page.evaluate(async () => (await navigator.gpu.requestAdapter({powerPreference: 'high-performance'})).info.vendor === 'apple');
-  // On a hardware adapter WebKit still runs no EmbeddingGemma 2 model, as
-  // Google's runtime embeds every input there as zeros: the retrieval tasks and
-  // Hungry Fish are cards, and Decision Maker runs Laya.
+  // On a hardware adapter WebKit still withholds EmbeddingGemma 2 WebGPU
+  // (last checked on 1.2.0 nightlies; retrieval falls back to CPU, Hungry Fish
+  // stays a card, and Decision Maker runs Laya).
   const webKitZeros = browserName === 'webkit' && hardwareWebGpu;
-  const refused = new Set(!hardwareWebGpu ? ['decision_maker', 'universal_embedder', 'semantic_retriever']
-    : webKitZeros ? ['universal_embedder', 'semantic_retriever'] : []);
-  const refusedReason = webKitZeros ? /In WebKit, the engine of Safari/
-    : /fails every evaluation on the CPU delegate|runs on a WebGPU device only|only on a hardware WebGPU adapter/;
+  const refused = new Set(!hardwareWebGpu ? ['decision_maker'] : []);
+  const refusedReason = /fails every evaluation on the CPU delegate|only on a hardware WebGPU adapter/;
   // --tasks=a,b visits only those of the bundled tasks.
   const only = args.tasks ? new Set(args.tasks.split(',')) : null;
   for (const id of refused) if (only && !only.has(id)) refused.delete(id);
-  // Their models are 615 MB and 87 MB, so speech.yaml names them and web.yaml's
-  // tour of every task passes them by.
-  const namedOnly = new Set(['audio_transcriber', 'text_to_speech']);
+  // Large models (speech: 615 MB / 87 MB; retrieval: 388 MB / 485 MB) are named
+  // by speech.yaml / retrieval.yaml and skipped by web.yaml's all-tasks tour.
+  const namedOnly = new Set([
+    'audio_transcriber',
+    'text_to_speech',
+    'universal_embedder',
+    'semantic_retriever',
+  ]);
   const expected = manifest.tasks.filter(id =>
     !pageless.has(id) && !refused.has(id) && (only ? only.has(id) : !namedOnly.has(id)));
   assert.ok(expected.length + refused.size > 0, 'empty release task list');

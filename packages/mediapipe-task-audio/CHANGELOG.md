@@ -1,3 +1,24 @@
+## 0.7.0
+
+- Upgrade every mediapipe package to 0.7.0 together, so this package now
+  requires `mediapipe_core` ^0.7.0, which pins Google's MediaPipe 1.4.0
+  libraries (its release build of December 11, 2026). MediaPipe moves from
+  1.3.0 to 1.4.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-audio` 1.4.0.
+- Breaking for English-only TTS bundles: updated `AudioModels.phonon` and
+  `AudioModels.pocketTtsEn` documentation and speech tests for MediaPipe's
+  bundle supported-language enforcement. Phonon reports all five voices as
+  `en-US` and refuses any other locale with a `TaskException`: status 5 (not
+  found) for French, German, Spanish and Portuguese, which Phonon knows and
+  this bundle lacks, and status 3 (invalid argument) for a language Phonon
+  does not know. PocketTTS English lists only its eight `en-US` voices
+  (`alba`, `azelma`, `cosette`, `eponine`, `fantine`, `javert`, `jean` and
+  `marius`). Use `AudioModels.kokoro` for non-English languages.
+- Breaking in browsers: an `AudioClassifierOptions.scoreThreshold` of zero or
+  less, the default, no longer replaces the model's own threshold there.
+  Google's native runtime applies a threshold only above zero, so the same
+  options could answer differently in browsers.
+
 ## 0.6.1
 
 - The default CPU thread count goes back to what it was before 0.6.0. When

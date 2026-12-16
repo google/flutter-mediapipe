@@ -88,9 +88,8 @@ void main() {
   }
 
   /// A reference is Google's answer only when it came from the wheel the
-  /// tests pin, Google's 1.1.0 release candidate (core's `referenceWheels`),
-  /// an older release than the device's library; the comparisons check each
-  /// answer.
+  /// tests pin (core's `releaseReferenceWheels`), the release of the device's
+  /// library; the comparisons check each answer.
   Future<void> expectReferenceRuntime(
     Map<String, dynamic> reference,
     TaskCapabilities support,
@@ -98,9 +97,9 @@ void main() {
     expect(support.supportedDelegates, {Delegate.cpu});
     expect(
       reference['runtime'],
-      startsWith('mediapipe==1.1.0rc'),
+      'mediapipe==${support.runtimeVersion}',
       reason:
-          'bundle references generated with the pinned reference wheel '
+          'bundle references generated with the pinned release wheel '
           '(prepare_gallery.dart --modern-text-reference)',
     );
   }

@@ -204,38 +204,36 @@ FaceDetectorResult decodeFaceDetectorResult(VisionResultData data) =>
       imageWidth: data.width,
       imageHeight: data.height,
       timestampMilliseconds: data.timestamp,
-      detections: [
-        for (final d in data.result['detections'] as List)
-          Detection(
-            boundingBox: _box((d as Map)['boundingBox']),
-            categories: _categories(d['categories']),
-            keypoints: [
-              for (final k in (d['keypoints'] as List?) ?? const [])
-                NormalizedKeypoint(
-                  x: _number((k as Map)['x']),
-                  y: _number(k['y']),
-                  label: decodeLabel(k['label']),
-                  score: _optional(k['score']),
-                ),
-            ],
-          ),
-      ],
+      detections: _detections(data.result['detections']),
     );
 
-/// Decodes an Object Detector result, boxes as for faces.
+/// Decodes an Object Detector result, boxes and keypoints as for faces.
 ObjectDetectorResult decodeObjectDetectorResult(VisionResultData data) =>
     ObjectDetectorResult(
       imageWidth: data.width,
       imageHeight: data.height,
       timestampMilliseconds: data.timestamp,
-      detections: [
-        for (final d in data.result['detections'] as List)
-          Detection(
-            boundingBox: _box((d as Map)['boundingBox']),
-            categories: _categories(d['categories']),
+      detections: _detections(data.result['detections']),
+    );
+
+/// Google's detections: the box, the categories and the keypoints, which the
+/// native runtime copies for both detectors.
+List<Detection> _detections(Object? detections) => [
+  for (final d in detections! as List)
+    Detection(
+      boundingBox: _box((d as Map)['boundingBox']),
+      categories: _categories(d['categories']),
+      keypoints: [
+        for (final k in (d['keypoints'] as List?) ?? const [])
+          NormalizedKeypoint(
+            x: _number((k as Map)['x']),
+            y: _number(k['y']),
+            label: decodeLabel(k['label']),
+            score: _optional(k['score']),
           ),
       ],
-    );
+    ),
+];
 
 /// Decodes an Image Classifier result.
 ImageClassifierResult decodeImageClassifierResult(VisionResultData data) =>

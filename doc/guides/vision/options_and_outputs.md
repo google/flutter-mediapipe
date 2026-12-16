@@ -165,7 +165,7 @@ With `outputSegmentationMasks`, the Pose Landmarker also returns one
 foreground mask for each pose it found, in `segmentationMasks`. Each
 `ConfidenceMask` holds one confidence in `[0, 1]` per pixel, indexed
 `y * width + x`. On Linux's GPU the confidences take 256 levels, and the
-mask's edge sits up to a few pixels from the CPU mask's.
+mask differs from the CPU mask along the silhouette's edge.
 
 <!-- sample: samples/vision/pose_landmarker/segmentation_masks.dart -->
 ```dart

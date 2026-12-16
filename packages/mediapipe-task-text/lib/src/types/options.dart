@@ -13,7 +13,9 @@ const _family = 'mediapipe_text';
 /// Options for Google's Text Classifier.
 final class TextClassifierOptions extends TaskOptions
     implements ClassifierSettings {
-  /// Defaults match Google's: every category, no threshold.
+  /// Defaults match Google's: every category above the model's own score
+  /// threshold, where its metadata has one. A [scoreThreshold] above zero
+  /// replaces that threshold; zero or less keeps it, on every platform.
   TextClassifierOptions({
     super.model,
     super.modelPath,
@@ -39,7 +41,8 @@ final class TextClassifierOptions extends TaskOptions
   @override
   final int maxResults;
 
-  /// Categories scoring below this are dropped.
+  /// Categories scoring below this are dropped; zero or less keeps the
+  /// model's own threshold.
   @override
   final double scoreThreshold;
 
@@ -55,10 +58,10 @@ final class TextClassifierOptions extends TaskOptions
 /// Options for Google's Language Detector.
 final class LanguageDetectorOptions extends TaskOptions
     implements ClassifierSettings {
-  /// Defaults match Google's Python and C APIs: every language, no
-  /// threshold. (Its browser and mobile SDKs apply the model's own threshold
-  /// when none is set; this package always sends one, so every platform
-  /// answers alike.)
+  /// Defaults match Google's: the languages above the model's own score
+  /// threshold, which leaves only the likely ones. A [scoreThreshold] above
+  /// zero replaces that threshold, so a small one lists more languages; zero
+  /// or less keeps the model's, on every platform.
   LanguageDetectorOptions({
     super.model,
     super.modelPath,
@@ -84,7 +87,8 @@ final class LanguageDetectorOptions extends TaskOptions
   @override
   final int maxResults;
 
-  /// Languages scoring below this are dropped.
+  /// Languages scoring below this are dropped; zero or less keeps the
+  /// model's own threshold.
   @override
   final double scoreThreshold;
 
@@ -109,13 +113,29 @@ final class TextEmbedderOptions extends TaskOptions {
     super.cpuNumThreads,
     this.l2Normalize = false,
     this.quantize = false,
-  }) : super(family: _family, registry: TextModels.byName);
+    this.sentencePieceModelPath,
+  }) : super(family: _family, registry: TextModels.byName) {
+    if (sentencePieceModelPath case final path?
+        when path.isEmpty || path.contains('\u0000')) {
+      throw ArgumentError.value(
+        path,
+        'sentencePieceModelPath',
+        'Expected a nonempty path without NUL.',
+      );
+    }
+  }
 
   /// Normalize vectors with the L2 norm when the model does not already.
   final bool l2Normalize;
 
   /// Return scalar-quantized bytes instead of float vectors.
   final bool quantize;
+
+  /// Optional external SentencePiece tokenizer model for a bare `.tflite`
+  /// without embedded metadata: a file path on native platforms and a URL,
+  /// resolved against the page, in browsers. Leave null for `.task` bundles,
+  /// `.tflite` models with embedded metadata, and `.litertlm` models.
+  final String? sentencePieceModelPath;
 }
 
 /// Options for Google's Proofreader, a large `.litertlm` model read from a

@@ -1,3 +1,26 @@
+## 0.7.0
+
+- Upgrade every mediapipe package to 0.7.0 together, so this package now
+  requires `mediapipe_core` ^0.7.0, which pins Google's MediaPipe 1.4.0
+  libraries (its release build of December 11, 2026). MediaPipe moves from
+  1.3.0 to 1.4.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-vision` 1.4.0.
+- Documentation and capability-reason wording cleanups for Interactive
+  Segmenter, Holistic Landmarker, Pose Landmarker masks, and vision guides.
+- Breaking in browsers: a `scoreThreshold` of zero or less, the default, no
+  longer replaces the model's own threshold for Image Classifier and Gesture
+  Recognizer there. Google's native runtime applies a threshold only above
+  zero, so the same options could answer differently in browsers. Object
+  Detector is unchanged: Google applies its threshold as given.
+- Fix: in browsers, Image Classifier and Image Embedder apply
+  `regionOfInterest` to a `VisionImage.fromBrowserFrame` image. It was
+  dropped, and the whole frame was used.
+- Fix: in browsers, Object Detector results keep a detection's keypoints, as
+  the native runtime does.
+- Fix: `HandLandmarksConnections.all` and `.palm` draw the palm's
+  index-finger edge from the wrist, `(0, 5)`, as Google's C++ and JavaScript
+  list it. They had `(1, 5)`, from Google's 1.0.0 Python.
+
 ## 0.6.1
 
 - The default CPU thread count goes back to what it was before 0.6.0. When
@@ -35,12 +58,12 @@
   libraries, which 0.6.0 already runs, fix both, so the refusal is gone.
   Apps that caught it and asked for masks on the CPU keep working.
 - On Linux's GPU those masks are 8-bit values returned as floats, 256
-  levels where the CPU's confidences are continuous, and their edge sits up
-  to a few pixels from the CPU mask's. On the test image, on Mesa's software
-  renderer, the two masks cover the same body (intersection over union 0.978
-  at a confidence of 0.5) and differ by 0.0022 a pixel on average, by more
-  than 0.1 on 0.8% of the pixels and by 0.62 at the most, along the
-  silhouette. Ask for masks on the CPU where that matters.
+  levels where the CPU's confidences are continuous, and they differ from
+  the CPU mask along the silhouette's edge. On the test image, on Mesa's
+  software renderer, the two masks cover the same body (intersection over
+  union 0.978 at a confidence of 0.5) and differ by 0.0022 a pixel on
+  average, by more than 0.1 on 0.8% of the pixels and by 0.62 at the most,
+  along the silhouette. Ask for masks on the CPU where that matters.
 - How the GPU masks are checked:
   - Linux, on GitHub's runners and Mesa's renamed software renderer:
     against Google's own C API on the same runner, as Pose's landmarks are
@@ -64,7 +87,7 @@
   because Google's 1.0.1 Linux runtime aborted the embedder on OpenGL ES and
   failed to open Holistic's face blendshapes model. Google's 1.3.0 library,
   which 0.6.0 already runs, runs both on LiteRT's GPU accelerator, with
-  Holistic's blendshapes model on the CPU.
+  Holistic's blendshapes model and pose detector on the CPU.
   - CI compares both with Google's own C API on the same runner, on
     GitHub's x64 and arm64 runners and Mesa's renamed software renderer, as
     Hand, Pose, Gesture and Face Detector are
@@ -86,9 +109,9 @@
 - On Linux, Interactive Segmenter still runs on the CPU only. Google's 1.0.1
   Linux runtime aborted on a stroke on the GPU; its 1.3.0 library does not,
   but its GPU path returns different masks from its CPU path for negative
-  drags, unfinished lassos and a lasso with a negative stroke, so the
-  capability query's reason now says that (`tool/VISION_TASKS_STATUS.md`,
-  [g]).
+  drags, unfinished lassos, lassos with a negative stroke and a tap on a
+  blank image, so the capability query's reason now says that
+  (`tool/VISION_TASKS_STATUS.md`, [g]).
 - `third_party/README.md` says its NOTICE comes from the 1.3.0 build.
 - CI fills the vision hook tests' libraries from a SHA-256-checked cache
   before they run, and those tests get 5 minutes instead of 30 seconds: a

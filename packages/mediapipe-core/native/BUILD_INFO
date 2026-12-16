@@ -1,7 +1,7 @@
 MediaPipe Tasks C API prebuilts
-build_date=20261202
-mediapipe_version=1.3.0
-piper_changelist=1034830637
-kokoro_job=mediapipe/gcp_ubuntu_c_api/release
-kokoro_build_number=12
+build_date=20261211
+mediapipe_version=1.4.0
+revision=1042163936
 domains=audio decision retrieval text vision
+dxc_url=https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2602/dxc_2026_02_20.zip
+dxc_sha256=a1e89031421cf3c1fca6627766ab3020ca4f962ac7e2caa7fab2b33a8436151e

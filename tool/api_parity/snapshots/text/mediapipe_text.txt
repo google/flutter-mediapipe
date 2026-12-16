@@ -97,11 +97,12 @@ final class TextEmbedderOptions extends TaskOptions
   Delegate get delegate
   DownloadAsset? get model
   String? get modelPath
+  String? get sentencePieceModelPath
   Uint8List? get modelBytes
   bool get l2Normalize
   bool get quantize
   int? get cpuNumThreads
-  new TextEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool l2Normalize = false, bool quantize = false})
+  new TextEmbedderOptions({DownloadAsset? model, String? modelPath, Uint8List? modelBytes, Delegate delegate = Delegate.cpu, int? cpuNumThreads, bool l2Normalize = false, bool quantize = false, String? sentencePieceModelPath})
 final class TextEmbedderResult
   List<Embedding> get embeddings
   String toString()

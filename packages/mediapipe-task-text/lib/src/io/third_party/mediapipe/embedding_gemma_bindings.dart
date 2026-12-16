@@ -23,6 +23,7 @@ final class MpEmbedderOptions extends Struct {
 final class MpTextEmbedderOptions extends Struct {
   external MpBaseOptions baseOptions;
   external MpEmbedderOptions embedderOptions;
+  external Pointer<Char> sentencePieceModelPath;
 }
 
 final class MpTextFormatContext extends Struct {

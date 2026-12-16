@@ -19,15 +19,8 @@ limitations under the License.
 #include "components/containers/embedding_result.h"
 #include "components/processors/embedder_options.h"
 #include "core/base_options.h"
+#include "core/common.h"
 #include "core/mp_status.h"
-
-#ifndef MP_EXPORT
-#if defined(_MSC_VER)
-#define MP_EXPORT __declspec(dllexport)
-#else
-#define MP_EXPORT __attribute__((visibility("default")))
-#endif  // _MSC_VER
-#endif  // MP_EXPORT
 
 #ifdef __cplusplus
 extern "C" {
@@ -83,6 +76,10 @@ struct MpTextEmbedderOptions {
   // Options for configuring the embedder behavior, such as l2_normalize
   // and quantize.
   struct MpEmbedderOptions embedder_options;
+
+  // Optional path to an external SentencePiece tokenizer model file (null or
+  // empty when using a `.task` bundle or a `.tflite` with embedded metadata).
+  const char* sentence_piece_model_path;
 };
 
 // Creates a TextEmbedder from the provided `options`.

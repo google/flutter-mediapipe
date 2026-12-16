@@ -4,7 +4,8 @@ import 'package:ffi/ffi.dart';
 import 'package:mediapipe_core/mediapipe_core.dart';
 import 'package:mediapipe_core/native_structs.dart'
     show fillBaseOptions, nativeCpuNumThreads, nativeString;
-import 'package:mediapipe_core/platform_interface.dart' show CpuThreadProfile;
+import 'package:mediapipe_core/platform_interface.dart'
+    show CpuThreadProfile, nativeModelPath;
 
 import '../runner/text_task_runner.dart';
 import '../types/format_context.dart';
@@ -32,6 +33,13 @@ final class NativeTextEmbedder
       native.ref.embedderOptions
         ..l2Normalize = options.l2Normalize
         ..quantize = options.quantize;
+      if (options.sentencePieceModelPath case final spPath?) {
+        // Absolute on Android, as the model path is: Google's resolver there
+        // reads a relative path as an asset inside the APK.
+        native.ref.sentencePieceModelPath = nativeModelPath(
+          spPath,
+        ).toNativeUtf8(allocator: arena).cast();
+      }
       final output = arena<Pointer<Void>>();
       checkTextStatus((error) => mp.create(native, output, error));
       handle = output.value;

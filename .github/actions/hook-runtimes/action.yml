@@ -27,8 +27,9 @@ runs:
         list="$*"
         list="${list// /+}"
         echo "list=${list//\//-}" >> "$GITHUB_OUTPUT"
-    # Keyed by the pins and the list, so a new build is a new entry. Only main
-    # saves, as with the models: a pull request reads main's.
+    # Keyed by the pins and the list, so a new build is a new entry. Every run
+    # but a pull request's saves (pushes to main and manual runs); a pull
+    # request reads main's.
     - if: ${{ github.event_name == 'pull_request' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:

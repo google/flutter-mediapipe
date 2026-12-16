@@ -1,10 +1,10 @@
 {
-  "runtime": "mediapipe==1.1.0rc20260925",
+  "runtime": "mediapipe==1.4.0",
   "delegate": "CPU",
-  "library_sha256": "a9d0e783f1aef73aae4a0e2df46154ced7d3dcb9ccd36989c092592921afcad6",
+  "library_sha256": "59c8a27a3509a0cb788c17adc39fe5774a85f477536770cba67922980e5cff0a",
   "model_sha256": "2caa317d5a6f951af6e437edce3bb3a9fdedc85a7a8c2a8fcaec96318d7708cc",
-  "model_url": "https://storage.googleapis.com/mediapipe-models/text_proofreader/200m/1/proofread_quant_200m.litertlm",
-  "os": "macOS-27.0-arm64-arm-64bit",
+  "model_url": "https://huggingface.co/litert-community/MediaPipe-TextProofreader-200M/resolve/7f5d1124f2adc535113f671268eca8c5b65df77e/proofread_quant_200m.litertlm",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
   "machine": "arm64",
   "cases": [
     {
@@ -14,8 +14,8 @@
       "result": {"text": "She went to the store yesterday and bought some apples.", "done": true, "corrections": [{"type": "same", "text": "She "}, {"type": "insertion", "text": "went"}, {"type": "deletion", "text": "go"}, {"type": "same", "text": " to the store yesterday and b"}, {"type": "insertion", "text": "o"}, {"type": "same", "text": "u"}, {"type": "deletion", "text": "yed"}, {"type": "insertion", "text": "ght"}, {"type": "same", "text": " some apples."}]},
       "stream": [{"text": "She", "done": false, "corrections": []}, {"text": " went", "done": false, "corrections": []}, {"text": " to", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " store", "done": false, "corrections": []}, {"text": " yesterday", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " bought", "done": false, "corrections": []}, {"text": " some", "done": false, "corrections": []}, {"text": " apple", "done": false, "corrections": []}, {"text": "s", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "She "}, {"type": "insertion", "text": "went"}, {"type": "deletion", "text": "go"}, {"type": "same", "text": " to the store yesterday and b"}, {"type": "insertion", "text": "o"}, {"type": "same", "text": "u"}, {"type": "deletion", "text": "yed"}, {"type": "insertion", "text": "ght"}, {"type": "same", "text": " some apples."}]}],
       "stream_matches_result": true,
-      "sync_ms": 40.35000002477318,
-      "stream_ms": 39.39325001556426
+      "sync_ms": 117.79099999998266,
+      "stream_ms": 120.10250000000156
     },
     {
       "name": "spelling",
@@ -24,8 +24,8 @@
       "result": {"text": "I received your message and will reply tomorrow.", "done": true, "corrections": [{"type": "same", "text": "I rec"}, {"type": "deletion", "text": "i"}, {"type": "same", "text": "e"}, {"type": "insertion", "text": "i"}, {"type": "same", "text": "ved your mes"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": "age and will reply tomo"}, {"type": "insertion", "text": "r"}, {"type": "same", "text": "row."}]},
       "stream": [{"text": "I", "done": false, "corrections": []}, {"text": " received", "done": false, "corrections": []}, {"text": " your", "done": false, "corrections": []}, {"text": " message", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " will", "done": false, "corrections": []}, {"text": " reply", "done": false, "corrections": []}, {"text": " tomorrow", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "I rec"}, {"type": "deletion", "text": "i"}, {"type": "same", "text": "e"}, {"type": "insertion", "text": "i"}, {"type": "same", "text": "ved your mes"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": "age and will reply tomo"}, {"type": "insertion", "text": "r"}, {"type": "same", "text": "row."}]}],
       "stream_matches_result": true,
-      "sync_ms": 34.08520802622661,
-      "stream_ms": 32.65991702210158
+      "sync_ms": 115.16687499999989,
+      "stream_ms": 141.79062499999873
     },
     {
       "name": "unchanged",
@@ -34,8 +34,8 @@
       "result": {"text": "The cat is sleeping on the sofa.", "done": true, "corrections": [{"type": "same", "text": "The cat is sleeping on the sofa."}]},
       "stream": [{"text": "The", "done": false, "corrections": []}, {"text": " cat", "done": false, "corrections": []}, {"text": " is", "done": false, "corrections": []}, {"text": " sleeping", "done": false, "corrections": []}, {"text": " on", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " so", "done": false, "corrections": []}, {"text": "fa", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "The cat is sleeping on the sofa."}]}],
       "stream_matches_result": true,
-      "sync_ms": 30.006334010977298,
-      "stream_ms": 30.033415998332202
+      "sync_ms": 158.79375000000095,
+      "stream_ms": 100.18908300000362
     },
     {
       "name": "punctuation",
@@ -44,8 +44,8 @@
       "result": {"text": "Hello, my name is Sam. I live in Canada.", "done": true, "corrections": [{"type": "deletion", "text": "h"}, {"type": "insertion", "text": "H"}, {"type": "same", "text": "ello"}, {"type": "insertion", "text": ","}, {"type": "same", "text": " my name is "}, {"type": "deletion", "text": "s"}, {"type": "insertion", "text": "S"}, {"type": "same", "text": "am"}, {"type": "insertion", "text": "."}, {"type": "same", "text": " "}, {"type": "deletion", "text": "i"}, {"type": "insertion", "text": "I"}, {"type": "same", "text": " live in "}, {"type": "insertion", "text": "C"}, {"type": "deletion", "text": "c"}, {"type": "same", "text": "anada"}, {"type": "insertion", "text": "."}]},
       "stream": [{"text": "Hello", "done": false, "corrections": []}, {"text": ",", "done": false, "corrections": []}, {"text": " my", "done": false, "corrections": []}, {"text": " name", "done": false, "corrections": []}, {"text": " is", "done": false, "corrections": []}, {"text": " Sam", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": " I", "done": false, "corrections": []}, {"text": " live", "done": false, "corrections": []}, {"text": " in", "done": false, "corrections": []}, {"text": " Canada", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "deletion", "text": "h"}, {"type": "insertion", "text": "H"}, {"type": "same", "text": "ello"}, {"type": "insertion", "text": ","}, {"type": "same", "text": " my name is "}, {"type": "deletion", "text": "s"}, {"type": "insertion", "text": "S"}, {"type": "same", "text": "am"}, {"type": "insertion", "text": "."}, {"type": "same", "text": " "}, {"type": "deletion", "text": "i"}, {"type": "insertion", "text": "I"}, {"type": "same", "text": " live in "}, {"type": "insertion", "text": "C"}, {"type": "deletion", "text": "c"}, {"type": "same", "text": "anada"}, {"type": "insertion", "text": "."}]}],
       "stream_matches_result": true,
-      "sync_ms": 38.481916999444366,
-      "stream_ms": 37.68291603773832
+      "sync_ms": 110.30995900000562,
+      "stream_ms": 107.91195799998832
     },
     {
       "name": "unicode",
@@ -54,8 +54,8 @@
       "result": {"text": "The caf\u00e9 serves delicious croissants, and Mar\u00eda enjoys them.", "done": true, "corrections": [{"type": "same", "text": "The caf\u00e9 serve"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " delicious croissants, and Mar\u00eda enjoy"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " them."}]},
       "stream": [{"text": "The", "done": false, "corrections": []}, {"text": " ca", "done": false, "corrections": []}, {"text": "f", "done": false, "corrections": []}, {"text": "\u00e9", "done": false, "corrections": []}, {"text": " serves", "done": false, "corrections": []}, {"text": " delicious", "done": false, "corrections": []}, {"text": " croissant", "done": false, "corrections": []}, {"text": "s", "done": false, "corrections": []}, {"text": ",", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " Mar", "done": false, "corrections": []}, {"text": "\u00ed", "done": false, "corrections": []}, {"text": "a", "done": false, "corrections": []}, {"text": " enjoy", "done": false, "corrections": []}, {"text": "s", "done": false, "corrections": []}, {"text": " them", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "The caf\u00e9 serve"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " delicious croissants, and Mar\u00eda enjoy"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " them."}]}],
       "stream_matches_result": true,
-      "sync_ms": 59.54854196170345,
-      "stream_ms": 60.37254200782627
+      "sync_ms": 175.99945899999625,
+      "stream_ms": 163.00599999999577
     },
     {
       "name": "empty",
@@ -64,8 +64,8 @@
       "result": {"text": "", "done": true, "corrections": []},
       "stream": [{"text": null, "done": true, "corrections": []}],
       "stream_matches_result": true,
-      "sync_ms": 0.0636660261079669,
-      "stream_ms": 0.01916696783155203
+      "sync_ms": 0.08045800001355019,
+      "stream_ms": 0.027791999997361927
     },
     {
       "name": "paragraph",
@@ -74,8 +74,8 @@
       "result": {"text": "Our team finished the first version of the app. We were testing it yesterday when we noticed a small problem. The report explains how to reproduce the issue, and includes a screenshot. Please let me know if you need any more details.", "done": true, "corrections": [{"type": "same", "text": "Our team "}, {"type": "deletion", "text": "have "}, {"type": "same", "text": "finished the first version of the app. We w"}, {"type": "insertion", "text": "ere"}, {"type": "deletion", "text": "as"}, {"type": "same", "text": " testing it yesterday when we notice"}, {"type": "insertion", "text": "d"}, {"type": "same", "text": " a small problem. The report explain"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " how to reproduce the issue, and include"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " a screenshot. Please let me know"}, {"type": "deletion", "text": "s"}, {"type": "same", "text": " if you need"}, {"type": "deletion", "text": "s"}, {"type": "same", "text": " any more details."}]},
       "stream": [{"text": "Our", "done": false, "corrections": []}, {"text": " team", "done": false, "corrections": []}, {"text": " finished", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " first", "done": false, "corrections": []}, {"text": " version", "done": false, "corrections": []}, {"text": " of", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " app", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": " We", "done": false, "corrections": []}, {"text": " were", "done": false, "corrections": []}, {"text": " testing", "done": false, "corrections": []}, {"text": " it", "done": false, "corrections": []}, {"text": " yesterday", "done": false, "corrections": []}, {"text": " when", "done": false, "corrections": []}, {"text": " we", "done": false, "corrections": []}, {"text": " noticed", "done": false, "corrections": []}, {"text": " a", "done": false, "corrections": []}, {"text": " small", "done": false, "corrections": []}, {"text": " problem", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": " The", "done": false, "corrections": []}, {"text": " report", "done": false, "corrections": []}, {"text": " explains", "done": false, "corrections": []}, {"text": " how", "done": false, "corrections": []}, {"text": " to", "done": false, "corrections": []}, {"text": " reproduce", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " issue", "done": false, "corrections": []}, {"text": ",", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " includes", "done": false, "corrections": []}, {"text": " a", "done": false, "corrections": []}, {"text": " screenshot", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": " Please", "done": false, "corrections": []}, {"text": " let", "done": false, "corrections": []}, {"text": " me", "done": false, "corrections": []}, {"text": " know", "done": false, "corrections": []}, {"text": " if", "done": false, "corrections": []}, {"text": " you", "done": false, "corrections": []}, {"text": " need", "done": false, "corrections": []}, {"text": " any", "done": false, "corrections": []}, {"text": " more", "done": false, "corrections": []}, {"text": " details", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "Our team "}, {"type": "deletion", "text": "have "}, {"type": "same", "text": "finished the first version of the app. We w"}, {"type": "insertion", "text": "ere"}, {"type": "deletion", "text": "as"}, {"type": "same", "text": " testing it yesterday when we notice"}, {"type": "insertion", "text": "d"}, {"type": "same", "text": " a small problem. The report explain"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " how to reproduce the issue, and include"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": " a screenshot. Please let me know"}, {"type": "deletion", "text": "s"}, {"type": "same", "text": " if you need"}, {"type": "deletion", "text": "s"}, {"type": "same", "text": " any more details."}]}],
       "stream_matches_result": true,
-      "sync_ms": 137.63625000137836,
-      "stream_ms": 137.53412500955164
+      "sync_ms": 512.2699579999903,
+      "stream_ms": 597.0717499999978
     },
     {
       "name": "grammar-limit-64",
@@ -84,8 +84,8 @@
       "result": {"text": "She went to the store yesterday and bought some apples.", "done": true, "corrections": [{"type": "same", "text": "She "}, {"type": "insertion", "text": "went"}, {"type": "deletion", "text": "go"}, {"type": "same", "text": " to the store yesterday and b"}, {"type": "insertion", "text": "o"}, {"type": "same", "text": "u"}, {"type": "deletion", "text": "yed"}, {"type": "insertion", "text": "ght"}, {"type": "same", "text": " some apples."}]},
       "stream": [{"text": "She", "done": false, "corrections": []}, {"text": " went", "done": false, "corrections": []}, {"text": " to", "done": false, "corrections": []}, {"text": " the", "done": false, "corrections": []}, {"text": " store", "done": false, "corrections": []}, {"text": " yesterday", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " bought", "done": false, "corrections": []}, {"text": " some", "done": false, "corrections": []}, {"text": " apple", "done": false, "corrections": []}, {"text": "s", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "She "}, {"type": "insertion", "text": "went"}, {"type": "deletion", "text": "go"}, {"type": "same", "text": " to the store yesterday and b"}, {"type": "insertion", "text": "o"}, {"type": "same", "text": "u"}, {"type": "deletion", "text": "yed"}, {"type": "insertion", "text": "ght"}, {"type": "same", "text": " some apples."}]}],
       "stream_matches_result": true,
-      "sync_ms": 38.869749987497926,
-      "stream_ms": 38.34241698496044
+      "sync_ms": 128.62737500000776,
+      "stream_ms": 135.59004200001823
     },
     {
       "name": "spelling-limit-64",
@@ -94,20 +94,20 @@
       "result": {"text": "I received your message and will reply tomorrow.", "done": true, "corrections": [{"type": "same", "text": "I rec"}, {"type": "deletion", "text": "i"}, {"type": "same", "text": "e"}, {"type": "insertion", "text": "i"}, {"type": "same", "text": "ved your mes"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": "age and will reply tomo"}, {"type": "insertion", "text": "r"}, {"type": "same", "text": "row."}]},
       "stream": [{"text": "I", "done": false, "corrections": []}, {"text": " received", "done": false, "corrections": []}, {"text": " your", "done": false, "corrections": []}, {"text": " message", "done": false, "corrections": []}, {"text": " and", "done": false, "corrections": []}, {"text": " will", "done": false, "corrections": []}, {"text": " reply", "done": false, "corrections": []}, {"text": " tomorrow", "done": false, "corrections": []}, {"text": ".", "done": false, "corrections": []}, {"text": null, "done": true, "corrections": [{"type": "same", "text": "I rec"}, {"type": "deletion", "text": "i"}, {"type": "same", "text": "e"}, {"type": "insertion", "text": "i"}, {"type": "same", "text": "ved your mes"}, {"type": "insertion", "text": "s"}, {"type": "same", "text": "age and will reply tomo"}, {"type": "insertion", "text": "r"}, {"type": "same", "text": "row."}]}],
       "stream_matches_result": true,
-      "sync_ms": 33.99024996906519,
-      "stream_ms": 33.616375003475696
+      "sync_ms": 96.49916600000097,
+      "stream_ms": 125.5385409999974
     }
   ],
   "abi": {
     "MpBaseOptionsC": {
-      "size": 72,
+      "size": 144,
       "alignment": 8,
-      "offsets": {"model_asset_buffer": 0, "model_asset_buffer_count": 8, "model_asset_path": 16, "file_descriptor": 24, "delegate": 28, "host_environment": 32, "host_system": 36, "host_version": 40, "ca_bundle_path": 48, "app_id": 56, "app_version": 64}
+      "offsets": {"model_asset_buffer": 0, "model_asset_buffer_count": 8, "model_asset_path": 16, "file_descriptor": 24, "delegate": 28, "host_environment": 32, "host_system": 36, "host_version": 40, "ca_bundle_path": 48, "app_id": 56, "app_version": 64, "npu_dispatch_library_dir": 72, "cpu_num_threads": 80, "cpu_use_xnnpack": 84, "gpu_cached_kernel_path": 88, "gpu_serialized_model_dir": 96, "gpu_model_token": 104, "gpu_backend": 112, "litert_runtime_handle": 120, "litert_gpu_accelerator_handle": 128, "litert_runtime_context": 136}
     },
     "_MpTextProofreaderOptionsC": {
-      "size": 96,
+      "size": 168,
       "alignment": 8,
-      "offsets": {"base_options": 0, "max_num_tokens": 72, "cache_dir": 80, "min_log_severity": 88}
+      "offsets": {"base_options": 0, "max_num_tokens": 144, "cache_dir": 152, "min_log_severity": 160}
     },
     "_MpCorrectionC": {
       "size": 16,

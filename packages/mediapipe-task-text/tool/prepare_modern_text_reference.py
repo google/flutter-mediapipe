@@ -43,7 +43,7 @@ def main():
                                   "Google's pinned wheel into")
     parser.add_argument('--output-dir', required=True, type=Path)
     args = parser.parse_args()
-    runtime = host_runtime()
+    runtime = host_runtime('releaseReferenceWheels')
     args.output_dir.mkdir(parents=True, exist_ok=True)
     python = args.python
     if args.venv:

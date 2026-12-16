@@ -25,56 +25,52 @@ const _noLibrary =
 final _unregistered = pluginNotRegistered('mediapipe_retrieval');
 final _noPlugin = '${_unregistered.message} ${_unregistered.fix}';
 
-/// Google's browser Universal Embedder creates a WebGPU device for itself
-/// and has no CPU path.
-const _browserCpu =
-    "Google's browser Universal Embedder (@mediapipe/tasks-retrieval) "
-    'runs on a WebGPU device only. Use Delegate.gpu.';
-
 String _noWebGpu(TaskPlatform platform) =>
-    "Google's browser Universal Embedder runs only on a hardware WebGPU "
-    'adapter: it creates a WebGPU device for itself and refuses a software '
-    'one. This browser has '
-    '${platform.gpu ?? 'no WebGPU adapter'}.';
+    "Google's browser Universal Embedder runs Delegate.gpu only on a hardware "
+    'WebGPU adapter and refuses a software one. Use Delegate.cpu instead. '
+    'This browser has ${platform.gpu ?? 'no WebGPU adapter'}.';
 
-/// Why both tasks are unavailable in WebKit.
+/// Why the WebGPU delegate is withheld in WebKit (the CPU delegate still runs).
 const embeddingGemma2WebKitUnavailable =
     "In WebKit, the engine of Safari and of every browser on iOS, Google's "
-    'browser Universal Embedder (@mediapipe/tasks-retrieval) returns '
-    'zeros for every input with both EmbeddingGemma 2 models, so no document '
-    'matches any query. Use a Chromium browser.';
+    'browser Universal Embedder (@mediapipe/tasks-retrieval) returned '
+    'zeros for every input on WebGPU with both EmbeddingGemma 2 models '
+    '(last checked on 1.2.0 nightlies; not re-tested in Safari/WebKit on '
+    '1.3.0 or 1.4.0). Use Delegate.cpu, or a Chromium browser.';
 
 /// Both tasks' support on [platform]: the CPU on Google's retrieval library
-/// natively, and the GPU in browsers once the plugin registers, on a hardware
-/// WebGPU adapter only, since Google's browser runtime has no CPU path, and
-/// not in WebKit, where it embeds everything as zeros.
+/// natively, and in browsers (once the plugin registers) the GPU on a hardware
+/// WebGPU adapter outside WebKit plus the CPU in every browser. On the web GPU
+/// is listed before CPU so callers using `supportedDelegates.first` prefer
+/// WebGPU where available.
 TaskCapabilities _capabilities(TaskPlatform platform) {
   final web = platform.operatingSystem == 'web';
   final noLibrary = platform.target == 'android/arm'
       ? largeModelNeeds64Bit
       : _noLibrary;
-  final browserRuns =
-      retrievalBackendFactory != null && hasHardwareWebGpu(platform);
+  final webPluginRegistered = retrievalBackendFactory != null;
+  final webGpu = webPluginRegistered && hasHardwareWebGpu(platform);
   final webKit = platform.browserEngine == BrowserEngine.webkit;
+  final cpuTargets = <String, String?>{
+    ...retrievalRuntimeTargets,
+    if (webPluginRegistered) 'web/unknown': null,
+  };
+  final gpuTargets = <String, String?>{
+    if (webGpu && !webKit) 'web/unknown': null,
+  };
   return TaskCapabilities.onTargets(
     platform: platform,
     delegates: {
-      Delegate.cpu: retrievalRuntimeTargets,
-      Delegate.gpu: {if (browserRuns && !webKit) 'web/unknown': null},
+      if (web) Delegate.gpu: gpuTargets,
+      Delegate.cpu: cpuTargets,
+      if (!web) Delegate.gpu: gpuTargets,
     },
     unavailableReasons: {
-      // Without a hardware adapter both delegates end on Google's WebGPU check.
-      Delegate.cpu: !web
-          ? noLibrary
-          : browserRuns && webKit
-          ? embeddingGemma2WebKitUnavailable
-          : hasHardwareWebGpu(platform)
-          ? _browserCpu
-          : _noWebGpu(platform),
+      Delegate.cpu: web ? _noPlugin : noLibrary,
       Delegate.gpu: web
-          ? retrievalBackendFactory == null
+          ? !webPluginRegistered
                 ? _noPlugin
-                : browserRuns && webKit
+                : webGpu && webKit
                 ? embeddingGemma2WebKitUnavailable
                 : _noWebGpu(platform)
           : platform.target == 'linux/arm64'
@@ -92,7 +88,7 @@ Future<TaskCapabilities> queryUniversalEmbedderCapabilities() async =>
     universalEmbedderCapabilitiesForPlatform(await currentTaskPlatform());
 
 /// Universal Embedder support on [platform]: the CPU on Google's retrieval
-/// library, and in browsers the GPU on a hardware WebGPU adapter.
+/// library, and in browsers WebGPU (hardware adapter, outside WebKit) and CPU.
 TaskCapabilities universalEmbedderCapabilitiesForPlatform(
   TaskPlatform platform,
 ) => _capabilities(platform);

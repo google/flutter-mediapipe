@@ -1,12 +1,12 @@
 """Generate masks and ABI facts through Google's unmodified Python API.
 
-It runs Google's 1.2 release wheel pinned for this host (core's
-`releaseReferenceWheels`, through tool/official_wheels.py): Google's 1.2.3
-masks differ from those of the 1.1.0 wheel the other vision references come
-from, most of all for lassos and the blank image.
-The checked-in 1.2.3 fixtures come from the macOS arm64 wheel. The package
-now loads Google's 1.3.0 library, for which no wheel exists: its suite
-compares with the 1.3.0 goldens that tool/pack_interactive_segmenter_goldens.py
+It runs Google's release wheel pinned for this host (core's
+`releaseReferenceWheels`, 1.4.0 since 0.7.0, through tool/official_wheels.py).
+The checked-in fixtures were generated with the macOS arm64 1.2.3 wheel,
+whose masks differ from those of the 1.1.0 wheel the other vision references
+come from, most of all for lassos and the blank image; they were not
+generated again with 1.4.0. The package's suite does not compare with them:
+it compares with the goldens that tool/pack_interactive_segmenter_goldens.py
 packs from the library's own masks. --python-package-root may point at an extracted,
 checksum-verified copy of that wheel.
 Ordinary Dart tests need neither Python nor network access for their fixtures.

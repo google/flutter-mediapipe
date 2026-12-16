@@ -29,12 +29,25 @@ final class _Fake extends WorkerTask<String, String, int> {
     return input.toUpperCase();
   }
 
+  var _cancelActiveStream = false;
+
   @override
   Future<void> stream(String input, void Function(int update) emit) async {
+    _cancelActiveStream = false;
+    _log.send('stream $input');
     for (var i = 0; i < int.parse(input); i++) {
+      if (_cancelActiveStream) {
+        _log.send('stream cancelled at $i');
+        return;
+      }
       emit(i);
       await Future<void>.delayed(const Duration(milliseconds: 2));
     }
+  }
+
+  @override
+  void cancelStream() {
+    _cancelActiveStream = true;
   }
 
   @override
@@ -114,6 +127,19 @@ void main() {
     await subscription.cancel();
     expect(await worker.run('after'), 'AFTER');
     await worker.dispose();
+    await pumpEventQueue();
+    expect(events, contains(startsWith('stream cancelled at ')));
+  });
+
+  test('cancelling a queued stream skips starting it', () async {
+    final worker = await started();
+    final first = worker.stream('20').toList();
+    final queued = worker.stream('10').listen((_) {});
+    await queued.cancel();
+    expect(await first, hasLength(20));
+    await worker.dispose();
+    await pumpEventQueue();
+    expect(events, isNot(contains('stream 10')));
   });
 
   test('a task that cannot be made fails start with its error', () async {

@@ -53,7 +53,9 @@ enum AudioRunningMode {
 /// Options for Google's Audio Classifier.
 final class AudioClassifierOptions extends TaskOptions
     implements ClassifierSettings {
-  /// Defaults match Google's: every category, no threshold.
+  /// Defaults match Google's: every category above the model's own score
+  /// threshold, where its metadata has one. A [scoreThreshold] above zero
+  /// replaces that threshold; zero or less keeps it, on every platform.
   AudioClassifierOptions({
     super.model,
     super.modelPath,
@@ -83,7 +85,8 @@ final class AudioClassifierOptions extends TaskOptions
   @override
   final int maxResults;
 
-  /// Categories scoring below this are dropped.
+  /// Categories scoring below this are dropped; zero or less keeps the
+  /// model's own threshold.
   @override
   final double scoreThreshold;
 

@@ -132,6 +132,15 @@ void main() {
       expect(q.criteria, {'a': '', 'b': ''});
     });
 
+    test('empty example lists do not stand in for the criteria', () {
+      // Google's Python and JavaScript read the choices from the examples
+      // only where some choice has one.
+      expect(
+        () => ChoiceQuestion(const {}, examples: {'a': [], 'b': []}),
+        throwsArgumentError,
+      );
+    });
+
     test('a fitted head may omit the criteria', () {
       expect(
         ChoiceQuestion(const {}, fittedHead: head).toJson()['fittedHead'],

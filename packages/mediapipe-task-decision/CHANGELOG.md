@@ -1,3 +1,18 @@
+## 0.7.0
+
+- Upgrade every mediapipe package to 0.7.0 together, so this package now
+  requires `mediapipe_core` ^0.7.0, which pins Google's MediaPipe 1.4.0
+  libraries (its release build of December 11, 2026). MediaPipe moves from
+  1.3.0 to 1.4.0 on Android, iOS, macOS, Linux and Windows, and browsers load
+  `@mediapipe/tasks-decision` 1.4.0.
+- Adds `tool/prepare_decision_reference.py` for same-host Python reference
+  generation and enables EmbeddingGemma 2 reference and few-shot tests in
+  desktop CI.
+- Fix: `ChoiceQuestion` with empty `criteria` reads its choices from
+  `examples` only where some choice has an example, as Google's Python and
+  JavaScript do. Example lists that are all empty threw nothing and made a
+  question of choices without descriptions; they now throw `ArgumentError`.
+
 ## 0.6.1
 
 - Browsers move from Google's npm 1.2.3 web runtime to its npm 1.3.0

@@ -23,6 +23,17 @@ from tool_helpers import dart_rows  # noqa: E402
 
 VERSION = '1.0.0'
 
+# Edges that Google's VERSION Python API lists differently from its C++ and
+# JavaScript, as {table: {the Python edge: the corrected edge}}. Version 1.0.0
+# draws the palm's index-finger edge from the thumb base, (1, 5); the C++, the
+# JavaScript and the current Python draw it from the wrist, (0, 5). Remove an
+# entry once VERSION has the corrected edge: main() fails when a table has no
+# such edge to correct.
+CORRECTIONS = {
+    'HAND_CONNECTIONS': {(1, 5): (0, 5)},
+    'HAND_PALM_CONNECTIONS': {(1, 5): (0, 5)},
+}
+
 # Each file's classes: the Dart name, Google's class, what it draws, and the
 # Dart member for each of Google's tables.
 FILES = {
@@ -70,11 +81,22 @@ def main():
                 f'abstract final class {dart_name} {{',
             ]
             for member, attribute in members.items():
-                edges = getattr(source, attribute)
+                edges = [(edge.start, edge.end) for edge in getattr(source, attribute)]
+                notes = []
+                for old, new in CORRECTIONS.get(attribute, {}).items():
+                    assert old in edges, f'{attribute} has no {old} to correct'
+                    edges = [new if edge == old else edge for edge in edges]
+                    notes += [
+                        f"  /// {new} is {old} in v{VERSION}'s Python API: "
+                        "corrected to Google's",
+                        '  /// C++ and JavaScript, which draw the edge from '
+                        'the wrist.',
+                    ]
                 lines += [
                     f'  /// Official {attribute} ({len(edges)} edges).',
+                    *notes,
                     f'  static const List<(int, int)> {member} = [',
-                    *dart_rows([f'({edge.start}, {edge.end})' for edge in edges], 4),
+                    *dart_rows([f'({start}, {end})' for start, end in edges], 4),
                     '  ];',
                 ]
             lines.append('}')

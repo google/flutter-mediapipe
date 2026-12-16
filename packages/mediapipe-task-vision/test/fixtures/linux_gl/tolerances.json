@@ -1,5 +1,5 @@
 {
-  "runtime": "Google's MediaPipe Tasks C library 1.3.0 (core's family_runtimes.dart pin) on OpenGL ES, through LiteRT's GPU accelerator",
+  "runtime": "Google's MediaPipe Tasks C library (core's family_runtimes.dart pin; these bounds were measured with 1.3.0, and CI's Linux GPU jobs pass within them with 1.4.0) on OpenGL ES, through LiteRT's GPU accelerator",
   "compared_with": "Google's reference wheel on OpenGL ES on the same host (core's reference_wheels.dart pin; MEDIAPIPE_GPU_REFERENCE_DIR, as CI makes them)",
   "why": "The 1.3.0 Linux library runs these tasks' GPU inference on LiteRT's GPU accelerator, whose scores land on half-precision values (0.88720703125, 0.8046875); the reference wheel, the newest whose Linux GPU runs, uses TensorFlow Lite's OpenGL ES delegate. The CPU outputs match exactly. A group listed here exceeded the suite's default GPU tolerance; its bound is the largest difference measured on the hosts below, rounded up to two significant digits. Groups not listed keep the suite's default (Image Segmenter's masks do). Two results differed in which candidate came back, not by how much, and the suites accept those by rule, not by a bound: 'ties' below.",
   "measured_on": {

@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:mediapipe_core/src/native_assets/reference_wheels.dart'
-    show referenceWheels;
+    show releaseReferenceWheels;
 import 'package:mediapipe_text/mediapipe_text.dart';
 import 'package:test/test.dart';
 
@@ -63,9 +63,13 @@ const _since123 = <String, Map<String, Object>>{
     },
   },
   '_MpTextEmbedderOptionsC': {
-    'size': 152,
+    'size': 160,
     'alignment': 8,
-    'offsets': {'base_options': 0, 'embedder_options': 144},
+    'offsets': {
+      'base_options': 0,
+      'embedder_options': 144,
+      'sentence_piece_model_path': 152,
+    },
   },
   '_MpTextProofreaderOptionsC': {
     'size': 168,
@@ -91,7 +95,8 @@ const _since123 = <String, Map<String, Object>>{
 };
 
 /// A reference is Google's answer only when it came from the wheel the tests
-/// pin (core's `referenceWheels`), an older release than the libraries, so
+/// pin (core's `releaseReferenceWheels`), the release the libraries come
+/// from, so
 /// the comparisons check each answer against the runtime the task supports
 /// here.
 Future<void> expectReferenceRuntime(
@@ -100,7 +105,10 @@ Future<void> expectReferenceRuntime(
 ) async {
   expect((await capabilities()).supportedDelegates, contains(Delegate.cpu));
   expect(
-    {for (final wheel in referenceWheels.values) 'mediapipe==${wheel.version}'},
+    {
+      for (final wheel in releaseReferenceWheels.values)
+        'mediapipe==${wheel.version}',
+    },
     contains(reference['runtime']),
     reason:
         'The reference was generated with another MediaPipe version than '

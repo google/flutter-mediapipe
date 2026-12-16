@@ -14,9 +14,9 @@ timings) run on 64-bit Android, iOS, macOS, Linux, Windows and the web; see
 ## Platforms
 
 The task runs Google's runtime on each platform, on the CPU: its MediaPipe
-1.3.0 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
+1.4.0 audio library on Android 9+, iOS 15+, macOS 14+ arm64, Linux x64,
 Linux arm64, Windows x64 and Windows arm64, which this package's hook bundles,
-and `@mediapipe/tasks-audio` 1.3.0 in browsers. The library is built for macOS
+and `@mediapipe/tasks-audio` 1.4.0 in browsers. The library is built for macOS
 14 and tested on macOS 15.
 
 No platform needs a setting. See
@@ -32,7 +32,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_audio
 ```
 
-This adds `mediapipe_audio: ^0.6.1` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_audio: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_audio.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -204,7 +204,7 @@ Future<void> listen(Stream<Float32List> blocks) async {
 ## Speech
 
 `AudioTranscriber` turns speech into text and `TextToSpeech` turns text into
-speech, on Google's 1.3.0 native library and, in browsers, on its 1.3.0
+speech, on Google's 1.4.0 native library and, in browsers, on its 1.4.0
 JavaScript runtime in a web worker. 32-bit Android cannot hold their models:
 there `create` throws a `RuntimeUnavailableException`, and
 `queryAudioTranscriberCapabilities()` and `queryTextToSpeechCapabilities()` say
@@ -263,13 +263,12 @@ so an app that ships it credits Kyutai), as Google's LiteRT community
 converted it. It speaks US English at 24 kHz in `alba` by default, with word
 timestamps, on the CPU only. The speech tests compare its voices, two voices'
 utterances, a faster rate and a streamed paragraph with Google's Python
-(`test/fixtures/official_pocket_tts_reference.json`, from the macOS 1.2.3 wheel
+(`test/fixtures/official_pocket_tts_reference.json`, from the macOS 1.4.0 wheel
 and regenerated on each desktop CI runner), within Phonon's tolerances.
-Browsers are not tested with it. Google's page says it has only the eight
-`en-US` voices, but Google's 1.2.3 runtime also lists the multilingual bundle's
-six others (`estelle`, `juergen`, `lola`, `rafael`, `giovanni`, `daan`) for
-it, and speaks something for them, so choose an `en-US` one. Listing
-`pocket_tts_en` under the hook's `models` bundles it.
+Browsers are not tested with it. It lists only its eight `en-US` voices
+(`alba`, `azelma`, `cosette`, `eponine`, `fantine`, `javert`, `jean`, `marius`)
+and rejects non-English locales. Listing `pocket_tts_en` under the hook's
+`models` bundles it.
 
 In a browser, a pinned `model:` is verified and kept in Cache Storage, then
 passes through the page's memory as bytes. For Parakeet, a `modelPath` URL
@@ -428,11 +427,10 @@ Future<void> speakAsReady(
 }
 ```
 
-- `listVoices()` names the model's voices: Phonon has `freya`, `claire`,
-  `lukas`, `sofia` and `lucas`. Google's guide says Phonon speaks US English
-  only, though Google's 1.2.3 runtime, and so `listVoices()`, labels `claire`
-  fr-FR, `lukas` de-DE, `sofia` es-ES and `lucas` pt-BR. For other languages,
-  use Kokoro (`AudioModels.kokoro`).
+- `listVoices()` names the model's voices: Phonon has five `en-US` voices
+  (`freya`, `claire`, `lukas`, `sofia` and `lucas`). This bundle speaks US
+  English only and rejects non-English locales with a `TaskException`; for
+  other languages, use Kokoro (`AudioModels.kokoro`).
 - `defaultLocale` is null by default: Google infers the locale from the voice,
   as on its Web, Android and iOS tasks (its Python defaults to en-US).
 - `WordTimestamp.start` and `end` are UTF-16 indices into the text, so
@@ -506,7 +504,7 @@ Future<Float32List?> speakInLocale(
   supported: each call sends its whole text.
 - Google's `computeWordTimestamps`, which aligns words with audio you supply,
   isn't supported.
-- The `TINY_GEMMA` model architecture is not yet available: Google's 1.3.0 C
+- The `TINY_GEMMA` model architecture is not yet available: Google's 1.4.0 C
   library has only `auto` and `omni`, so the package offers those two.
 - Google cannot interrupt its text analysis of a clause, which comes before
   that clause's audio, so a cancel during one very long clause lands only
@@ -564,13 +562,13 @@ Firebase Test Lab's phones run the stream on Google's mobile libraries against
 the same device's clips results.
 
 The speech tests compare both tasks with Google's own Python
-(`test/fixtures/official_speech_reference.json`, from the macOS 1.2.3 wheel;
-the package loads Google's 1.3.0 audio library): the transcript and segment timestamps of
+(`test/fixtures/official_speech_reference.json`, from the macOS 1.4.0 wheel;
+the package loads Google's 1.4.0 audio library): the transcript and segment timestamps of
 both speech clips, whole and in one-second blocks with and without interim
 results, and of three copies of a clip with a second of silence between them,
 past the transcriber's 5 s window, twice on one task; and for Text to Speech
-the voices, four utterances (Unicode text included, and French and German
-text in the voices Google's runtime labels fr-FR and de-DE), a faster speaking
+the voices, four utterances (Unicode text included, and two more of the
+bundle's voices, `claire` and `lukas`, in US English), a faster speaking
 rate and a streamed
 paragraph, each with the same sample count, rate and word timings, and the
 peak and 100 ms RMS envelope within 0.002. On the Mac, where the Kokoro model

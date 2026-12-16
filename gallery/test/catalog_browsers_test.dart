@@ -36,21 +36,19 @@ void main() {
     _bundled,
   );
 
-  test('WebKit keeps Decision Maker on Laya, and shows Hungry Fish and the '
-      'retrieval tasks as cards with their reason', () {
+  test('WebKit keeps Decision Maker on Laya and the retrieval tasks, which '
+      'run on the CPU there, and shows Hungry Fish as a card with its '
+      'reason', () {
     final webKit = _browser(BrowserEngine.webkit);
-    expect(tiles(webKit), {'Decision Maker'});
-    for (final title in [
-      'Hungry Fish',
+    expect(tiles(webKit), {
+      'Decision Maker',
       'Universal Embedder',
       'Semantic Retriever',
-    ]) {
-      expect(
-        reason(webKit, title),
-        contains('In WebKit, the engine of Safari'),
-        reason: title,
-      );
-    }
+    });
+    expect(
+      reason(webKit, 'Hungry Fish'),
+      contains('In WebKit, the engine of Safari'),
+    );
     expect(fishGameModel(webKit), isNull);
   });
 

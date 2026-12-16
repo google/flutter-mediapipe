@@ -6,6 +6,9 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+import 'package:mediapipe_core/src/native_assets/reference_wheels.dart'
+    show releaseReferenceWheel;
 import 'package:mediapipe_decision/mediapipe_decision.dart';
 import 'package:test/test.dart';
 
@@ -14,31 +17,50 @@ final _laya =
     Platform.environment['MEDIAPIPE_DECISION_MODEL'] ?? 'models/laya_s256.task';
 
 /// Google's text and vision EmbeddingGemma 2 (388 MB) and its text-only
-/// one (165 MB), when set: the two share a text encoder, so the same cases
-/// check both against Google's Python answers, locally; CI downloads Laya
-/// alone.
-final _gemmas = {
-  'EmbeddingGemma 2': Platform.environment['MEDIAPIPE_DECISION_EG2_MODEL'],
-  'EmbeddingGemma 2 text':
-      Platform.environment['MEDIAPIPE_DECISION_EG2_TEXT_MODEL'],
-};
+/// one (165 MB): the two share a text encoder, so the same cases check both
+/// against Google's Python answers. CI downloads Laya and EmbeddingGemma 2
+/// text+vision; the text-only variant runs when set.
+final _eg2 =
+    Platform.environment['MEDIAPIPE_DECISION_EG2_MODEL'] ??
+    'models/embeddinggemma-2-text-vision-440m.litertlm';
+final _eg2Text = Platform.environment['MEDIAPIPE_DECISION_EG2_TEXT_MODEL'];
+
+/// The models CI downloads for this runner, which their tests must not skip
+/// without: family.yaml names them.
+final _requiredModels =
+    (Platform.environment['MEDIAPIPE_REQUIRED_MODELS'] ?? '').split(' ');
 
 final _host =
     '${Platform.operatingSystem}/${Abi.current().toString().split('_').last}';
 
-String? _missing(String model, String name) =>
-    File(model).existsSync() ? null : 'No $name model at $model.';
+String? _missing(String model, String name, String requiredKey) {
+  if (File(model).existsSync()) return null;
+  if (_requiredModels.contains(requiredKey)) {
+    throw StateError('Missing required $name model at $model.');
+  }
+  return 'No $name model at $model.';
+}
 
 void main() {
-  final laya = _missing(_laya, 'Laya');
+  final laya = _missing(_laya, 'Laya', 'laya_s256');
   _suite('Laya', _laya, 'laya_s256_reference.json', laya);
-  for (final MapEntry(key: name, value: gemma) in _gemmas.entries) {
-    if (gemma == null) continue;
+  final eg2 = _missing(
+    _eg2,
+    'EmbeddingGemma 2',
+    'embedding_gemma_2_text_vision',
+  );
+  _suite(
+    'EmbeddingGemma 2',
+    _eg2,
+    'embedding_gemma_2_text_vision_reference.json',
+    eg2,
+  );
+  if (_eg2Text case final gemma?) {
     _suite(
-      name,
+      'EmbeddingGemma 2 text',
       gemma,
       'embedding_gemma_2_text_vision_reference.json',
-      _missing(gemma, name),
+      _missing(gemma, 'EmbeddingGemma 2 text', 'embedding_gemma_2_text'),
     );
   }
 
@@ -68,16 +90,68 @@ void main() {
   });
 }
 
-/// Every reference case on [model] against Google's answers from its own
-/// Python API in `test/fixtures/`[fixture] (tool/generate_reference.py).
-void _suite(String label, String model, String fixture, String? absent) {
-  final answers =
-      jsonDecode(File('test/fixtures/$fixture').readAsStringSync())
+/// Loads Google's answers on this host when CI prepared them with
+/// `tool/prepare_decision_reference.py` into `MEDIAPIPE_DECISION_REFERENCE_DIR`,
+/// or the checked-in macOS baseline `test/fixtures/`[fixture]. Returns both the
+/// parsed reference and whether it came from this host.
+(Map<String, Object?>, bool) _loadReference(String fixture, {String? absent}) {
+  final baselineBytes = File('test/fixtures/$fixture').readAsBytesSync();
+  final baseline =
+      jsonDecode(utf8.decode(baselineBytes)) as Map<String, Object?>;
+  final directory = Platform.environment['MEDIAPIPE_DECISION_REFERENCE_DIR'];
+  if (directory == null) return (baseline, false);
+  final root = Directory(directory).absolute.uri;
+  final file = File.fromUri(root.resolve(fixture));
+  if (!file.existsSync()) {
+    if (absent != null) return (baseline, false);
+    throw StateError(
+      'MEDIAPIPE_DECISION_REFERENCE_DIR is set but missing $fixture.',
+    );
+  }
+  final bytes = file.readAsBytesSync();
+  final reference = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
+  final receipt =
+      jsonDecode(
+            File.fromUri(root.resolve('provenance.json')).readAsStringSync(),
+          )
           as Map<String, Object?>;
-  // The references come from Google's wheel on macOS arm64, where Google's
-  // per-family library answers to float32 precision; another host's build of
-  // Google's library may differ slightly.
-  final tolerance = _host == 'macos/arm64' ? 1e-6 : 0.02;
+  final pin = releaseReferenceWheel(
+    Abi.current().toString().replaceFirst('_', '/'),
+  );
+  final runtime = 'mediapipe==${pin?.version}';
+  final files = receipt['files'] as Map<String, Object?>?;
+  final entry = files?[fixture] as Map<String, Object?>?;
+  final refCases = (reference['cases'] as List?)
+      ?.map((e) => (e as Map)['name'])
+      .toList();
+  final baseCases = (baseline['cases'] as List?)
+      ?.map((e) => (e as Map)['name'])
+      .toList();
+  if (pin == null ||
+      receipt['source'] != 'official-python-api' ||
+      receipt['runtime'] != runtime ||
+      receipt['library_sha256'] != pin.librarySha256 ||
+      receipt['wheel_sha256'] != pin.wheelSha256 ||
+      entry?['reference_sha256'] != sha256.convert(bytes).toString() ||
+      entry?['baseline_sha256'] != sha256.convert(baselineBytes).toString() ||
+      reference['mediapipe'] != pin.version ||
+      reference['librarySha256'] != pin.librarySha256 ||
+      reference['modelSha256'] != baseline['modelSha256'] ||
+      jsonEncode(refCases) != jsonEncode(baseCases)) {
+    throw StateError('Invalid same-host official decision reference: $fixture');
+  }
+  return (reference, true);
+}
+
+/// Every reference case on [model] against Google's answers from its own
+/// Python API in `test/fixtures/`[fixture] (tool/generate_reference.py), or
+/// the same-host reference from `tool/prepare_decision_reference.py`.
+void _suite(String label, String model, String fixture, String? absent) {
+  final (answers, sameHost) = _loadReference(fixture, absent: absent);
+  // On macOS arm64 or with a same-host reference, Google's per-family library
+  // matches Python to float32 precision; comparing another host against the
+  // checked-in macOS baseline allows small numeric drift.
+  final tolerance = sameHost || _host == 'macos/arm64' ? 1e-6 : 0.02;
   late DecisionMaker task;
   // A second task on which each question is prewarmed before it is first
   // evaluated: Google's prewarm only prepares work its evaluation would do.

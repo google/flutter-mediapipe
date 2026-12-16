@@ -70,8 +70,9 @@ abstract base class TaskOptions {
   /// does: for most tasks one thread on macOS, Linux and Windows, and half
   /// the cores, from 1 to 4, on Android and iOS. A positive count is passed
   /// as it is. (0.6.0 picked a count itself for null: half the processors,
-  /// up to 2 or 4 by task.) Ignored for [Delegate.gpu] and in browsers,
-  /// whose runtime has no such option.
+  /// up to 2 or 4 by task, or 0 for the tasks it left to Google's runtime.)
+  /// Ignored for [Delegate.gpu] and in browsers, whose runtime has no such
+  /// option.
   final int? cpuNumThreads;
 
   final String _family;

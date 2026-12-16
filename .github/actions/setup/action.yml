@@ -29,6 +29,14 @@ inputs:
 runs:
   using: composite
   steps:
+    # GitHub's Windows x64 images of December 2026 (Git for Windows 2.56.1)
+    # have no unzip, which flutter-action's setup script calls.
+    - if: ${{ inputs.flutter == 'true' && runner.os == 'Windows' && runner.arch == 'X64' }}
+      shell: pwsh
+      run: |
+        if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+          choco install unzip --no-progress -y
+        }
     - if: ${{ inputs.flutter == 'true' && !(runner.arch == 'ARM64' && (runner.os == 'Linux' || runner.os == 'Windows')) }}
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
       with:

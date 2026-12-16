@@ -8,10 +8,10 @@ import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
-import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:mediapipe_core/platform_interface.dart'
     show SerialTaskQueue, classifierSettingsJson;
 import 'package:mediapipe_core/web_task_bridge.dart' show loadPackageScript;
+import 'package:mediapipe_vision/mediapipe_vision.dart';
 import 'package:mediapipe_vision/platform_interface.dart';
 import 'package:web/web.dart' as web;
 
@@ -101,7 +101,9 @@ abstract final class MediaPipeVisionWeb {
       'object_detector',
       o,
       o.runningMode,
-      classifierSettingsJson(o),
+      // Google's Object Detector applies a threshold of zero or less as
+      // given, unlike its classifiers.
+      classifierSettingsJson(o, alwaysThreshold: true),
       _browser(decodeObjectDetectorResult),
     );
     imageClassifierBackendFactory = (o) => WebVisionTask.create(
@@ -217,33 +219,50 @@ final class WebVisionTask<R>
     int? timestampMilliseconds, {
     VisionRegionOfInterest? regionOfInterest,
   }) => _submit(
-    image.browserFrame != null
-        ? {
-            'bitmap': image.browserFrame,
-            'width': image.width,
-            'height': image.height,
-            'rotation': rotationDegrees,
-            'timestamp': timestampMilliseconds,
-          }
-        : {
-            'path': image.path == null
-                ? null
-                : Uri.base.resolve(image.path!).toString(),
-            'pixels': image.pixels == null
-                ? null
-                : Uint8List.fromList(image.pixels!).toJS,
-            'width': image.width,
-            'height': image.height,
-            'format': image.format?.name,
-            'stride': image.bytesPerRow,
-            'rotation': rotationDegrees,
-            'timestamp': timestampMilliseconds,
-            'region': switch (regionOfInterest) {
-              final r? => [r.left, r.top, r.right, r.bottom],
-              null => null,
-            },
-          },
+    detectInput(
+      image,
+      rotationDegrees,
+      timestampMilliseconds,
+      regionOfInterest,
+    ),
   );
+
+  /// The worker's input for one request: a browser frame as it is, and a file
+  /// or pixels otherwise. Public for the tests.
+  static Map<String, Object?> detectInput(
+    VisionImage image,
+    int rotationDegrees,
+    int? timestampMilliseconds,
+    VisionRegionOfInterest? regionOfInterest,
+  ) => image.browserFrame != null
+      ? {
+          'bitmap': image.browserFrame,
+          'width': image.width,
+          'height': image.height,
+          'rotation': rotationDegrees,
+          'timestamp': timestampMilliseconds,
+          'region': _region(regionOfInterest),
+        }
+      : {
+          'path': image.path == null
+              ? null
+              : Uri.base.resolve(image.path!).toString(),
+          'pixels': image.pixels == null
+              ? null
+              : Uint8List.fromList(image.pixels!).toJS,
+          'width': image.width,
+          'height': image.height,
+          'format': image.format?.name,
+          'stride': image.bytesPerRow,
+          'rotation': rotationDegrees,
+          'timestamp': timestampMilliseconds,
+          'region': _region(regionOfInterest),
+        };
+
+  /// The region as the worker reads it, or null for the whole image.
+  static List<double>? _region(VisionRegionOfInterest? region) => region == null
+      ? null
+      : [region.left, region.top, region.right, region.bottom];
 
   @override
   Future<void> attachOverlay(Object canvas) async {

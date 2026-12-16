@@ -33,7 +33,7 @@ Future<void> main(List<String> args) async {
   final payload = gzip.decode(await reference.readAsBytes());
   final golden = jsonDecode(utf8.decode(payload)) as Json;
   cases = (golden['cases'] as List).cast<Json>();
-  // Google's macOS 1.2.3 wheel, the release the family libraries come from.
+  // Google's macOS release wheel, the release the family libraries come from.
   final runtime = releaseReferenceWheel('macos/arm64')!.version;
   report.addAll({
     'started_utc': DateTime.now().toUtc().toIso8601String(),
@@ -474,7 +474,7 @@ Future<void> benchmark(int iterations, int reloads) async {
           isCompleted: s['is_completed'],
         ),
     ];
-    // Google's 1.3.0 mask on an M1-class Mac, as GitHub's macOS runners are.
+    // Google's mask on an M1-class Mac, as GitHub's macOS runners are.
     final golden =
         ((jsonDecode(
                       await File(

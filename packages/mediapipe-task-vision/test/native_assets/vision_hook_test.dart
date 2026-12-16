@@ -247,6 +247,7 @@ void main() {
 }
 
 /// The tests that bundle Google's libraries download them from Google's
-/// archive when `source` is null: each up to 3 attempts of 60 s, as core's
-/// verified download allows, which the default 30 s would cut short.
+/// archive when `source` is null, and core's verified download gives each
+/// request up to 3 attempts and each response 60 s without data, which the
+/// default 30 s would cut short.
 const _download = Timeout(Duration(minutes: 5));

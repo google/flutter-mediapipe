@@ -15,16 +15,16 @@ pipeline.
 | Universal Embedder | `UniversalEmbedder` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Semantic Retriever | `SemanticRetriever` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-The runtimes are Google's MediaPipe 1.3.0: its per-family retrieval C
+The runtimes are Google's MediaPipe 1.4.0: its per-family retrieval C
 library, which this package's build hook downloads and checks against its
 SHA-256 on Android 9+, iOS 15+, macOS 14+, Linux and Windows, on the CPU; and
-`@mediapipe/tasks-retrieval` 1.3.0 in browsers, on the GPU delegate. Google's
-browser Universal Embedder creates a WebGPU device for itself and has no CPU
-path, so the capability queries offer browsers only the GPU, and only on a
-hardware WebGPU adapter; there both tasks answer as the native library does,
-except in WebKit, the engine of Safari and of every browser on iOS, where
-Google's runtime returns zeros for every input with both models, so the queries
-offer neither task there. Two more differences the browser runtime imposes:
+`@mediapipe/tasks-retrieval` 1.4.0 in browsers, on WebGPU (when a hardware
+adapter is available) and on CPU (no WebGPU required). The capability queries
+list `Delegate.gpu` before `Delegate.cpu` on the web so `supportedDelegates.first`
+prefers hardware WebGPU where available and falls back to CPU elsewhere
+(including Safari/WebKit, where `Delegate.gpu` stays withheld because Google's
+runtime returned zeros for every input on 1.2.0 nightlies; WebGPU has not been
+re-tested in Safari/WebKit on 1.3.0 or 1.4.0). Two more differences the browser runtime imposes:
 images and audio go in as bytes and samples there, never as file paths, and the
 index stays in memory, so `databasePath` is for the native platforms. In
 browsers the package fetches the model itself, since Google's task reads a
@@ -38,7 +38,7 @@ Add the package from pub.dev, from your app's root:
 flutter pub add mediapipe_retrieval
 ```
 
-This adds `mediapipe_retrieval: ^0.6.1` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_retrieval: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_retrieval.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -53,7 +53,7 @@ Future<void> search() async {
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2TextVision,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -123,7 +123,7 @@ Future<double> captionMatch(Uint8List photo, String caption) async {
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2TextVision,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -163,7 +163,7 @@ Future<void> similarPhotos(
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2TextVision,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -209,7 +209,7 @@ Future<double> soundMatch(Float32List samples, String description) async {
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -248,7 +248,7 @@ Future<void> searchMedia({
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -299,7 +299,7 @@ Future<void> todoList() async {
   final embedder = await UniversalEmbedder.create(
     UniversalEmbedderOptions(
       model: RetrievalModels.embeddingGemma2TextVision,
-      // The CPU natively, the GPU in browsers.
+      // The CPU natively; hardware WebGPU in browsers when available, else CPU.
       delegate: capabilities.supportedDelegates.first,
     ),
   );
@@ -401,18 +401,22 @@ audio (`embeddingGemma2`, 485 MB). Both embed into 768 dimensions. Google's
 engine refuses the text-only EmbeddingGemma 2 for this task, so it is not
 listed. An app bundles a model by naming it under
 `hooks.user_defines.mediapipe_retrieval.models` in its pubspec and running
-`dart run mediapipe_core:bundle_models`, or passes `modelPath` or
-`modelBytes` of its own.
+`dart run mediapipe_core:bundle_models`, or passes a `modelPath` of its own.
+Browsers also take `modelBytes`; on the native platforms Google's task opens
+the model by path only, so `create` refuses bytes there with an
+`ArgumentError`.
 
 ## Capabilities
 
 `queryUniversalEmbedderCapabilities()` and
 `querySemanticRetrieverCapabilities()` report, without loading a model, the
 delegates this platform runs the tasks on: the CPU on Android, iOS, macOS,
-Linux and Windows, and in browsers the GPU, once the plugin has registered
-and on a hardware WebGPU adapter. The other delegate is refused by `create`
-with a `RuntimeUnavailableException`: the native library's GPU path is not
-validated, and Google's browser runtime has no CPU path.
+Linux and Windows, and in browsers, once the plugin has registered, the CPU
+everywhere and the GPU on a hardware WebGPU adapter outside WebKit. A
+delegate that is not listed is refused by `create` with a
+`RuntimeUnavailableException`: the native library's GPU path is not
+validated, Google's browser runtime refuses a software WebGPU adapter, and
+in WebKit its WebGPU path returned zeros when last checked (above).
 
 ## Testing
 
@@ -420,7 +424,7 @@ validated, and Google's browser runtime has no CPU path.
 `dart tool/download_models.dart`, the native suite, which compares every
 embedding and retrieval with the answers Google's own Python API gave, as
 `tool/generate_reference.py` records them: text and images from the official
-mediapipe 1.1.0 wheel
+mediapipe 1.4.0 wheel for macOS arm64, on a GitHub-hosted macOS 15 runner
 (`test/fixtures/embedding_gemma_2_text_vision_reference.json`), and audio,
 whose embeddings Google changed in 1.2.0, from its `mediapipe-nightly`
 1.2.0rc20261018 wheel, the pinned build

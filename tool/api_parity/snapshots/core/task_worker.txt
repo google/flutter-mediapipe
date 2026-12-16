@@ -8,4 +8,5 @@ abstract base class WorkerTask<I, R, U>
   Future<void> stream(I input, void Function(U) emit)
   R run(I input)
   new WorkerTask<I, R, U>()
+  void cancelStream()
   void close()

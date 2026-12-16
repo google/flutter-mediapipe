@@ -54,9 +54,9 @@ final class TextSummarizer {
   Future<TextSummarizerResult> summarize(String text) => _task.run(text, text);
 
   /// Streams new text for [text] as Google generates it. Starts on listen;
-  /// the stream has one subscription. Cancelling stops delivery and waits
-  /// for Google's generation to finish, since it cannot be cancelled.
-  /// Pausing buffers updates; it does not pause generation.
+  /// the stream has one subscription. Cancelling requests native cancellation
+  /// to stop generation early and waits for the stream to wind down. Pausing
+  /// buffers updates; it does not pause generation.
   Stream<TextSummarizerUpdate> summarizeStream(String text) {
     try {
       _task.check(text);

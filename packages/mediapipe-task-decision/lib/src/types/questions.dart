@@ -145,7 +145,11 @@ final class ChoiceQuestion {
     this.balanceClassWeights = true,
     Uint8List? fittedHead,
   }) : criteria = Map.unmodifiable(
-         criteria.isEmpty && examples != null
+         // Examples give the choices only where some choice has one, as in
+         // Google's Python and JavaScript.
+         criteria.isEmpty &&
+                 examples != null &&
+                 examples.values.any((e) => e.isNotEmpty)
              ? {for (final key in examples.keys) key: ''}
              : criteria,
        ),

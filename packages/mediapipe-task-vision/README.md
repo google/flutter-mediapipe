@@ -34,7 +34,7 @@ from your app's root:
 flutter pub add mediapipe_vision
 ```
 
-This adds `mediapipe_vision: ^0.6.1` to your app's `pubspec.yaml`. `mediapipe_core`
+This adds `mediapipe_vision: ^0.7.0` to your app's `pubspec.yaml`. `mediapipe_core`
 comes with it, and `mediapipe_vision.dart` exports its types, so you do not add or
 import core yourself.
 
@@ -813,7 +813,7 @@ before offering a GPU toggle.
 | Linux x64 and arm64 | Official library | OpenGL ES for supported tasks; EGL and a GPU driver required |
 | Windows x64 and arm64 | Official library | Not available |
 
-On Linux, ten tasks offer the GPU with Google's 1.3.0 library: Face
+On Linux, ten tasks offer the GPU since Google's 1.3.0 library: Face
 Detector, Face Landmarker, Hand Landmarker, Gesture Recognizer, Pose
 Landmarker, Holistic Landmarker, Object Detector, Image Classifier, Image
 Embedder and Image Segmenter. Interactive Segmenter runs on the CPU only
@@ -821,7 +821,7 @@ there: its capability query offers the CPU, and asking for the GPU throws
 `RuntimeUnavailableException` before the task is created. Linux's GPU was
 checked on Mesa's software renderer in CI, not on a physical GPU. On Android
 phones (arm64) Hand, Gesture, Pose and Face Detector run on the GPU again,
-which Google's 1.3.0 library links in.
+which Google's library links in since 1.3.0.
 
 GPU on iPhone is offered and was tested on an iPhone 15 Pro (iOS 27) with
 Google's 1.2.3 library; iPads were not tested. That holds for every task with

@@ -1,5 +1,5 @@
 {
-  "mediapipe": "1.3.0",
+  "mediapipe": "1.4.0",
   "generated_by": "tool/official_defaults/generate.py",
   "entries": [
     {
@@ -37,7 +37,7 @@
       "struct": "MpAudioClassifierOptions",
       "field": "running_mode",
       "value": "kMpAudioRunningModeAudioClips",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_classifier/audio_classifier.h#L81"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/audio_classifier/audio_classifier.h#L74"
     },
     {
       "struct": "MpAudioTranscriberOptions",
@@ -49,81 +49,81 @@
       "struct": "MpAudioTranscriberOptions",
       "field": "model_architecture",
       "value": "MP_AUDIO_TRANSCRIBER_MODEL_ARCHITECTURE_AUTO",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L63"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L56"
     },
     {
       "struct": "MpAudioTranscriberOptions",
       "field": "sample_rate_hz",
       "value": 16000,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L54",
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/audio_transcriber/audio_transcriber.h#L47",
       "meaning": "0 means 16000"
     },
     {
       "struct": "MpDecisionMakerOptions",
       "field": "max_num_tokens",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/decision/include/decision/decision_maker/decision_maker.h#L229"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/decision/include/decision/decision_maker/decision_maker.h#L222"
     },
     {
       "struct": "MpFaceDetectorOptions",
       "field": "min_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L90"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_detector/face_detector.h#L82"
     },
     {
       "struct": "MpFaceDetectorOptions",
       "field": "min_suppression_threshold",
       "value": 0.3,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L95",
-      "note": "MediaPipe 1.2.3's vision/face_detector/face_detector.h:63 initialized it to 0.5; 1.3.0 and Google's other platforms say 0.3."
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_detector/face_detector.h#L87",
+      "note": "MediaPipe 1.2.3's vision/face_detector/face_detector.h:63 initialized it to 0.5; 1.4.0 and Google's other platforms say 0.3."
     },
     {
       "struct": "MpFaceDetectorOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_detector/face_detector.h#L79"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_detector/face_detector.h#L71"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "min_face_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L94"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L86"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "min_face_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L99"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L91"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "min_tracking_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L104"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L96"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "num_faces",
       "value": 1,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L89"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L81"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "output_face_blendshapes",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L109"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L101"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "output_facial_transformation_matrixes",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L116"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L108"
     },
     {
       "struct": "MpFaceLandmarkerOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/face_landmarker/face_landmarker.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/face_landmarker/face_landmarker.h#L70"
     },
     {
       "struct": "MpGestureRecognizerOptions",
@@ -191,121 +191,121 @@
       "struct": "MpGestureRecognizerOptions",
       "field": "min_hand_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L93"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L86"
     },
     {
       "struct": "MpGestureRecognizerOptions",
       "field": "min_hand_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L98"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L91"
     },
     {
       "struct": "MpGestureRecognizerOptions",
       "field": "min_tracking_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L103"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L96"
     },
     {
       "struct": "MpGestureRecognizerOptions",
       "field": "num_hands",
       "value": 1,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L88"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L81"
     },
     {
       "struct": "MpGestureRecognizerOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L77"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/gesture_recognizer/gesture_recognizer.h#L70"
     },
     {
       "struct": "MpHandLandmarkerOptions",
       "field": "min_hand_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L93"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L85"
     },
     {
       "struct": "MpHandLandmarkerOptions",
       "field": "min_hand_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L98"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L90"
     },
     {
       "struct": "MpHandLandmarkerOptions",
       "field": "min_tracking_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L103"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L95"
     },
     {
       "struct": "MpHandLandmarkerOptions",
       "field": "num_hands",
       "value": 1,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L88"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L80"
     },
     {
       "struct": "MpHandLandmarkerOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L77"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/hand_landmarker/hand_landmarker.h#L69"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_face_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L90"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L82"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_face_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L99"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L91"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_face_suppression_threshold",
       "value": 0.3,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L94"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L86"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_hand_landmarks_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L104"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L96"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_pose_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L109"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L101"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_pose_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L118"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L110"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "min_pose_suppression_threshold",
       "value": 0.3,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L113"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L105"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "output_face_blendshapes",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L123"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L115"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "output_pose_segmentation_masks",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L127"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L119"
     },
     {
       "struct": "MpHolisticLandmarkerOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/holistic_landmarker/holistic_landmarker.h#L70"
     },
     {
       "struct": "MpImageClassifierOptions",
@@ -342,7 +342,7 @@
       "struct": "MpImageClassifierOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_classifier/image_classifier.h#L79"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/image_classifier/image_classifier.h#L71"
     },
     {
       "struct": "MpImageEmbedderOptions",
@@ -362,7 +362,7 @@
       "struct": "MpImageEmbedderOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_embedder/image_embedder.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/image_embedder/image_embedder.h#L71"
     },
     {
       "struct": "MpImageSegmenterOptions",
@@ -375,19 +375,19 @@
       "struct": "MpImageSegmenterOptions",
       "field": "output_category_mask",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L96"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/image_segmenter/image_segmenter.h#L88"
     },
     {
       "struct": "MpImageSegmenterOptions",
       "field": "output_confidence_masks",
       "value": true,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L92"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/image_segmenter/image_segmenter.h#L84"
     },
     {
       "struct": "MpImageSegmenterOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/image_segmenter/image_segmenter.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/image_segmenter/image_segmenter.h#L70"
     },
     {
       "struct": "MpLanguageDetectorOptions",
@@ -448,7 +448,7 @@
       "struct": "MpObjectDetectorOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/object_detector/object_detector.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/object_detector/object_detector.h#L70"
     },
     {
       "struct": "MpObjectDetectorOptions",
@@ -460,55 +460,55 @@
       "struct": "MpPoseLandmarkerOptions",
       "field": "min_pose_detection_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L94"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L86"
     },
     {
       "struct": "MpPoseLandmarkerOptions",
       "field": "min_pose_presence_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L99"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L91"
     },
     {
       "struct": "MpPoseLandmarkerOptions",
       "field": "min_tracking_confidence",
       "value": 0.5,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L104"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L96"
     },
     {
       "struct": "MpPoseLandmarkerOptions",
       "field": "num_poses",
       "value": 1,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L89"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L81"
     },
     {
       "struct": "MpPoseLandmarkerOptions",
       "field": "output_segmentation_masks",
       "value": false,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L108"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L100"
     },
     {
       "struct": "MpPoseLandmarkerOptions",
       "field": "running_mode",
       "value": "MP_RUNNING_MODE_IMAGE",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L78"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/vision/include/vision/pose_landmarker/pose_landmarker.h#L70"
     },
     {
       "struct": "MpSemanticRetrieverOptions",
       "field": "chunk_overlap",
       "value": 100,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L128"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L78"
     },
     {
       "struct": "MpSemanticRetrieverOptions",
       "field": "chunk_size",
       "value": 512,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L125"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L75"
     },
     {
       "struct": "MpSemanticRetrieverOptions",
       "field": "chunking_mode",
       "value": "character-based",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L131"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/semantic_retriever/semantic_retriever.h#L81"
     },
     {
       "struct": "MpTextClassifierOptions",
@@ -566,7 +566,7 @@
       "struct": "MpTextProofreaderOptions",
       "field": "min_log_severity",
       "value": 4,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/text/include/text/text_proofreader/text_proofreader.h#L59"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/text/include/text/text_proofreader/text_proofreader.h#L52"
     },
     {
       "struct": "MpTextSummarizerOptions",
@@ -579,7 +579,7 @@
       "struct": "MpTextSummarizerOptions",
       "field": "min_log_severity",
       "value": 4,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/text/include/text/text_summarizer/text_summarizer.h#L67"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/text/include/text/text_summarizer/text_summarizer.h#L60"
     },
     {
       "struct": "MpTextSummarizerOptions",
@@ -591,43 +591,43 @@
       "struct": "MpTextToSpeechOptions",
       "field": "default_locale",
       "value": null,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L140"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h#L133"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "default_voice_id",
       "value": null,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h#L132"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "speaking_rate",
       "value": 1.0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h#L132"
     },
     {
       "struct": "MpTextToSpeechOptions",
       "field": "target_bucket",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/audio/include/audio/text_to_speech/text_to_speech.h#L139"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/audio/include/audio/text_to_speech/text_to_speech.h#L132"
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "activation_data_type",
       "value": "kMpActivationDataTypeDefault",
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L44"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L37"
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "max_input_length",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L60"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L53"
     },
     {
       "struct": "MpUniversalEmbedderOptions",
       "field": "vision_tokens_per_image",
       "value": 0,
-      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.3.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L64"
+      "source": "https://storage.googleapis.com/mediapipe-assets/prebuilts/mediapipe_tasks_c/1.4.0/retrieval/include/retrieval/universal_embedder/universal_embedder.h#L57"
     }
   ]
 }

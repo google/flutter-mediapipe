@@ -9,14 +9,18 @@
 /// original index order.
 abstract final class HandLandmarksConnections {
   /// Official HAND_CONNECTIONS (21 edges).
+  /// (0, 5) is (1, 5) in v1.0.0's Python API: corrected to Google's
+  /// C++ and JavaScript, which draw the edge from the wrist.
   static const List<(int, int)> all = [
-    (0, 1), (1, 5), (9, 13), (13, 17), (5, 9), (0, 17), (1, 2), (2, 3), (3, 4),
+    (0, 1), (0, 5), (9, 13), (13, 17), (5, 9), (0, 17), (1, 2), (2, 3), (3, 4),
     (5, 6), (6, 7), (7, 8), (9, 10), (10, 11), (11, 12), (13, 14), (14, 15),
     (15, 16), (17, 18), (18, 19), (19, 20),
   ];
   /// Official HAND_PALM_CONNECTIONS (6 edges).
+  /// (0, 5) is (1, 5) in v1.0.0's Python API: corrected to Google's
+  /// C++ and JavaScript, which draw the edge from the wrist.
   static const List<(int, int)> palm = [
-    (0, 1), (1, 5), (9, 13), (13, 17), (5, 9), (0, 17),
+    (0, 1), (0, 5), (9, 13), (13, 17), (5, 9), (0, 17),
   ];
   /// Official HAND_THUMB_CONNECTIONS (3 edges).
   static const List<(int, int)> thumb = [

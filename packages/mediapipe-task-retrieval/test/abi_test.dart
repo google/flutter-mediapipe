@@ -22,14 +22,15 @@ final _sizes =
             as Map<String, Object?>)['structSizes']!
         as Map<String, Object?>;
 
-/// The structs Google changed after that wheel: their sizes in Google's
-/// 1.3.0 headers (clang, from before PyPI had a 1.3.0 wheel). 1.2.3 added the
-/// base options' NPU dispatch folder and 1.3.0 its CPU, GPU and LiteRT
-/// fields, 64 bytes more.
+/// Sizes from Google's headers (clang) for the structs Google changed after
+/// 1.1.0: 1.2.3 added the base options' NPU dispatch folder and 1.3.0 its
+/// CPU, GPU and LiteRT fields, 64 bytes more. The reference, from the 1.4.0
+/// wheel since 0.7.0, records the same sizes for the first three; the
+/// generator does not record `MpUniversalEmbedderPart`.
 const _since123 = {
   'MpUniversalEmbedderOptions': 184,
   'MpBaseOptions': 144,
-  'MpSemanticRetrieverOptions': 200,
+  'MpSemanticRetrieverOptions': 184,
   'MpUniversalEmbedderPart': 24,
 };
 
@@ -76,7 +77,7 @@ void main() {
     expect(sizeOf<mp.MpBaseOptions>(), 144);
     expect(
       sizeOf<mp.MpSemanticRetrieverOptions>() - sizeOf<mp.MpBaseOptions>(),
-      56,
+      40,
     );
   });
   test('every bound struct is checked', () {

@@ -20,8 +20,9 @@ final Directory? _source = () {
 }();
 
 /// For a test that bundles a library: without [_source] the hook downloads it
-/// from Google's archive, up to 3 attempts of 60 s each as core's verified
-/// download allows, which the default 30 s would cut short.
+/// from Google's archive, and core's verified download gives each request up
+/// to 3 attempts and each response 60 s without data, which the default 30 s
+/// would cut short.
 const _download = Timeout(Duration(minutes: 5));
 
 /// A hook that bundles [family], from [_source] when there is one. Run in

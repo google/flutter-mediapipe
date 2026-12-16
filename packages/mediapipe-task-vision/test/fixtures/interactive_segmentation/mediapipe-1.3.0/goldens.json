@@ -1,15 +1,15 @@
 {
-  "runtime": "Google's MediaPipe Tasks C library 1.3.0 (core's family_runtimes.dart pin); no 1.3.0 Python wheel exists",
+  "runtime": "Google's MediaPipe Tasks C library (core's family_runtimes.dart pin): the linux_x64 set from 1.3.0, the linux_arm64 and macos_arm64 sets from 1.4.0, whose arm64 masks differ from 1.3.0's. The folder keeps the name of the release these goldens began with.",
   "model": "the package's interactive_segmentation.task pin, unchanged",
   "source": "MEDIAPIPE_IS_GOLDEN_DUMP from test/interactive_segmenter_test.dart on GitHub's hosted runners, packed by tool/pack_interactive_segmenter_goldens.py",
   "hosts": {
     "linux_arm64": {
       "set": "linux_arm64",
-      "dumped_on": "ubuntu-24.04-arm, Neoverse-N2, run 46630210332",
+      "dumped_on": "ubuntu-24.04-arm, Neoverse-N2, MediaPipe 1.4.0, run 49366427621",
       "tolerance": {
         "default": 1e-06
       },
-      "why": "Two Neoverse-N2 runners gave bit-identical masks, so the suite's 1e-6 bound stays. No other Linux arm64 CPU (such as a Raspberry Pi 5's Cortex-A76) has been measured, and no CI job runs this suite on Linux arm64."
+      "why": "Two ubuntu-24.04-arm runners gave bit-identical masks with 1.4.0, so the suite's 1e-6 bound stays. On this CPU 1.4.0's masks differ from 1.3.0's by up to 0.0153 (raw-lasso-unfinished; six cases exceed 1e-6), with no pixel crossing 0.5. No other Linux arm64 CPU (such as a Raspberry Pi 5's Cortex-A76) has been measured."
     },
     "linux_x64": {
       "set": "linux_x64",
@@ -19,98 +19,98 @@
         "raw-partial": 7e-05,
         "raw-lasso-unfinished": 0.00023
       },
-      "why": "1.3.0 runs the model's hybrid int8 convolutions on XNNPACK, which picks different kernels on AVX2 and AVX512 CPUs, and GitHub's ubuntu-24.04 pool mixes both. Each group is bit-exact on its own (5 AVX512 runners: EPYC 9V74 x2, Xeon 6975P-C x2, Xeon Platinum 8573C; identical). Against the AVX2 group (EPYC 7763) the largest differences are blank 1.94e-6 and raw-lasso-negative 1.91e-6 (default 2e-6), raw-partial 6.85e-5 and raw-lasso-unfinished 2.29e-4; no pixel crosses 0.5."
+      "why": "1.3.0 runs the model's hybrid int8 convolutions on XNNPACK, which picks different kernels on AVX2 and AVX512 CPUs, and GitHub's ubuntu-24.04 pool mixes both. Each group is bit-exact on its own (5 AVX512 runners: EPYC 9V74 x2, Xeon 6975P-C x2, Xeon Platinum 8573C; identical). Against the AVX2 group (EPYC 7763) the largest differences are blank 1.94e-6 and raw-lasso-negative 1.91e-6 (default 2e-6), raw-partial 6.85e-5 and raw-lasso-unfinished 2.29e-4; no pixel crosses 0.5. With 1.4.0 an EPYC 9V74 runner (run 49366427621) differs from this 1.3.0 set by up to 2.29e-4 (raw-lasso-unfinished) and 6.85e-5 (raw-partial), inside these bounds, so the set was not dumped again."
     },
     "macos_arm64": {
       "set": "macos_arm64",
-      "dumped_on": "macos-15, Apple M1 (Virtual), run 46629104203",
+      "dumped_on": "macos-15, Apple M1 (Virtual), MediaPipe 1.4.0, run 49366427621",
       "tolerance": {
         "default": 1e-06
       },
-      "why": "Two macos-15 runners (Apple M1, virtual) gave bit-identical masks, so the suite's 1e-6 bound stays. An Apple M4 Max differs from them by up to 0.257 (raw-lasso-negative; 401 pixels cross 0.5), far past any tolerance, so this set holds only on M1-class Macs such as GitHub's runners."
+      "why": "On this CPU 1.4.0's masks differ from 1.3.0's by up to 1.2e-4 (raw-two-lassos; eleven cases exceed 1e-6), with no pixel crossing 0.5. One macos-15 runner was dumped with 1.4.0; two gave bit-identical masks with 1.3.0, so the suite's 1e-6 bound stays. An Apple M4 Max differed from the 1.3.0 set by up to 0.257 (raw-lasso-negative; 401 pixels cross 0.5), far past any tolerance, and was not measured with 1.4.0, so this set holds only on M1-class Macs such as GitHub's runners."
     }
   },
   "sets": {
     "linux_arm64": {
       "file-cat": {
         "mask": "linux_arm64/file-cat.f32.gz",
-        "sha256": "f7c7cfd45be8bfb6094d1920a625b1b70fc5814d2ecd1918bd063e92d217e19d"
+        "sha256": "f6686d361dbab6a6604e6663cb8521087883766cf4458d6e75a73785d78bc297"
       },
       "raw-dog": {
         "mask": "linux_arm64/raw-dog.f32.gz",
-        "sha256": "b7b13d7227056cd85ab39438b6d1a660999675137113d3c6c32b1d97299c092c"
+        "sha256": "d69351512c675c9adf0a5a23dda9963ac3ecbef58e2c3e34040ebe4aa1debd9a"
       },
       "raw-repeat": {
         "mask": "linux_arm64/raw-dog.f32.gz",
-        "sha256": "b7b13d7227056cd85ab39438b6d1a660999675137113d3c6c32b1d97299c092c"
+        "sha256": "d69351512c675c9adf0a5a23dda9963ac3ecbef58e2c3e34040ebe4aa1debd9a"
       },
       "raw-partial": {
         "mask": "linux_arm64/raw-partial.f32.gz",
-        "sha256": "f3bf134056a508509fa8744723b52ece91cc03eeb366584a6c892001f1171c91"
+        "sha256": "f9ae68da41dd4ae22269991fcaa46f74a389bd584853998a3e1e4c1f4a64e709"
       },
       "raw-two-positive": {
         "mask": "linux_arm64/raw-two-positive.f32.gz",
-        "sha256": "0881ae31067df423ac90d4f7ca93f4a033297d00c15c4292a6bfb4c6fa244fb9"
+        "sha256": "8e6c976d6c94b9487130f73ce6ee58f3d3ceb63cb8a1aea0307b15944585435d"
       },
       "raw-negative": {
         "mask": "linux_arm64/raw-negative.f32.gz",
-        "sha256": "a69f4ae32d44afbbe76d7679cdc1e874d88f2a6893413a2a8fd7cf2eb46a6583"
+        "sha256": "e602e380901c314b4bbb7a18c019b328147ad6651a47c9eb5e1305202a5c0e12"
       },
       "raw-lasso": {
         "mask": "linux_arm64/raw-lasso.f32.gz",
-        "sha256": "f7165f48b0886f6fe0473a09cd753167a16f481e74821692e5cd94d1b035764a"
+        "sha256": "dc0f29db8caa03f7c4b02955169ac4e8648e15e327649636b1beb69beed8f567"
       },
       "raw-lasso-open": {
         "mask": "linux_arm64/raw-lasso.f32.gz",
-        "sha256": "f7165f48b0886f6fe0473a09cd753167a16f481e74821692e5cd94d1b035764a"
+        "sha256": "dc0f29db8caa03f7c4b02955169ac4e8648e15e327649636b1beb69beed8f567"
       },
       "raw-lasso-corners": {
         "mask": "linux_arm64/raw-lasso.f32.gz",
-        "sha256": "f7165f48b0886f6fe0473a09cd753167a16f481e74821692e5cd94d1b035764a"
+        "sha256": "dc0f29db8caa03f7c4b02955169ac4e8648e15e327649636b1beb69beed8f567"
       },
       "raw-negative-partial": {
         "mask": "linux_arm64/raw-negative.f32.gz",
-        "sha256": "a69f4ae32d44afbbe76d7679cdc1e874d88f2a6893413a2a8fd7cf2eb46a6583"
+        "sha256": "e602e380901c314b4bbb7a18c019b328147ad6651a47c9eb5e1305202a5c0e12"
       },
       "raw-negative-drag": {
         "mask": "linux_arm64/raw-negative-drag.f32.gz",
-        "sha256": "fef915e5b147639f3bdff4ea2a25fe76eecaf25320522c902a77f08bb403e4cd"
+        "sha256": "e87363c952bb285d6627e21dadf74e937fc19c639eebd45adeb82617f0d251a4"
       },
       "raw-negative-drag-partial": {
         "mask": "linux_arm64/raw-negative-drag.f32.gz",
-        "sha256": "fef915e5b147639f3bdff4ea2a25fe76eecaf25320522c902a77f08bb403e4cd"
+        "sha256": "e87363c952bb285d6627e21dadf74e937fc19c639eebd45adeb82617f0d251a4"
       },
       "raw-lasso-unfinished": {
         "mask": "linux_arm64/raw-lasso-unfinished.f32.gz",
-        "sha256": "034edf273e5df0cf407dacf903f6056fef3828787eaac94f3ddb5993d232c024"
+        "sha256": "cbae01df3e885c685b8ca9dd0812ff255b434458cfbed2a768eb346512802a61"
       },
       "raw-lasso-negative": {
         "mask": "linux_arm64/raw-lasso-negative.f32.gz",
-        "sha256": "f9578faa5c42fdfcafc34919e229e73ee13329ea490a5e97e7deae4341db6fd4"
+        "sha256": "680a30aaf7a6fd0eab729088d6b036b4f5aaad12d8afe711f5af1884f9f92aeb"
       },
       "raw-two-lassos": {
         "mask": "linux_arm64/raw-two-lassos.f32.gz",
-        "sha256": "2d7394d6e01cb4422046c11ad7f5d73440256c7c07256e0999fc90b8c3a19abf"
+        "sha256": "3b254f91cd424e890d21c5ecf678aac504a15e6d5ddc55335db271ea485ec7ba"
       },
       "raw-dog-lasso-negative": {
         "mask": "linux_arm64/raw-dog-lasso-negative.f32.gz",
-        "sha256": "44eb5856164d9bfbf79cb93a1b4ebf732cdc3c8fa31b0195bbe2e7aecd357e2e"
+        "sha256": "64a545084576c018c8c40040718cd50b4f7acfda83c79fcdc03dc9df88af9266"
       },
       "raw-undo": {
         "mask": "linux_arm64/raw-dog.f32.gz",
-        "sha256": "b7b13d7227056cd85ab39438b6d1a660999675137113d3c6c32b1d97299c092c"
+        "sha256": "d69351512c675c9adf0a5a23dda9963ac3ecbef58e2c3e34040ebe4aa1debd9a"
       },
       "rgba-cat": {
         "mask": "linux_arm64/rgba-cat.f32.gz",
-        "sha256": "305f6fb690b36230a93946b15c0bc79da161a4edd16020837ef2ce26789b07bf"
+        "sha256": "e626363e4293853fb21d45e187163550c22e3bc9d61e27b15f6e6e66290bb2f3"
       },
       "blank": {
         "mask": "linux_arm64/blank.f32.gz",
-        "sha256": "7ef0d4a3f6cdde06970b53733248e21c03b9edb8812207aa9742bf150eda8020"
+        "sha256": "0e4f2d6019e97e21fc7bd3279669905cd6fd07587bdbb38097ba954430cc6b4b"
       },
       "replaced-image": {
         "mask": "linux_arm64/raw-dog.f32.gz",
-        "sha256": "b7b13d7227056cd85ab39438b6d1a660999675137113d3c6c32b1d97299c092c"
+        "sha256": "d69351512c675c9adf0a5a23dda9963ac3ecbef58e2c3e34040ebe4aa1debd9a"
       }
     },
     "linux_x64": {
@@ -198,83 +198,83 @@
     "macos_arm64": {
       "file-cat": {
         "mask": "macos_arm64/file-cat.f32.gz",
-        "sha256": "244bcfd9afcadef2ed3add93e6ccdac89fb36e177db0d242208f6888142d5e8e"
+        "sha256": "9acbfb53242ea6ca987efc11ed7a006a6a2b236c42d6baf4c10533e0c342149e"
       },
       "raw-dog": {
         "mask": "macos_arm64/raw-dog.f32.gz",
-        "sha256": "55e66c91c95f2fdb7e1942f2a8c4504a162cf1307c2d3b5035d786a321f73955"
+        "sha256": "21d5c3a18b28f33a54976ed6012796337843101080c74c3df8bc94dc4eb9421e"
       },
       "raw-repeat": {
         "mask": "macos_arm64/raw-dog.f32.gz",
-        "sha256": "55e66c91c95f2fdb7e1942f2a8c4504a162cf1307c2d3b5035d786a321f73955"
+        "sha256": "21d5c3a18b28f33a54976ed6012796337843101080c74c3df8bc94dc4eb9421e"
       },
       "raw-partial": {
         "mask": "macos_arm64/raw-partial.f32.gz",
-        "sha256": "8d39be9f4f1addb91237defd52c9c8cf21ad4adb2fe6ef766013ad8825ba30fd"
+        "sha256": "1a3315e23bd1438a59ed0ebdd6b35148f35089ffab1265504f32cd3ce0cb734a"
       },
       "raw-two-positive": {
         "mask": "macos_arm64/raw-two-positive.f32.gz",
-        "sha256": "9661d28dbddecd1a77bcf3a16970ccd3b520c5415b966fe506739104c336181a"
+        "sha256": "7a07f6d65155c9c8a75bfc7b56560785a4c2de2caf19a20736c9d7676b1b13de"
       },
       "raw-negative": {
         "mask": "macos_arm64/raw-negative.f32.gz",
-        "sha256": "6d8d46347652239d2959bf5152118db77b093e8be45d8ca8cea2e6d7f6480378"
+        "sha256": "6b22b2ac3ea659a6d5964961919aa8a93c1ec988e7e3c7771b4111ffc42c159f"
       },
       "raw-lasso": {
         "mask": "macos_arm64/raw-lasso.f32.gz",
-        "sha256": "3e53fa84dc232ffd30ee4154451d8b3fbbcedad6f940bf24f87c0a0a541c196e"
+        "sha256": "ba1ec5fba5005bac31e8bd759bdd5374464ddf6b1f88dfa56cfb4fa29ab9c198"
       },
       "raw-lasso-open": {
         "mask": "macos_arm64/raw-lasso.f32.gz",
-        "sha256": "3e53fa84dc232ffd30ee4154451d8b3fbbcedad6f940bf24f87c0a0a541c196e"
+        "sha256": "ba1ec5fba5005bac31e8bd759bdd5374464ddf6b1f88dfa56cfb4fa29ab9c198"
       },
       "raw-lasso-corners": {
         "mask": "macos_arm64/raw-lasso.f32.gz",
-        "sha256": "3e53fa84dc232ffd30ee4154451d8b3fbbcedad6f940bf24f87c0a0a541c196e"
+        "sha256": "ba1ec5fba5005bac31e8bd759bdd5374464ddf6b1f88dfa56cfb4fa29ab9c198"
       },
       "raw-negative-partial": {
         "mask": "macos_arm64/raw-negative.f32.gz",
-        "sha256": "6d8d46347652239d2959bf5152118db77b093e8be45d8ca8cea2e6d7f6480378"
+        "sha256": "6b22b2ac3ea659a6d5964961919aa8a93c1ec988e7e3c7771b4111ffc42c159f"
       },
       "raw-negative-drag": {
         "mask": "macos_arm64/raw-negative-drag.f32.gz",
-        "sha256": "87c38a27dbeae24553624b81a4f66a011545cba86c8f9068c4c91f45e81730f5"
+        "sha256": "3c2141f75f587e2ce8dcb41fa04d65c2b61c6da0f1cc60c46ac217570f193c26"
       },
       "raw-negative-drag-partial": {
         "mask": "macos_arm64/raw-negative-drag.f32.gz",
-        "sha256": "87c38a27dbeae24553624b81a4f66a011545cba86c8f9068c4c91f45e81730f5"
+        "sha256": "3c2141f75f587e2ce8dcb41fa04d65c2b61c6da0f1cc60c46ac217570f193c26"
       },
       "raw-lasso-unfinished": {
         "mask": "macos_arm64/raw-lasso-unfinished.f32.gz",
-        "sha256": "3c58010c21e00f66dcd6a0ed4e33caf3d87e29b1d513094a59a07c3e84230a32"
+        "sha256": "aec599f2731ee8279b6c2c1447f6d49755dae82078b7b711724da5f91db309dc"
       },
       "raw-lasso-negative": {
         "mask": "macos_arm64/raw-lasso-negative.f32.gz",
-        "sha256": "b07ecab17bd3211bba301c84c5253e31ddb07c862392efb7adb2d5544422c4e5"
+        "sha256": "666189dda393f01f8d7d309a099d37f9dd766a5c0c1658105fdb1546b99cadbd"
       },
       "raw-two-lassos": {
         "mask": "macos_arm64/raw-two-lassos.f32.gz",
-        "sha256": "df47025de4eaf9fb32eef1555d5021339c8109497c9a78cfde148b88a2d3ccd0"
+        "sha256": "c799b5d8c12281ce6590ac45dddee548e122a99ce818b8cda88b22d1ad43b087"
       },
       "raw-dog-lasso-negative": {
         "mask": "macos_arm64/raw-dog-lasso-negative.f32.gz",
-        "sha256": "4ddf51053c6d5174cb1edda30273125533b4112852ff3c8092d44828dd62472d"
+        "sha256": "eea11768ed686a39dcb97febfe3f77508d4f5816517f01dc28408f8cb8e82f77"
       },
       "raw-undo": {
         "mask": "macos_arm64/raw-dog.f32.gz",
-        "sha256": "55e66c91c95f2fdb7e1942f2a8c4504a162cf1307c2d3b5035d786a321f73955"
+        "sha256": "21d5c3a18b28f33a54976ed6012796337843101080c74c3df8bc94dc4eb9421e"
       },
       "rgba-cat": {
         "mask": "macos_arm64/rgba-cat.f32.gz",
-        "sha256": "5a515f4061d1acdb26859e0f9dbbe80db1237c6aa296825918a057c37fa9d88d"
+        "sha256": "7dc66dee6e598ddc29f3c1790a2495f3834e25653083ee4984039461aae97af2"
       },
       "blank": {
         "mask": "macos_arm64/blank.f32.gz",
-        "sha256": "17e91b85013bcd9f137a9683bf4520e9775db0a38fcdf8696574dd96e74006c9"
+        "sha256": "0d649a2202734ba0b1b0d3b0a2b43a6753fed5b53e45e806cf1966e1a46e3fe6"
       },
       "replaced-image": {
         "mask": "macos_arm64/raw-dog.f32.gz",
-        "sha256": "55e66c91c95f2fdb7e1942f2a8c4504a162cf1307c2d3b5035d786a321f73955"
+        "sha256": "21d5c3a18b28f33a54976ed6012796337843101080c74c3df8bc94dc4eb9421e"
       }
     }
   }

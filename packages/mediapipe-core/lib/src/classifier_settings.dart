@@ -12,7 +12,9 @@ abstract interface class ClassifierSettings {
   /// Maximum results; negative returns all of them.
   int get maxResults;
 
-  /// Results scoring below this are dropped.
+  /// Results scoring below this are dropped. For the classifiers, zero or
+  /// less keeps the model's own threshold, where its metadata has one; Object
+  /// Detector applies the value as given.
   double get scoreThreshold;
 
   /// Category names to keep; exclusive with [categoryDenylist].
@@ -62,15 +64,22 @@ void checkClassifierSettings(ClassifierSettings settings) {
 
 /// [settings] named as in Google's JavaScript API, for the browser adapters.
 ///
-/// The threshold is always sent, as Google's Python and C APIs apply it:
-/// left unset, its JavaScript API applies the model's own threshold (the
-/// language detector's drops all but the top language), so the same options
-/// would answer differently from the native runtime. A count of zero or
-/// less is left unset, which Google reads as every category.
-Map<String, Object?> classifierSettingsJson(ClassifierSettings settings) => {
+/// A threshold of zero or less is left unset. Google's C++ sets a
+/// classifier's threshold only when it is above zero, and otherwise applies
+/// the model's own (the language detector's drops all but the likely
+/// languages); its JavaScript API applies any value it is given, zero
+/// included. Sending zero made the same options answer differently in
+/// browsers from the native runtime. Object Detector's C++ applies any
+/// threshold, so its adapter sets [alwaysThreshold]. A count of zero or less
+/// is left unset, which Google reads as every category.
+Map<String, Object?> classifierSettingsJson(
+  ClassifierSettings settings, {
+  bool alwaysThreshold = false,
+}) => {
   'displayNamesLocale': ?settings.displayNamesLocale,
   if (settings.maxResults > 0) 'maxResults': settings.maxResults,
-  'scoreThreshold': settings.scoreThreshold,
+  if (alwaysThreshold || settings.scoreThreshold > 0)
+    'scoreThreshold': settings.scoreThreshold,
   if (settings.categoryAllowlist.isNotEmpty)
     'categoryAllowlist': settings.categoryAllowlist,
   if (settings.categoryDenylist.isNotEmpty)

@@ -38,7 +38,7 @@ Future<Map<String, int>> _work() async {
 
 /// Texts and settings, shared with the JavaScript side of the test.
 const foxText = 'The quick brown fox jumps over the lazy dog.';
-const frenchText = "Bonjour, comment allez-vous aujourd'hui ?";
+const secondVoiceText = 'Good morning, how are you today?';
 const streamText =
     'Hello there. This is the second sentence, and it is longer. Third!';
 const nonAsciiText = 'Café über naïve 😀 done.';
@@ -253,8 +253,12 @@ Future<Map<String, Object?>> _speech(String model) async {
         },
     ];
     report['fox'] = _audio(await task.synthesize(foxText));
-    report['french'] = _audio(
-      await task.synthesize(frenchText, voiceId: 'claire', locale: 'fr-FR'),
+    report['second_voice'] = _audio(
+      await task.synthesize(
+        secondVoiceText,
+        voiceId: 'claire',
+        locale: 'en-US',
+      ),
     );
     report['non_ascii'] = _audio(await task.synthesize(nonAsciiText));
     report['stream'] = [
@@ -280,7 +284,7 @@ Future<Map<String, Object?>> _speech(String model) async {
     report['cancelled_chunks'] = chunks;
     // In order, with a stream's chunks ahead of the call made after it.
     final order = <String>[];
-    final stream = task.synthesizeStream(frenchText).forEach((_) {
+    final stream = task.synthesizeStream(secondVoiceText).forEach((_) {
       order.add('chunk');
     });
     final next = task.synthesize(foxText).then((_) => order.add('call'));
@@ -316,7 +320,7 @@ Future<Map<String, Object?>> _speech(String model) async {
     await faster.dispose();
   }
 
-  // A cache directory, which Google's 1.3.0 browser runtime has no option
+  // A cache directory, which Google's 1.4.0 browser runtime has no option
   // for: the package does not send it, and synthesis must still work.
   try {
     final cached = await TextToSpeech.create(

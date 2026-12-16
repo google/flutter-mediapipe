@@ -5,11 +5,11 @@ import 'package:mediapipe_core/platform_interface.dart'
     show largeModelNeeds64Bit;
 
 // Named so tool/ci/nightly_pin.py moves it alone.
-const _webRuntimeVersion = '1.3.0';
+const _webRuntimeVersion = '1.4.0';
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.3.0';
+const _nativeRuntimeVersion = '1.4.0';
 
 /// Where core's runtime serves the text tasks (every task on CPU), and where
 /// the registered Android and browser backends do.

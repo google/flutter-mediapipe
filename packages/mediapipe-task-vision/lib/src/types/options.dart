@@ -143,7 +143,8 @@ final class ClassifierOptions implements ClassifierSettings {
   @override
   final int maxResults;
 
-  /// Categories scoring below this are dropped.
+  /// Categories scoring below this are dropped; zero or less keeps the
+  /// model's own threshold.
   @override
   final double scoreThreshold;
 
@@ -318,7 +319,8 @@ final class ObjectDetectorOptions extends VisionTaskOptions
   @override
   final int maxResults;
 
-  /// Detections scoring below this are dropped.
+  /// Detections scoring below this are dropped. Google applies the value as
+  /// given, zero included, in place of the model's own threshold.
   @override
   final double scoreThreshold;
 
@@ -360,7 +362,8 @@ final class ImageClassifierOptions extends VisionTaskOptions
   @override
   final int maxResults;
 
-  /// Categories scoring below this are dropped.
+  /// Categories scoring below this are dropped; zero or less keeps the
+  /// model's own threshold.
   @override
   final double scoreThreshold;
 

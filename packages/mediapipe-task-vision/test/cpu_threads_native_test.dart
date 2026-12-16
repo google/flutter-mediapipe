@@ -5,7 +5,8 @@ import 'package:test/test.dart';
 
 // The CPU thread default (null: Google's own, which is one thread on
 // desktops, since 0.6.1; 0.6.0 sent half the processors, at most the task's
-// 2 or 4) and the most threads the measurements suggest for any task (4)
+// 2 or 4, or 0 for the runtime profile) and the most threads the measurements
+// suggest for any task (4)
 // give the results of one thread. Three tasks are bit identical at any
 // thread count on
 // MediaPipe 1.3.0; the landmark tasks and the Object Detector change in the

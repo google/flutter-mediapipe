@@ -14,8 +14,8 @@ installWorkerQueue(run, {reply: result => ({result: result ?? ''})});
 
 async function run(type, input) {
   if (type === 'create') {
-    const {modelBytes, modelPath, runtimeBaseUrl, l2Normalize, maxInputLength,
-           visionTokensPerImage, activationDataType} = input;
+    const {modelBytes, modelPath, runtimeBaseUrl, delegate, l2Normalize,
+           maxInputLength, visionTokensPerImage, activationDataType} = input;
     runtime = await loadRuntime(runtimeBaseUrl);
     // Google's Universal Embedder reads modelAssetPath as a file in its WASM
     // file system rather than fetching a URL, so the model is fetched here
@@ -27,7 +27,7 @@ async function run(type, input) {
       modelAssetBuffer = response.body.getReader();
     }
     embedder = await runtime.bundle.UniversalEmbedder.createFromOptions(runtime.files, {
-      baseOptions: {modelAssetBuffer},
+      baseOptions: {modelAssetBuffer, ...withoutNulls({delegate})},
       ...withoutNulls({l2Normalize, maxInputLength, visionTokensPerImage, activationDataType}),
     });
     return null;
@@ -46,7 +46,18 @@ async function run(type, input) {
     case 'embedImage':
       return JSON.stringify(embedding(await embedder.embedImage(input.imageBytes)));
     case 'embedAudio':
+      if (input.sampleRateHz != null) {
+        return JSON.stringify(embedding(await embedder.embedAudio(
+          input.audioData,
+          {
+            sampleRateHz: input.sampleRateHz,
+            ...(input.numChannels != null ? {numChannels: input.numChannels} : {}),
+          },
+        )));
+      }
       return JSON.stringify(embedding(await embedder.embedAudio(input.audioData)));
+    case 'embedAudioBytes':
+      return JSON.stringify(embedding(await embedder.embedAudioBytes(input.audioBytes)));
     case 'retriever.create': {
       if (input.databasePath) {
         throw new Error('Semantic Retriever keeps its index in memory in browsers; databasePath is for the native platforms');

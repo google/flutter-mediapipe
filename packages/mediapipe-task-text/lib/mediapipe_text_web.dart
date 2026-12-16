@@ -28,9 +28,17 @@ final class _WorkerTextTask implements TextTaskBackend {
   static Future<TextTaskBackend> create(
     String task,
     Map<String, Object?> options,
-  ) async => _WorkerTextTask._(
-    await WebTaskWorker.create('mediapipe_text', {...options, 'task': task}),
-  );
+  ) async {
+    final spPath = options['sentencePieceModelPath'] as String?;
+    return _WorkerTextTask._(
+      await WebTaskWorker.create('mediapipe_text', {
+        ...options,
+        if (spPath != null)
+          'sentencePieceModelPath': Uri.base.resolve(spPath).toString(),
+        'task': task,
+      }),
+    );
+  }
 
   @override
   Future<Map<String, dynamic>> run(

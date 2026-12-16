@@ -15,7 +15,8 @@ import 'package:test/test.dart';
 // Each task's options reach Google's base_options.cpu_num_threads: 0,
 // Google's own default, when the app leaves cpuNumThreads null (since 0.6.1,
 // whatever the task's measured profile; 0.6.0 sent half the processors, up
-// to the profile's 2 or 4), the app's value otherwise, and 0 on the GPU.
+// to the profile's 2 or 4, or 0 for the runtime profile), the app's value
+// otherwise, and 0 on the GPU.
 final _model = Uint8List.fromList([1, 2, 3]);
 
 int _faceDetector({int? threads, Delegate delegate = Delegate.cpu}) =>

@@ -5,7 +5,7 @@ const _arm32 = TaskPlatform(operatingSystem: 'android', architecture: 'arm');
 
 // Google's pinned C libraries, named so tool/pin_nightly.py moves it with
 // the pin.
-const _nativeRuntimeVersion = '1.3.0';
+const _nativeRuntimeVersion = '1.4.0';
 
 void main() {
   test('32-bit Android runs the vision tasks on the CPU only', () {
@@ -393,8 +393,8 @@ void main() {
       'object detector': objectDetectorCapabilitiesForPlatform,
     };
     // Withdrawn on every Android GPU, phones included: Google's library
-    // cannot open Holistic's face blendshapes model on the GPU, and aborts
-    // reading Image Segmenter's GPU mask.
+    // failed to open Holistic's face blendshapes model on the GPU when last
+    // tested, and aborts reading Image Segmenter's GPU mask.
     const phoneCpuOnly = {'holistic landmarker', 'image segmenter'};
     for (final MapEntry(key: name, value: claim) in every.entries) {
       final capabilities = claim(emulator);
@@ -417,11 +417,11 @@ void main() {
   });
 
   test("Android phones offer the CPU only where Google's GPU graph fails", () {
-    // Google's Android library cannot open Holistic's face blendshapes model
-    // on the GPU. Since 1.3.0 it links LiteRT's GPU accelerator in, which
-    // Face Detector's GPU and the Hand, Gesture and Pose graphs need (up to
-    // 1.2.3 it looked for a plugin it did not ship), so they keep the GPU
-    // with Face Landmarker and the other tasks.
+    // Google's Android library failed to open Holistic's face blendshapes
+    // model on the GPU when last tested. Since 1.3.0 it links LiteRT's GPU
+    // accelerator in, which Face Detector's GPU and the Hand, Gesture and
+    // Pose graphs need (up to 1.2.3 it looked for a plugin it did not ship),
+    // so they keep the GPU with Face Landmarker and the other tasks.
     for (final gpu in [
       'Mali-G715 (ARM)',
       'Adreno (TM) 750 (Qualcomm)',
@@ -510,8 +510,9 @@ void main() {
   });
 
   test("an iPhone offers Holistic's CPU only", () {
-    // Google's iOS library cannot open Holistic's face blendshapes model on
-    // Metal, as on the desktop GPUs; the other landmark tasks keep the GPU.
+    // Google's iOS library failed to open Holistic's face blendshapes model
+    // on Metal when last tested, as on the desktop GPUs; the other landmark
+    // tasks keep the GPU.
     const device = TaskPlatform(
       operatingSystem: 'ios',
       architecture: 'arm64',

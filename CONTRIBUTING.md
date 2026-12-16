@@ -83,9 +83,11 @@ node gallery/tool/browser/test_gallery_journey.mjs --browser=webkit \
   --tasks=decision_maker,universal_embedder,semantic_retriever
 ```
 
-The second run expects Decision Maker to answer on Laya, and Hungry Fish and both
-retrieval tasks to be cards with their reason: in WebKit, Google's browser
-runtime embeds every input as zeros with EmbeddingGemma 2.
+The second run expects Decision Maker to answer on Laya, both retrieval tasks
+to run on the CPU, and Hungry Fish to be a card with its reason: in WebKit,
+Google's browser runtime embedded every input as zeros with EmbeddingGemma 2
+on WebGPU when last checked (1.2.0 nightlies), so the packages withhold
+WebGPU there.
 
 A journey that loses its page runs once more and prints a `::warning::`, so
 read the output even when it passes: a crash can be a real memory bug, and

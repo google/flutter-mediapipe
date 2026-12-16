@@ -11,12 +11,12 @@ Every target uses Google's official runtime, with no rebuild of MediaPipe:
 
 | Target | Runtime |
 | --- | --- |
-| Web | `@mediapipe/tasks-vision` 1.3.0 JavaScript/WASM through `mediapipe_vision` |
-| iOS arm64 and simulator | Google's 1.3.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
-| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.3.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
-| macOS arm64 | Google's 1.3.0 vision library (`libmediapipe_tasks_vision`) |
-| Linux x64 and arm64 | Google's 1.3.0 vision library |
-| Windows x64 and arm64 | Google's 1.3.0 vision library |
+| Web | `@mediapipe/tasks-vision` 1.4.0 JavaScript/WASM through `mediapipe_vision` |
+| iOS arm64 and simulator | Google's 1.4.0 vision library (`MediaPipeTasksVisionC`), which this package's hook bundles |
+| Android arm64, x86_64 and 32-bit armeabi-v7a (CPU) | Google's 1.4.0 vision library (`libmediapipe_tasks_vision.so`), which this package's hook bundles |
+| macOS arm64 | Google's 1.4.0 vision library (`libmediapipe_tasks_vision`) |
+| Linux x64 and arm64 | Google's 1.4.0 vision library |
+| Windows x64 and arm64 | Google's 1.4.0 vision library |
 
 ## Support
 
@@ -103,6 +103,10 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
 
 ## Upstream limits
 
+0.7.0 moved the libraries from MediaPipe 1.3.0 to 1.4.0. Each limit below
+names the release it was last tested with; none was tested again with 1.4.0
+unless it says so.
+
 - [b] Google's Windows library exports the stateful Interactive
   Segmenter and its masks agree with the macOS wheel's within 0.045, but a
   stroke takes about 25 s on GitHub's Windows runner against 0.3 s on its
@@ -116,8 +120,8 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   returned as floats. Since 0.6.1 the package passes the request through.
   - Linux: the mask is one float32 channel of the image's size, in IMAGE
     and VIDEO mode. It is still computed in 8 bits, so its confidences take
-    256 levels where the CPU's are continuous, and its edge sits up to a
-    few pixels from the CPU mask's. On `pose.jpg`, on Mesa's software
+    256 levels where the CPU's are continuous, and it differs from the CPU
+    mask along the silhouette's edge. On `pose.jpg`, on Mesa's software
     renderer (x64, December 5, 2026), the two masks cover the same body
     (intersection over union 0.978 at 0.5; means 0.0675 and 0.0676) and
     differ by 0.0022 a pixel on average, by more than 0.1 on 0.8% of the
@@ -144,7 +148,8 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
   history at `44b99b6`). Google then ran the blendshapes model on the CPU
   whenever the graph runs on the GPU (October 23, 2026, a change quoting the
   Pixel 8a's error), and its 1.3.0 library runs the rest of the graph on
-  LiteRT's GPU accelerator.
+  LiteRT's GPU accelerator, except the pose detector, which it also keeps on
+  the CPU.
   - Linux: since 0.6.1 the package offers the GPU. The tests compare it with
     Google's C API on the same runner, x64 and arm64, with the blendshapes
     and the pose mask, on a portrait (`landmark-ex1.jpg`) and on `pose.jpg`
@@ -153,24 +158,24 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
     Landmarker's within 0.016 on the same portrait), blendshape scores up to
     0.18 apart (Face Landmarker's 0.12), and the mask, computed in 8 bits as
     Pose's is [d], had an intersection over union of 0.95 to 0.98.
-    Holistic's pose landmarks are Pose Landmarker's: its pose model is Pose
-    Landmarker's lite model, and the two give the same landmarks on each
+    Holistic's pose landmarks are Pose Landmarker's: Holistic and Pose
+    Landmarker with its lite model give the same landmarks on each
     delegate, to 1e-7. On the portrait, whose right hand is out of the
     frame, the GPU puts that wrist and its fingers up to 1.29 from where the
     CPU does, with a presence of 0.02 to 0.03 (0.33 to 0.48 on the CPU);
     Pose Landmarker does exactly the same, and its landmarks inside the
     frame and visible are within 0.043. On `pose.jpg` the largest difference
     is 0.0095. No physical GPU has run it.
-  - macOS, iOS and Android: not tested on 1.3.0; the package offers the CPU
-    only.
+  - macOS, iOS and Android: not tested on 1.3.0 or 1.4.0; the package offers
+    the CPU only.
 - [f] Image Embedder on Linux's GPU. Google's 1.0.1 Linux wheel aborted the
   process during its first embeds on OpenGL ES (September 25, 2026; glibc
   reported a corrupted heap). Google's 1.3.0 library runs the embedder on
-  LiteRT's GPU accelerator instead (since November 21, 2026); no upstream
-  change names the crash. On Mesa's software renderer on one x64 host
-  (December 6, 2026) it ran 400 embeds under glibc's heap checking, in
-  IMAGE and VIDEO mode, as floats, normalized and quantized, with no error,
-  and every frame's embedding was the same. Its embedding of
+  LiteRT's GPU accelerator instead (since November 21, 2026); we found no
+  upstream change that names the crash. On Mesa's software renderer on one
+  x64 host (December 6, 2026) it ran 400 embeds under glibc's heap checking,
+  in IMAGE and VIDEO mode, as floats, normalized and quantized, with no
+  error, and every frame's embedding was the same. Its embedding of
   `landmark-ex1.jpg` has a cosine of 0.9995 with the reference wheel's
   Metal embedding of it, and 0.963 with the CPU's, where the wheel's own
   Metal and CPU embeddings have 0.965. Since 0.6.1 the package offers it;
@@ -183,9 +188,11 @@ iPhones and iPads, and were tested on an iPhone 15 Pro (iOS 27) with Google's
     differ in kind, not by rounding. On Mesa's software renderer on one x64
     host (December 6, 2026), through Google's C API, the package suite's 20
     stateful cases gave masks whose intersection over union with the CPU's
-    1.3.0 goldens was 0.97 to 0.99 for taps, completed lassos and a new
-    image, but 0.62 and 0.63 for two negative drags, 0.61 for a lasso with a
-    negative stroke, and 0 for an unfinished lasso, which the GPU filled
+    (which match its 1.3.0 goldens) was 0.97 to 0.99 for taps, completed
+    lassos and a new image, and 0.87 for a tap on a blank image and for a
+    tap, a lasso and a negative stroke together, but 0.62 and 0.63 for two
+    negative drags, 0.61 for a lasso with a negative stroke, and 0 for an
+    unfinished lasso, which the GPU filled
     whole. A second run gave the same masks bit for bit. The first stroke
     after an image took 38 to 45 s there and later strokes 3.3 to 4.9 s,
     against 0.7 to 1.1 s on the CPU. The package offers the CPU only.
