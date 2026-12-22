@@ -166,6 +166,32 @@ void main() {
     expect(requests, 1);
   });
 
+  test('a claim whose owner stopped refreshing it is taken over', () async {
+    final claim = File('${root.path}/${digest.substring(0, 16)}.lock');
+    await claim.create();
+    await claim.setLastModified(
+      DateTime.now().subtract(const Duration(seconds: 40)),
+    );
+    final store = ModelStore(cacheDirectory: root.path);
+    final model = await store
+        .get(asset('good'))
+        .timeout(const Duration(seconds: 10));
+    expect(await File(model.path!).readAsBytes(), good);
+    expect(claim.existsSync(), isFalse);
+  });
+
+  test('losing the claim to another waiter does not fail the call', () async {
+    addTearDown(() => ModelStore.debugBundledModels = null);
+    ModelStore.debugBundledModels = (_) async {
+      await File('${root.path}/${digest.substring(0, 16)}.lock').delete();
+      return good;
+    };
+    final model = await ModelStore(
+      cacheDirectory: root.path,
+    ).find(asset('good'));
+    expect(await File(model!.path!).readAsBytes(), good);
+  });
+
   test('model mirror fallback and checksum failure', () async {
     final store = ModelStore(cacheDirectory: '${root.path}/models');
     expect(

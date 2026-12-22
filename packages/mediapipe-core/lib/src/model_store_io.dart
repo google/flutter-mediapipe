@@ -241,9 +241,10 @@ final class ModelStore {
         } else {
           missing = 0;
           if (DateTime.now().difference(modified) >
-              const Duration(minutes: 10)) {
+              const Duration(seconds: 30)) {
             // A crashed process cannot remove its claim. Active owners
-            // refresh the timestamp, including during a slow network transfer.
+            // refresh the timestamp every 10 seconds, including during a slow
+            // network transfer.
             try {
               await claim.delete();
             } on PathNotFoundException {
@@ -264,7 +265,11 @@ final class ModelStore {
       return await body();
     } finally {
       heartbeat.cancel();
-      await claim.delete();
+      try {
+        await claim.delete();
+      } on PathNotFoundException {
+        // A waiter took the claim over while this process was suspended.
+      }
     }
   }
 }
