@@ -71,7 +71,9 @@ final class TaskPlatform {
 
 /// Names this device's GPU for [TaskPlatform.gpu]. An adapter package that can
 /// read it sets this when it registers, before the platform is first read; it
-/// is called once, with the rest of the platform.
+/// is called with the rest of the platform, once natively. On the web a read
+/// that throws is made again at the next read; any other result is kept for
+/// the page.
 Future<String?> Function()? taskPlatformGpuReader;
 
 /// What [taskPlatformGpuReader] names, or null without one or when it fails:
